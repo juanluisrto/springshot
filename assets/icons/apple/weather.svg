@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="weather-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D9EFF"/><stop offset="1" stop-color="#1C6CD8"/></linearGradient>
+<linearGradient id="weather-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDE21"/><stop offset="1" stop-color="#FFA400"/></linearGradient>
+<linearGradient id="weather-cl" x1="0" y1="300" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.97"/><stop offset="0.45" stop-color="#F2F8FF" stop-opacity="0.86"/><stop offset="1" stop-color="#CFE3FF" stop-opacity="0.6"/></linearGradient>
+<linearGradient id="weather-rim" x1="0" y1="300" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.55"/></linearGradient>
+<clipPath id="weather-cc"><path d="M272,780 A140,140 0 0 1 226.2,507.7 A198,198 0 0 1 612.6,439.7 A172,172 0 0 1 648,780 Z"/></clipPath>
+<filter id="weather-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#0B3F8F" flood-opacity="0.28"/></filter>
+<filter id="weather-ss" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#0B3F8F" flood-opacity="0.22"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#weather-bg)"/>
+<circle cx="716" cy="392" r="190" fill="url(#weather-sun)" filter="url(#weather-ss)"/>
+<circle cx="716" cy="392" r="185" fill="none" stroke="#FFE96B" stroke-opacity="0.8" stroke-width="10"/>
+<path d="M272,780 A140,140 0 0 1 226.2,507.7 A198,198 0 0 1 612.6,439.7 A172,172 0 0 1 648,780 Z" fill="url(#weather-cl)" filter="url(#weather-s)"/>
+<path d="M272,780 A140,140 0 0 1 226.2,507.7 A198,198 0 0 1 612.6,439.7 A172,172 0 0 1 648,780 Z" fill="none" stroke="url(#weather-rim)" stroke-width="20" clip-path="url(#weather-cc)"/>
+</svg>

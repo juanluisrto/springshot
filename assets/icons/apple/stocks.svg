@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="stocks-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313133"/><stop offset="1" stop-color="#131314"/></linearGradient><linearGradient id="stocks-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0.2"/><stop offset="1" stop-color="#fff" stop-opacity="0.03"/></linearGradient><linearGradient id="stocks-cy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FE0FF"/><stop offset="1" stop-color="#12C4EC"/></linearGradient><radialGradient id="stocks-halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0FB6DA" stop-opacity="0.95"/><stop offset="0.8" stop-color="#0C94B8" stop-opacity="0.9"/><stop offset="1" stop-color="#19C6EA" stop-opacity="0.95"/></radialGradient><filter id="stocks-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#stocks-bg)"/>
+<rect x="193" y="0" width="10" height="1024" fill="#fff" opacity="0.09"/>
+<rect x="407" y="0" width="10" height="1024" fill="#fff" opacity="0.09"/>
+<rect x="835" y="0" width="10" height="1024" fill="#fff" opacity="0.09"/>
+<path d="M-30 690L84 650L140 664L200 626L262 650L336 590L404 742L476 596L540 552L586 480L626 400L668 500L704 556L746 500L786 560L834 640L884 474L944 450L1054 344L1054 1054L-30 1054Z" fill="url(#stocks-area)"/>
+<path d="M-30 690L84 650L140 664L200 626L262 650L336 590L404 742L476 596L540 552L586 480L626 400L668 500L704 556L746 500L786 560L834 640L884 474L944 450L1054 344" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="40" stroke-linejoin="round" stroke-linecap="round" filter="url(#stocks-glow)"/>
+<path d="M-30 690L84 650L140 664L200 626L262 650L336 590L404 742L476 596L540 552L586 480L626 400L668 500L704 556L746 500L786 560L834 640L884 474L944 450L1054 344" fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="614" y="0" width="24" height="1024" fill="url(#stocks-cy)"/>
+<circle cx="626" cy="334" r="132" fill="#19D2F5" opacity="0.35" filter="url(#stocks-glow)"/>
+<circle cx="626" cy="334" r="118" fill="url(#stocks-halo)"/>
+<circle cx="626" cy="334" r="116" fill="none" stroke="#5FE6FF" stroke-opacity="0.55" stroke-width="4"/>
+<circle cx="626" cy="334" r="60" fill="#27DDFC"/>
+<circle cx="626" cy="334" r="58" fill="none" stroke="#9FF1FF" stroke-opacity="0.6" stroke-width="4"/>
+</svg>

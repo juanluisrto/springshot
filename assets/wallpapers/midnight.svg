@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
+  <defs>
+    <linearGradient id="midnight-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#02051a"/>
+      <stop offset="0.5" stop-color="#07102f"/>
+      <stop offset="1" stop-color="#0b1a48"/>
+    </linearGradient>
+    <filter id="midnight-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="50"/>
+    </filter>
+    <filter id="midnight-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <linearGradient id="midnight-a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="130">
+      <stop offset="0" stop-color="#9fc0ff" stop-opacity="0.60"/>
+      <stop offset="0.3" stop-color="#4f7dff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#2a4ae0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="midnight-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="130">
+      <stop offset="0" stop-color="#b9a8ff" stop-opacity="0.52"/>
+      <stop offset="0.3" stop-color="#6f58f0" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#3a2fc0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="midnight-c" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="130">
+      <stop offset="0" stop-color="#9ae6ff" stop-opacity="0.58"/>
+      <stop offset="0.3" stop-color="#2f9be8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#1c5ac8" stop-opacity="0"/>
+    </linearGradient>
+    <path id="midnight-band" d="M -80 240 C 40 250 110 170 200 110 C 300 44 400 40 540 100 L 600 230 C 460 170 360 174 260 240 C 170 300 100 380 -20 370 Z"/>
+  </defs>
+  <rect width="440" height="956" fill="url(#midnight-bg)"/>
+  <g filter="url(#midnight-blur)">
+    <ellipse cx="380" cy="420" rx="170" ry="150" fill="#2238b8" opacity="0.7"/>
+    <ellipse cx="60" cy="640" rx="190" ry="150" fill="#3a2fc0" opacity="0.6"/>
+    <ellipse cx="340" cy="900" rx="230" ry="130" fill="#1a6fd0" opacity="0.7"/>
+  </g>
+  <g filter="url(#midnight-soft)">
+    <use href="#midnight-band" transform="translate(0 300)" fill="url(#midnight-b)"/>
+    <use href="#midnight-band" transform="translate(-20 470) scale(1.02 1.1)" fill="url(#midnight-a)"/>
+    <use href="#midnight-band" transform="translate(10 640) scale(1 1.15)" fill="url(#midnight-c)"/>
+  </g>
+</svg>

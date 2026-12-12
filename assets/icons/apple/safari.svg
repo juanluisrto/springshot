@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="safari-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E9EB"/></linearGradient>
+<linearGradient id="safari-dial" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19BFFF"/><stop offset="0.5" stop-color="#0A9CF8"/><stop offset="1" stop-color="#0A63EC"/></linearGradient>
+<linearGradient id="safari-tick" x1="0" y1="106" x2="0" y2="918" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF6FF"/><stop offset="1" stop-color="#6FDCFF"/></linearGradient>
+<linearGradient id="safari-red" x1="512" y1="512" x2="775" y2="249" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF453A"/><stop offset="1" stop-color="#F01C12"/></linearGradient>
+<linearGradient id="safari-wht" x1="512" y1="512" x2="249" y2="775" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4F6FF"/></linearGradient>
+<radialGradient id="safari-pin" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#FFD2CE"/><stop offset="1" stop-color="#F7867F"/></radialGradient>
+<filter id="safari-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#04306E" flood-opacity="0.35"/></filter>
+<filter id="safari-ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0A4FB4" flood-opacity="0.22"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#safari-bg)"/>
+<circle cx="512" cy="512" r="406" fill="url(#safari-dial)" filter="url(#safari-ds)"/>
+<path d="M512 187.2 L512 132.4 M623.1 206.8 L641.8 155.3 M720.8 263.2 L756 221.2 M793.3 349.6 L840.8 322.2 M831.9 455.6 L885.8 446.1 M831.9 568.4 L885.8 577.9 M793.3 674.4 L840.8 701.8 M720.8 760.8 L756 802.8 M623.1 817.2 L641.8 868.7 M512 836.8 L512 891.6 M400.9 817.2 L382.2 868.7 M303.2 760.8 L268 802.8 M230.7 674.4 L183.2 701.8 M192.1 568.4 L138.2 577.9 M192.1 455.6 L138.2 446.1 M230.7 349.6 L183.2 322.2 M303.2 263.2 L268 221.2 M400.9 206.8 L382.2 155.3" stroke="url(#safari-tick)" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M573 166.1 L577.9 138.2 M687.6 207.9 L701.8 183.2 M781 286.3 L802.8 268 M842 391.9 L868.7 382.2 M863.2 512 L891.6 512 M842 632.1 L868.7 641.8 M781 737.7 L802.8 756 M687.6 816.1 L701.8 840.8 M573 857.9 L577.9 885.8 M451 857.9 L446.1 885.8 M336.4 816.1 L322.2 840.8 M243 737.7 L221.2 756 M182 632.1 L155.3 641.8 M160.8 512 L132.4 512 M182 391.9 L155.3 382.2 M243 286.3 L221.2 268 M336.4 207.9 L322.2 183.2 M451 166.1 L446.1 138.2" stroke="url(#safari-tick)" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.9"/>
+<g filter="url(#safari-s)">
+<path d="M738.7 299.2 740.2 296.1 740.6 292.7 739.8 289.3 737.9 286.5 735.1 284.4 731.8 283.4 728.4 283.6 725.2 285 469.8 469.5 285.3 724.8 283.8 727.9 283.4 731.3 284.2 734.7 286.1 737.5 288.9 739.6 292.2 740.6 295.6 740.4 298.8 739 554.2 554.5Z" fill="#FFFFFF"/>
+<path d="M739 298.8 740.4 295.6 740.6 292.2 739.6 288.9 737.5 286.1 734.7 284.2 731.3 283.4 728.4 283.6 725.2 285 469.7 469.7 554.3 554.3Z" fill="url(#safari-red)"/>
+<path d="M469.5 469.8 285 725.2 283.5 728.8 283.6 732.8 285.2 736.4 287.6 738.8 290.3 740.1 293.2 740.6 296.1 740.2 299.2 738.7 554.3 554.3Z" fill="url(#safari-wht)"/>
+<path d="M737.5 286.1 734.7 284.2 731.3 283.4 727.9 283.8 724.8 285.3 469.7 469.7 512 512Z" fill="#B00000" opacity="0.14"/>
+<path d="M469.7 469.7 285 725.2 283.6 728.4 283.4 731.8 284.4 735.1 286.3 737.7 512 512Z" fill="#3C7FB8" opacity="0.10"/>
+</g>
+<circle cx="512" cy="512" r="30" fill="url(#safari-pin)"/>
+<circle cx="512" cy="512" r="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4"/>
+</svg>

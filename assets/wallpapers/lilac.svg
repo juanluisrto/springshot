@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
+  <defs>
+    <linearGradient id="lilac-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f62d8"/>
+      <stop offset="0.35" stop-color="#9a7be8"/>
+      <stop offset="0.7" stop-color="#cf8fe0"/>
+      <stop offset="1" stop-color="#f0a0c8"/>
+    </linearGradient>
+    <filter id="lilac-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+    <filter id="lilac-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+    <linearGradient id="lilac-pa" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.40"/>
+      <stop offset="0.55" stop-color="#e9c8ff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#c9a0ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lilac-pb" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffd9f0" stop-opacity="0.46"/>
+      <stop offset="0.55" stop-color="#f0b0e8" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#d79cf0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lilac-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2f9a" stop-opacity="0.35"/>
+      <stop offset="0.2" stop-color="#3a2f9a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="956" fill="url(#lilac-bg)"/>
+  <g filter="url(#lilac-blur)">
+    <ellipse cx="40" cy="200" rx="190" ry="170" fill="#5a58d6" opacity="0.7"/>
+    <ellipse cx="420" cy="380" rx="180" ry="190" fill="#b070f0" opacity="0.7"/>
+    <ellipse cx="60" cy="700" rx="200" ry="180" fill="#e07fd0" opacity="0.6"/>
+    <ellipse cx="380" cy="930" rx="240" ry="150" fill="#ffc0c8" opacity="0.8"/>
+  </g>
+  <g filter="url(#lilac-soft)">
+    <ellipse cx="0" cy="0" rx="170" ry="430" transform="translate(300 900) rotate(-78) translate(0 -330)" fill="url(#lilac-pa)"/>
+    <ellipse cx="0" cy="0" rx="170" ry="430" transform="translate(300 900) rotate(-50) translate(0 -330)" fill="url(#lilac-pb)"/>
+    <ellipse cx="0" cy="0" rx="170" ry="430" transform="translate(300 900) rotate(-22) translate(0 -330)" fill="url(#lilac-pa)"/>
+    <ellipse cx="0" cy="0" rx="170" ry="430" transform="translate(300 900) rotate(6) translate(0 -330)" fill="url(#lilac-pb)"/>
+    <ellipse cx="0" cy="0" rx="170" ry="430" transform="translate(300 900) rotate(34) translate(0 -330)" fill="url(#lilac-pa)"/>
+  </g>
+  <rect width="440" height="956" fill="url(#lilac-shade)"/>
+</svg>

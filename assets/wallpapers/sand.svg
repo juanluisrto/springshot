@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
+  <defs>
+    <linearGradient id="sand-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b98f6c"/>
+      <stop offset="0.4" stop-color="#c49a72"/>
+      <stop offset="0.75" stop-color="#b07e56"/>
+      <stop offset="1" stop-color="#8f5f3e"/>
+    </linearGradient>
+    <filter id="sand-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+    <filter id="sand-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <linearGradient id="sand-d1" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="40" y2="500">
+      <stop offset="0" stop-color="#f6dcb8" stop-opacity="0.50"/>
+      <stop offset="1" stop-color="#d8ae84" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sand-d2" gradientUnits="userSpaceOnUse" x1="0" y1="470" x2="-40" y2="690">
+      <stop offset="0" stop-color="#fbe6c6" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#cf9f74" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sand-d3" gradientUnits="userSpaceOnUse" x1="0" y1="640" x2="40" y2="860">
+      <stop offset="0" stop-color="#ffeccf" stop-opacity="0.56"/>
+      <stop offset="1" stop-color="#c8935f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sand-d4" gradientUnits="userSpaceOnUse" x1="0" y1="800" x2="-30" y2="990">
+      <stop offset="0" stop-color="#fff2da" stop-opacity="0.60"/>
+      <stop offset="1" stop-color="#c58d5c" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="sand-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3a26" stop-opacity="0.35"/>
+      <stop offset="0.2" stop-color="#5a3a26" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="956" fill="url(#sand-bg)"/>
+  <g filter="url(#sand-blur)">
+    <ellipse cx="380" cy="160" rx="190" ry="150" fill="#a77a5c" opacity="0.7"/>
+    <ellipse cx="60" cy="470" rx="190" ry="160" fill="#d2a57a" opacity="0.6"/>
+    <ellipse cx="390" cy="720" rx="190" ry="150" fill="#8a5a3c" opacity="0.6"/>
+    <ellipse cx="100" cy="940" rx="240" ry="120" fill="#e0b080" opacity="0.6"/>
+  </g>
+  <g filter="url(#sand-soft)">
+    <path d="M -80 400 C 40 300 150 290 250 330 C 350 370 440 360 540 300 L 540 640 L -80 640 Z" fill="url(#sand-d1)"/>
+    <path d="M -80 520 C 30 560 120 560 210 520 C 320 470 420 480 540 550 L 540 800 L -80 800 Z" fill="url(#sand-d2)"/>
+    <path d="M -80 760 C 10 670 120 640 220 680 C 320 720 430 710 540 640 L 540 960 L -80 960 Z" fill="url(#sand-d3)"/>
+    <path d="M -80 840 C 40 890 140 880 230 840 C 330 796 430 810 540 870 L 540 1010 L -80 1010 Z" fill="url(#sand-d4)"/>
+  </g>
+  <rect width="440" height="956" fill="url(#sand-shade)"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="find-my-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8D8D8"/>
+      <stop offset="1" stop-color="#BDBDBD"/>
+    </linearGradient>
+    <linearGradient id="find-my-outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0BE23A"/>
+      <stop offset="1" stop-color="#00C420"/>
+    </linearGradient>
+    <linearGradient id="find-my-inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0CF83C"/>
+      <stop offset="1" stop-color="#00DB28"/>
+    </linearGradient>
+    <linearGradient id="find-my-beam" x1="0" y1="110" x2="0" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22C9A4"/>
+      <stop offset="0.36" stop-color="#12B2C6"/>
+      <stop offset="0.7" stop-color="#2AA4EE"/>
+      <stop offset="1" stop-color="#0A84FF"/>
+    </linearGradient>
+    <linearGradient id="find-my-dot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1586FF"/>
+      <stop offset="1" stop-color="#0074F0"/>
+    </linearGradient>
+    <clipPath id="find-my-clip"><circle cx="512" cy="520" r="410"/></clipPath>
+    <filter id="find-my-sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.18"/>
+    </filter>
+    <filter id="find-my-sh2" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#005A18" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#find-my-bg)"/>
+  <circle cx="512" cy="520" r="410" fill="url(#find-my-outer)" filter="url(#find-my-sh)"/>
+  <circle cx="512" cy="520" r="407" fill="none" stroke="#7DFF95" stroke-opacity="0.55" stroke-width="6"/>
+  <circle cx="512" cy="520" r="266" fill="url(#find-my-inner)" stroke="#8BFFA0" stroke-opacity="0.45" stroke-width="5"/>
+  <g clip-path="url(#find-my-clip)">
+    <path d="M 512 520 L 316 160 A 410 410 0 0 1 708 160 Z" fill="url(#find-my-beam)" fill-opacity="0.92" stroke="#A8F0FF" stroke-opacity="0.45" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <circle cx="512" cy="520" r="124" fill="#F4FFF6" filter="url(#find-my-sh2)"/>
+  <circle cx="512" cy="520" r="86" fill="url(#find-my-dot)"/>
+</svg>

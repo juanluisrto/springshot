@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="facetime-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5BF374"/>
+      <stop offset="1" stop-color="#1FCF3C"/>
+    </linearGradient>
+    <linearGradient id="facetime-body" x1="0" y1="269" x2="0" y2="768" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#FCFFFC"/>
+      <stop offset="1" stop-color="#DDFBE2"/>
+    </linearGradient>
+    <linearGradient id="facetime-lens" x1="0" y1="300" x2="0" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D2F9D9"/>
+    </linearGradient>
+    <filter id="facetime-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0A8F25" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#facetime-bg)"/>
+  <g filter="url(#facetime-sh)">
+    <rect x="156" y="269" width="526" height="499" rx="104" fill="url(#facetime-body)"/>
+    <path d="M 722 460 L 866 340 L 866 684 L 722 564 Z" fill="url(#facetime-lens)" stroke="url(#facetime-lens)" stroke-width="60" stroke-linejoin="round"/>
+  </g>
+</svg>

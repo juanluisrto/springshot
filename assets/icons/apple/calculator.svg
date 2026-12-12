@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="calculator-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8D8D8"/>
+      <stop offset="1" stop-color="#BDBDBD"/>
+    </linearGradient>
+    <linearGradient id="calculator-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A383A"/>
+      <stop offset="0.12" stop-color="#262426"/>
+      <stop offset="1" stop-color="#161516"/>
+    </linearGradient>
+    <linearGradient id="calculator-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6A686A"/>
+      <stop offset="1" stop-color="#2C2B2C"/>
+    </linearGradient>
+    <linearGradient id="calculator-lcd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#868486"/>
+      <stop offset="1" stop-color="#6B6A6B"/>
+    </linearGradient>
+    <linearGradient id="calculator-key" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6E5E2"/>
+      <stop offset="1" stop-color="#C9C8C5"/>
+    </linearGradient>
+    <linearGradient id="calculator-op" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFA019"/>
+      <stop offset="1" stop-color="#F58800"/>
+    </linearGradient>
+    <filter id="calculator-sh" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#calculator-bg)"/>
+  <rect x="258" y="140" width="508" height="760" rx="84" fill="url(#calculator-rim)" filter="url(#calculator-sh)"/>
+  <rect x="268" y="150" width="488" height="740" rx="75" fill="url(#calculator-body)"/>
+  <rect x="322" y="204" width="380" height="186" rx="36" fill="#121112"/>
+  <rect x="328" y="212" width="368" height="172" rx="30" fill="url(#calculator-lcd)"/>
+  <g fill="url(#calculator-key)">
+    <circle cx="370" cy="507" r="50"/><circle cx="512" cy="507" r="50"/>
+    <circle cx="370" cy="647" r="50"/><circle cx="512" cy="647" r="50"/>
+    <circle cx="370" cy="787" r="50"/><circle cx="512" cy="787" r="50"/>
+  </g>
+  <g fill="url(#calculator-op)">
+    <circle cx="654" cy="507" r="50"/><circle cx="654" cy="647" r="50"/><circle cx="654" cy="787" r="50"/>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="maps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F7F5"/><stop offset="1" stop-color="#E4E4E2"/></linearGradient>
+<linearGradient id="maps-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43DB61"/><stop offset="1" stop-color="#33CC55"/></linearGradient>
+<linearGradient id="maps-bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#1A8DFF"/></linearGradient>
+<linearGradient id="maps-pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F58CCB"/><stop offset="1" stop-color="#EC72B8"/></linearGradient>
+<linearGradient id="maps-ye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD426"/><stop offset="1" stop-color="#F2BE0C"/></linearGradient>
+<linearGradient id="maps-pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C9CFF"/><stop offset="1" stop-color="#0A78F2"/></linearGradient>
+<linearGradient id="maps-halo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.72"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient>
+<clipPath id="maps-gc"><path d="M540,-40 H1064 V800 L1024,770 L612,461 Q540,407 540,330 Z"/></clipPath>
+<filter id="maps-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#0A3D91" flood-opacity="0.3"/></filter>
+<filter id="maps-hs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="18" flood-color="#000000" flood-opacity="0.14"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#maps-bg)"/>
+<path d="M-40,-40 H226 V178 Q226,226 182,205 L-40,97 Z" fill="url(#maps-gr)"/>
+<path d="M540,-40 H1064 V800 L1024,770 L612,461 Q540,407 540,330 Z" fill="url(#maps-gr)"/>
+<g clip-path="url(#maps-gc)">
+<circle cx="940" cy="76" r="206" fill="none" stroke="#8FEA9F" stroke-width="112"/>
+<circle cx="940" cy="76" r="286" fill="none" stroke="#FAFAF8" stroke-width="46"/>
+</g>
+<path d="M-40,378 L182,500 Q226,524 226,574 V1064 H-40 Z" fill="url(#maps-pk)"/>
+<path d="M540,1064 V842 Q540,766 600,804 L1000,1064 Z" fill="url(#maps-ye)"/>
+<rect x="276" y="-40" width="218" height="700" fill="url(#maps-bl)"/>
+<circle cx="386" cy="624" r="298" fill="url(#maps-halo)" filter="url(#maps-hs)"/>
+<circle cx="386" cy="624" r="292" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="12"/>
+<circle cx="386" cy="624" r="232" fill="url(#maps-pin)" filter="url(#maps-s)"/>
+<circle cx="386" cy="624" r="226" fill="none" stroke="#5CB8FF" stroke-opacity="0.7" stroke-width="8"/>
+<path d="M386,478 L488,724 L386,672 L284,724 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"/>
+</svg>

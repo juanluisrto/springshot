@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="instagram-base" x1="0.35" y1="0" x2="0.65" y2="1">
+<stop offset="0" stop-color="#D500E0"/><stop offset="0.28" stop-color="#F300AE"/><stop offset="0.52" stop-color="#FB0F6C"/><stop offset="0.78" stop-color="#FE2148"/><stop offset="1" stop-color="#FF3340"/>
+</linearGradient>
+<radialGradient id="instagram-orange" gradientUnits="userSpaceOnUse" cx="120" cy="1000" r="820">
+<stop offset="0" stop-color="#FF9A00"/><stop offset="0.45" stop-color="#FF6A00" stop-opacity="0.95"/><stop offset="0.72" stop-color="#FF3A1A" stop-opacity="0.6"/><stop offset="1" stop-color="#FF2A3C" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="instagram-yellow" gradientUnits="userSpaceOnUse" cx="400" cy="1120" r="590">
+<stop offset="0" stop-color="#FFDD00"/><stop offset="0.3" stop-color="#FFD400"/><stop offset="0.6" stop-color="#FFA800" stop-opacity="0.8"/><stop offset="1" stop-color="#FF7A00" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="instagram-violet" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="520">
+<stop offset="0" stop-color="#5F10FF"/><stop offset="0.35" stop-color="#8514FF" stop-opacity="0.9"/><stop offset="1" stop-color="#C800F0" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="instagram-glyph" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="894"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF3DF"/></linearGradient>
+<filter id="instagram-sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#7A0030" flood-opacity="0.28"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#instagram-base)"/>
+<rect width="1024" height="1024" fill="url(#instagram-orange)"/>
+<rect width="1024" height="1024" fill="url(#instagram-yellow)"/>
+<rect width="1024" height="1024" fill="url(#instagram-violet)"/>
+<g filter="url(#instagram-sh)" fill="none" stroke="url(#instagram-glyph)" stroke-width="60">
+<rect x="161" y="161" width="702" height="702" rx="176"/>
+<circle cx="512" cy="512" r="161"/>
+<circle cx="714" cy="310" r="44" fill="#FFFFFF" stroke="none"/>
+</g>
+</svg>

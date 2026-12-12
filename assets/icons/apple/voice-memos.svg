@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="voice-memos-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313133"/><stop offset="1" stop-color="#131314"/></linearGradient><linearGradient id="voice-memos-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78B0FF"/><stop offset="1" stop-color="#4E8CEC"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#voice-memos-bg)"/>
+<path d="M112.0 498V538" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M152.8 444V592" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M193.6 474V562" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M234.4 346V690" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M275.2 438V598" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M316.0 132V904" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M356.8 258V778" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M397.6 226V810" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M438.4 398V638" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M479.2 346V690" stroke="#FA4736" stroke-width="17" stroke-linecap="round"/>
+<path d="M560.8 484V552" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M601.6 444V592" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M642.4 386V650" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M683.2 458V578" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M724.0 432V604" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M764.8 498V538" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M805.6 474V562" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M846.4 490V546" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M887.2 504V532" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<path d="M928.0 504V532" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+<rect x="514" y="118" width="12" height="800" fill="#5E9BF2"/>
+<circle cx="520" cy="118" r="29" fill="url(#voice-memos-blue)"/>
+<circle cx="520" cy="920" r="29" fill="url(#voice-memos-blue)"/>
+</svg>

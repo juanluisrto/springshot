@@ -1,5 +1,6 @@
 [package]
 name = "springshot-cli"
+description = "springshot: render an iOS Home Screen from a JSON scene to PNG/SVG."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,3 +14,9 @@ springshot-core = { path = "../springshot-core" }
 springshot-widgets = { path = "../springshot-widgets" }
 springshot-kit = { path = "../springshot-kit" }
 serde_json = { workspace = true }
+base64 = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+# HTTPS for `icons fetch` and `--allow-net`: rustls + ring, Mozilla roots.
+ureq = "3"
+# The Mozilla roots as DER, so roots from SSL_CERT_FILE can be added to them.
+webpki-root-certs = "1"

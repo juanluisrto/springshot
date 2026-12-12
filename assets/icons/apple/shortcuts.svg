@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="shortcuts-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A1B98"/>
+      <stop offset="1" stop-color="#2C147E"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-top" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF8FB6"/>
+      <stop offset="0.45" stop-color="#D2528A"/>
+      <stop offset="1" stop-color="#7E2478"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-bot" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F2AA6"/>
+      <stop offset="0.5" stop-color="#7A5AC6"/>
+      <stop offset="1" stop-color="#E487D2"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"/>
+    </linearGradient>
+    <filter id="shortcuts-sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#12063E" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#shortcuts-bg)"/>
+  <g filter="url(#shortcuts-sh)">
+    <g transform="translate(512 634) scale(1 0.78) rotate(45)">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-bot)" stroke="url(#shortcuts-rim)" stroke-width="7"/>
+    </g>
+  </g>
+  <g filter="url(#shortcuts-sh)">
+    <g transform="translate(512 398) scale(1 0.78) rotate(45)">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-top)" fill-opacity="0.9" stroke="url(#shortcuts-rim)" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

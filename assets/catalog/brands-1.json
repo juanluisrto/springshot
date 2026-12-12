@@ -1,0 +1,22 @@
+[
+  { "id": "whatsapp", "name": "WhatsApp", "aliases": ["wa", "whats app", "whatsapp messenger"],
+    "bundleId": "net.whatsapp.WhatsApp", "appStoreId": 310633997, "icon": "brands/whatsapp.svg" },
+  { "id": "instagram", "name": "Instagram", "aliases": ["ig", "insta"],
+    "bundleId": "com.burbn.instagram", "appStoreId": 389801252, "icon": "brands/instagram.svg" },
+  { "id": "youtube", "name": "YouTube", "aliases": ["yt", "you tube"],
+    "bundleId": "com.google.ios.youtube", "appStoreId": 544007664, "icon": "brands/youtube.svg" },
+  { "id": "tiktok", "name": "TikTok", "aliases": ["tik tok", "tt", "musically"],
+    "bundleId": "com.zhiliaoapp.musically", "appStoreId": 835599320, "icon": "brands/tiktok.svg" },
+  { "id": "spotify", "name": "Spotify", "aliases": ["spotify music"],
+    "bundleId": "com.spotify.client", "appStoreId": 324684580, "icon": "brands/spotify.svg" },
+  { "id": "x", "name": "X", "aliases": ["twitter", "x twitter", "x.com"],
+    "bundleId": "com.atebits.Tweetie2", "appStoreId": 333903271, "icon": "brands/x.svg" },
+  { "id": "facebook", "name": "Facebook", "aliases": ["fb", "meta facebook"],
+    "bundleId": "com.facebook.Facebook", "appStoreId": 284882215, "icon": "brands/facebook.svg" },
+  { "id": "messenger", "name": "Messenger", "aliases": ["facebook messenger", "fb messenger"],
+    "bundleId": "com.facebook.Messenger", "appStoreId": 454638411, "icon": "brands/messenger.svg" },
+  { "id": "telegram", "name": "Telegram", "aliases": ["tg", "telegram messenger"],
+    "bundleId": "ph.telegra.Telegraph", "appStoreId": 686449807, "icon": "brands/telegram.svg" },
+  { "id": "snapchat", "name": "Snapchat", "aliases": ["snap", "sc"],
+    "bundleId": "com.toyopagroup.picaboo", "appStoreId": 447188370, "icon": "brands/snapchat.svg" }
+]

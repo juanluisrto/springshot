@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="health-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7E7EA"/></linearGradient>
+<linearGradient id="health-h" x1="0" y1="-0.05" x2="0" y2="1.9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF3C9A"/><stop offset="0.55" stop-color="#FF1257"/><stop offset="1" stop-color="#FF0030"/></linearGradient>
+<filter id="health-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#FF2D6F" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#health-bg)"/>
+<g filter="url(#health-s)"><g transform="translate(630 174) scale(214)"><path d="M0,0.33 C-0.11,0.1 -0.32,0 -0.52,0 C-0.8,0 -1,0.22 -1,0.52 C-1,0.97 -0.52,1.33 0,1.84 C0.52,1.33 1,0.97 1,0.52 C1,0.22 0.8,0 0.52,0 C0.32,0 0.11,0.1 0,0.33 Z" fill="url(#health-h)" stroke="url(#health-h)" stroke-width="0.15" stroke-linejoin="round"/></g></g>
+</svg>

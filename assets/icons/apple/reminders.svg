@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="reminders-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7E7EA"/></linearGradient>
+<linearGradient id="reminders-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FA8FF"/><stop offset="1" stop-color="#0A7CFF"/></linearGradient>
+<filter id="reminders-bs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#0A7CFF" flood-opacity="0.35"/></filter>
+<linearGradient id="reminders-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A4F"/><stop offset="1" stop-color="#F5302A"/></linearGradient>
+<filter id="reminders-rs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#F5302A" flood-opacity="0.35"/></filter>
+<linearGradient id="reminders-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB21A"/><stop offset="1" stop-color="#FF8A00"/></linearGradient>
+<filter id="reminders-os" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#FF8A00" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#reminders-bg)"/>
+<circle cx="212" cy="256" r="90" fill="url(#reminders-b)" filter="url(#reminders-bs)"/>
+<circle cx="212" cy="256" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="8"/>
+<circle cx="212" cy="256" r="45" fill="#D6EEFF"/>
+<path d="M384,256 H896" stroke="#C3C3C6" stroke-width="20" stroke-linecap="round"/>
+<circle cx="212" cy="512" r="90" fill="url(#reminders-r)" filter="url(#reminders-rs)"/>
+<circle cx="212" cy="512" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="8"/>
+<circle cx="212" cy="512" r="45" fill="#FFD9D6"/>
+<path d="M384,512 H896" stroke="#C3C3C6" stroke-width="20" stroke-linecap="round"/>
+<circle cx="212" cy="768" r="90" fill="url(#reminders-o)" filter="url(#reminders-os)"/>
+<circle cx="212" cy="768" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="8"/>
+<circle cx="212" cy="768" r="45" fill="#FFEBC2"/>
+<path d="M384,768 H896" stroke="#C3C3C6" stroke-width="20" stroke-linecap="round"/>
+</svg>

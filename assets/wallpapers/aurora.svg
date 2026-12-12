@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
+  <defs>
+    <linearGradient id="aurora-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060a22"/>
+      <stop offset="0.45" stop-color="#0e1850"/>
+      <stop offset="1" stop-color="#1c0e46"/>
+    </linearGradient>
+    <filter id="aurora-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+    <filter id="aurora-soft" x="-120" y="-120" width="680" height="1196" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <linearGradient id="aurora-c1" gradientUnits="userSpaceOnUse" x1="170" y1="420" x2="330" y2="545">
+      <stop offset="0" stop-color="#8cfbe6" stop-opacity="0.62"/>
+      <stop offset="0.35" stop-color="#3fd2e6" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#2f7bff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora-c2" gradientUnits="userSpaceOnUse" x1="200" y1="190" x2="340" y2="300">
+      <stop offset="0" stop-color="#c7a8ff" stop-opacity="0.50"/>
+      <stop offset="0.4" stop-color="#8a62ff" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#5a3cff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora-c3" gradientUnits="userSpaceOnUse" x1="250" y1="800" x2="370" y2="930">
+      <stop offset="0" stop-color="#ff9be4" stop-opacity="0.46"/>
+      <stop offset="0.45" stop-color="#c152e8" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#7a3cff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora-c4" gradientUnits="userSpaceOnUse" x1="60" y1="690" x2="170" y2="800">
+      <stop offset="0" stop-color="#5ff0d2" stop-opacity="0.40"/>
+      <stop offset="1" stop-color="#1aa7c9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aurora-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#040618" stop-opacity="0.55"/>
+      <stop offset="0.16" stop-color="#040618" stop-opacity="0"/>
+      <stop offset="1" stop-color="#040618" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="956" fill="url(#aurora-bg)"/>
+  <g filter="url(#aurora-blur)">
+    <ellipse cx="30" cy="110" rx="200" ry="150" fill="#1c3fb4" opacity="0.8"/>
+    <ellipse cx="410" cy="250" rx="210" ry="230" fill="#6a38f5"/>
+    <ellipse cx="230" cy="500" rx="170" ry="160" fill="#2468f0" opacity="0.85"/>
+    <ellipse cx="40" cy="730" rx="230" ry="200" fill="#10bfae"/>
+    <ellipse cx="440" cy="900" rx="210" ry="160" fill="#b83acb" opacity="0.8"/>
+  </g>
+  <g filter="url(#aurora-soft)">
+    <path d="M -60 430 C 80 390 170 290 230 180 C 272 102 332 26 424 -40 L 520 -40 L 520 150 C 392 206 306 306 254 424 C 204 530 104 610 -60 650 Z" fill="url(#aurora-c2)"/>
+    <path d="M -60 705 C 60 645 150 525 210 385 C 260 266 340 152 520 56 L 520 430 C 384 476 302 604 242 724 C 192 824 100 904 -60 944 Z" fill="url(#aurora-c1)"/>
+    <path d="M -60 960 C 20 900 60 820 96 730 C 130 650 180 590 250 540 L 300 760 C 240 820 180 900 150 1010 L -60 1010 Z" fill="url(#aurora-c4)"/>
+    <path d="M 120 1010 C 196 906 284 802 520 700 L 520 1010 Z" fill="url(#aurora-c3)"/>
+  </g>
+  <rect width="440" height="956" fill="url(#aurora-shade)"/>
+</svg>

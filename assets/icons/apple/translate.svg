@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="translate-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62E8F0"/><stop offset="1" stop-color="#4CC8F4"/></linearGradient><linearGradient id="translate-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9FAFD"/></linearGradient><linearGradient id="translate-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3D47"/><stop offset="1" stop-color="#11262E"/></linearGradient><filter id="translate-sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#translate-bg)"/>
+<path d="M218 216H484A104 104 0 0 1 588 320V452A104 104 0 0 1 484 556H318L252 646Q236 664 232 640V556H218A104 104 0 0 1 114 452V320A104 104 0 0 1 218 216Z" fill="#0B6E8E" opacity="0.28" filter="url(#translate-sh)" transform="translate(0 14)"/>
+<path d="M218 216H484A104 104 0 0 1 588 320V452A104 104 0 0 1 484 556H318L252 646Q236 664 232 640V556H218A104 104 0 0 1 114 452V320A104 104 0 0 1 218 216Z" fill="url(#translate-w)"/>
+<path transform="translate(271.60 245.85)" fill="#0A0A0A"  d="M 1.84 236 L 29.04 236 L 44.71 191.40 L 113.97 191.40 L 129.18 236 L 156.95 236 L 95.07 64.30 L 64.19 64.30 Z M 52.43 169.62 L 63.15 139.20 C 67.87 125.03 72.83 109.93 79.74 87.69 C 86.54 109.93 91.38 125.03 96.11 139.20 L 106.48 169.62 Z"/>
+<path d="M548 416H810A104 104 0 0 1 914 520V664A104 104 0 0 1 810 768H796V852Q792 876 776 858L710 768H548A104 104 0 0 1 444 664V520A104 104 0 0 1 548 416Z" fill="#06303E" opacity="0.4" filter="url(#translate-sh)" transform="translate(0 14)"/>
+<path d="M548 416H810A104 104 0 0 1 914 520V664A104 104 0 0 1 810 768H796V852Q792 876 776 858L710 768H548A104 104 0 0 1 444 664V520A104 104 0 0 1 548 416Z" fill="url(#translate-d)" opacity="0.95"/>
+<path d="M548 416H810A104 104 0 0 1 914 520V664A104 104 0 0 1 810 768H796V852Q792 876 776 858L710 768H548A104 104 0 0 1 444 664V520A104 104 0 0 1 548 416Z" fill="none" stroke="#5E8A96" stroke-opacity="0.55" stroke-width="5"/>
+<g transform="translate(679 592)" fill="none" stroke="#FFFFFF" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -92V-58"/><path d="M-84 -52H84"/><path d="M46 -44C34 14 -14 64 -82 88"/><path d="M-46 -44C-30 14 14 64 84 88"/></g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
+  <defs>
+    <linearGradient id="sunrise-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b5fc9"/>
+      <stop offset="0.22" stop-color="#8f6fd3"/>
+      <stop offset="0.46" stop-color="#e581ac"/>
+      <stop offset="0.68" stop-color="#fb9c7c"/>
+      <stop offset="1" stop-color="#ff7d3a"/>
+    </linearGradient>
+    <radialGradient id="sunrise-sun" gradientUnits="userSpaceOnUse" cx="150" cy="860" r="520">
+      <stop offset="0" stop-color="#fff2c2" stop-opacity="0.95"/>
+      <stop offset="0.22" stop-color="#ffd07e" stop-opacity="0.75"/>
+      <stop offset="0.55" stop-color="#ff9a6a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ff7d6a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunrise-r1" gradientUnits="userSpaceOnUse" cx="150" cy="1010" r="760">
+      <stop offset="0.72" stop-color="#ffd3e6" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffd3e6" stop-opacity="0.30"/>
+    </radialGradient>
+    <radialGradient id="sunrise-r2" gradientUnits="userSpaceOnUse" cx="150" cy="1010" r="580">
+      <stop offset="0.68" stop-color="#ffe0c8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffe0c8" stop-opacity="0.34"/>
+    </radialGradient>
+    <radialGradient id="sunrise-r3" gradientUnits="userSpaceOnUse" cx="150" cy="1010" r="410">
+      <stop offset="0.6" stop-color="#fff0c8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff0c8" stop-opacity="0.40"/>
+    </radialGradient>
+    <radialGradient id="sunrise-r4" gradientUnits="userSpaceOnUse" cx="150" cy="1010" r="250">
+      <stop offset="0.4" stop-color="#fff7da" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#fff7da" stop-opacity="0.55"/>
+    </radialGradient>
+    <filter id="sunrise-soft" x="-700" y="100" width="1700" height="1800" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <linearGradient id="sunrise-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a7a" stop-opacity="0.35"/>
+      <stop offset="0.2" stop-color="#2a2a7a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="956" fill="url(#sunrise-bg)"/>
+  <rect width="440" height="956" fill="url(#sunrise-sun)"/>
+  <g filter="url(#sunrise-soft)">
+    <circle cx="150" cy="1010" r="760" fill="url(#sunrise-r1)"/>
+    <circle cx="150" cy="1010" r="580" fill="url(#sunrise-r2)"/>
+    <circle cx="150" cy="1010" r="410" fill="url(#sunrise-r3)"/>
+    <circle cx="150" cy="1010" r="250" fill="url(#sunrise-r4)"/>
+  </g>
+  <rect width="440" height="956" fill="url(#sunrise-shade)"/>
+</svg>

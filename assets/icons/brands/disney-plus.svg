@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="disney-plus-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04172C"/><stop offset="0.22" stop-color="#062A40"/><stop offset="0.5" stop-color="#0A5665"/><stop offset="0.78" stop-color="#0E9AA2"/><stop offset="0.92" stop-color="#3FD6D0"/><stop offset="1" stop-color="#8CF1E6"/></linearGradient>
+<radialGradient id="disney-plus-dark" cx="0.78" cy="0.08" r="0.7"><stop offset="0" stop-color="#03142A" stop-opacity="0.9"/><stop offset="1" stop-color="#03142A" stop-opacity="0"/></radialGradient>
+<radialGradient id="disney-plus-glow" cx="0.1" cy="1.02" r="0.55"><stop offset="0" stop-color="#9AF5EA" stop-opacity="0.75"/><stop offset="1" stop-color="#9AF5EA" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#disney-plus-bg)"/>
+<rect width="1024" height="1024" fill="url(#disney-plus-dark)"/>
+<rect width="1024" height="1024" fill="url(#disney-plus-glow)"/>
+<g transform="scale(2)">
+<path d="M133 198C190 128 372 106 434 249L425 253C368 120 196 138 133 198Z" fill="#FFFFFF"/>
+<path d="M54 252C46 236 66 230 98 231C156 233 198 258 196 294C194 330 136 346 98 332C80 325 68 312 73 301" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="11.5"/>
+<path d="M110 264C108 292 107 318 106 345" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="11.5"/>
+<path d="M210 272C209 292 208 312 208 331" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="11"/>
+<path d="M201 246C206 236 222 234 225 241C227 248 211 254 204 250" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+<path d="M263 277C252 263 229 266 230 283C231 298 259 296 261 312C263 329 237 335 225 321" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="10.5"/>
+<path d="M278 331C277 311 277 292 278 273C290 292 301 311 313 329C312 309 312 289 314 269" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="10.5"/>
+<path d="M360 275C343 263 324 270 329 284C333 294 345 295 352 294C333 295 322 306 327 318C333 331 352 330 363 320" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="10.5"/>
+<path d="M371 272C368 296 374 307 388 305C400 303 405 289 403 269C406 312 401 342 388 357C377 369 364 362 365 349" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="10.5"/>
+<path d="M419 298H465M442 275V321" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="butt"/>
+</g>
+</svg>
