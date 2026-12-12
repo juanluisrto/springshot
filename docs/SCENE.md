@@ -29,7 +29,7 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `device` | string | `"iphone-17-pro"` | Device id (table below). Case-insensitive; spaces/underscores count as dashes. Unknown id is an error. |
-| `appearance` | `"light"` \| `"dark"` | `"light"` | System appearance: glass tints, the dynamic Calendar icon, and what widgets receive in `ctx.appearance`. |
+| `appearance` | `"light"` \| `"dark"` | `"light"` | System appearance: glass tints and what widgets receive in `ctx.appearance`. App icons (including the dynamic Calendar) stay in their Light variant, as on iOS with Light icons. |
 | `style` | `"ios26"` \| `"ios18"` | `"ios26"` | `ios26`: Liquid Glass (clear dock with specular rim, icon edge highlight and contact shadow, glass Search pill). `ios18`: flat icons, frosted dock (heavy blur, light tint), no rims. |
 | `now` | string `YYYY-MM-DDTHH:MM[:SS]` | `"2026-06-09T09:41:00"` | The moment shown: status bar time, Calendar and Clock icons, widgets. No time zones. An unparsable value falls back to the default with a warning. |
 | `statusBar` | object | see below | Status bar contents. |
@@ -40,7 +40,7 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | `pages` | integer | `1` | Number of dots when `pageIndicator` is `"dots"`. |
 | `currentPage` | integer (0-based) | `0` | The highlighted dot. |
 | `labels` | bool | `true` | Draw app and widget labels. |
-| `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.72). White labels get a soft shadow on photo/preset wallpapers. |
+| `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.86). The Search pill follows the labels (near-black text on light glass). White labels get a soft shadow on photo/preset wallpapers. |
 | `frame` | bool \| string | `false` | `true` or a colour draws a generic phone bezel around the screen on a transparent canvas. Colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, or `#hex`. The output grows by 16 pt on every side. |
 | `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radius (transparent corners). |
 | `dynamicIsland` | bool | `null` | Draw the Dynamic Island pill. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the hardware cut-out. |
@@ -76,7 +76,7 @@ Every device has a 4-column x 6-row grid plus the dock.
 | `battery` | 0.0-1.0 | `1.0` | Battery level. 20% or less is drawn red. |
 | `charging` | bool | `false` | Green fill and a bolt. |
 | `showPercentage` | bool | `false` | The number inside the battery. |
-| `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the wallpaper under the status bar. |
+| `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the top 60 pt of the wallpaper: black only when that band is near-white (mean luminance above 0.82). |
 | `hidden` | bool | `false` | Draw no status bar. |
 | `carrier` | string | none | Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen). |
 
@@ -97,7 +97,7 @@ Extra fields on any form:
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `dim` | 0.0-1.0 | `0` (`0.12` for an image/preset in dark appearance) | Black overlay on the wallpaper. |
-| `blur` | points | `0` | Blurs the wallpaper itself (the iOS "Blur" option). |
+| `blur` | points | `0` | Blurs the wallpaper itself (the iOS "Blur" option): a gaussian of that many points. |
 
 A missing image, unknown preset or bad colour falls back to the default
 wallpaper with a warning.

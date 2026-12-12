@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 956" width="440" height="956">
   <defs>
     <linearGradient id="graphite-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#050506"/>
-      <stop offset="0.55" stop-color="#0d0e11"/>
-      <stop offset="1" stop-color="#15171c"/>
+      <stop offset="0" stop-color="#0e0f12"/>
+      <stop offset="0.25" stop-color="#0e0f12"/>
+      <stop offset="0.6" stop-color="#131419"/>
+      <stop offset="1" stop-color="#1a1c21"/>
     </linearGradient>
     <radialGradient id="graphite-glow" gradientUnits="userSpaceOnUse" cx="220" cy="930" r="620">
       <stop offset="0" stop-color="#8f9bb8" stop-opacity="0.50"/>
@@ -12,56 +13,76 @@
       <stop offset="1" stop-color="#1c2030" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="graphite-r1" gradientUnits="userSpaceOnUse" cx="220" cy="1120" r="900">
-      <stop offset="0.78" stop-color="#cfd6e8" stop-opacity="0"/>
-      <stop offset="0.802" stop-color="#cfd6e8" stop-opacity="0.00135"/>
-      <stop offset="0.824" stop-color="#cfd6e8" stop-opacity="0.00469"/>
-      <stop offset="0.846" stop-color="#cfd6e8" stop-opacity="0.00973"/>
-      <stop offset="0.868" stop-color="#cfd6e8" stop-opacity="0.0163"/>
-      <stop offset="0.89" stop-color="#cfd6e8" stop-opacity="0.0244"/>
-      <stop offset="0.912" stop-color="#cfd6e8" stop-opacity="0.0339"/>
-      <stop offset="0.934" stop-color="#cfd6e8" stop-opacity="0.0447"/>
-      <stop offset="0.956" stop-color="#cfd6e8" stop-opacity="0.0569"/>
-      <stop offset="0.978" stop-color="#cfd6e8" stop-opacity="0.0703"/>
-      <stop offset="1" stop-color="#cfd6e8" stop-opacity="0.085"/>
+      <stop offset="0.7722" stop-color="#cfd6e8" stop-opacity="0"/>
+      <stop offset="0.794" stop-color="#cfd6e8" stop-opacity="0.000891"/>
+      <stop offset="0.8158" stop-color="#cfd6e8" stop-opacity="0.0031"/>
+      <stop offset="0.8375" stop-color="#cfd6e8" stop-opacity="0.00642"/>
+      <stop offset="0.8593" stop-color="#cfd6e8" stop-opacity="0.0108"/>
+      <stop offset="0.8811" stop-color="#cfd6e8" stop-opacity="0.0161"/>
+      <stop offset="0.9029" stop-color="#cfd6e8" stop-opacity="0.0224"/>
+      <stop offset="0.9247" stop-color="#cfd6e8" stop-opacity="0.0295"/>
+      <stop offset="0.9464" stop-color="#cfd6e8" stop-opacity="0.0376"/>
+      <stop offset="0.9682" stop-color="#cfd6e8" stop-opacity="0.0464"/>
+      <stop offset="0.99" stop-color="#cfd6e8" stop-opacity="0.0561"/>
+      <stop offset="0.992" stop-color="#cfd6e8" stop-opacity="0.0503"/>
+      <stop offset="0.994" stop-color="#cfd6e8" stop-opacity="0.0364"/>
+      <stop offset="0.996" stop-color="#cfd6e8" stop-opacity="0.0197"/>
+      <stop offset="0.998" stop-color="#cfd6e8" stop-opacity="0.00583"/>
+      <stop offset="1" stop-color="#cfd6e8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="graphite-r2" gradientUnits="userSpaceOnUse" cx="220" cy="1120" r="700">
-      <stop offset="0.74" stop-color="#cfd6e8" stop-opacity="0"/>
-      <stop offset="0.766" stop-color="#cfd6e8" stop-opacity="0.00158"/>
-      <stop offset="0.792" stop-color="#cfd6e8" stop-opacity="0.00552"/>
-      <stop offset="0.818" stop-color="#cfd6e8" stop-opacity="0.0115"/>
-      <stop offset="0.844" stop-color="#cfd6e8" stop-opacity="0.0192"/>
-      <stop offset="0.87" stop-color="#cfd6e8" stop-opacity="0.0287"/>
-      <stop offset="0.896" stop-color="#cfd6e8" stop-opacity="0.0399"/>
-      <stop offset="0.922" stop-color="#cfd6e8" stop-opacity="0.0526"/>
-      <stop offset="0.948" stop-color="#cfd6e8" stop-opacity="0.0669"/>
-      <stop offset="0.974" stop-color="#cfd6e8" stop-opacity="0.0827"/>
-      <stop offset="1" stop-color="#cfd6e8" stop-opacity="0.1"/>
+      <stop offset="0.7305" stop-color="#cfd6e8" stop-opacity="0"/>
+      <stop offset="0.7562" stop-color="#cfd6e8" stop-opacity="0.00107"/>
+      <stop offset="0.7818" stop-color="#cfd6e8" stop-opacity="0.00375"/>
+      <stop offset="0.8075" stop-color="#cfd6e8" stop-opacity="0.00782"/>
+      <stop offset="0.8331" stop-color="#cfd6e8" stop-opacity="0.0131"/>
+      <stop offset="0.8588" stop-color="#cfd6e8" stop-opacity="0.0195"/>
+      <stop offset="0.8845" stop-color="#cfd6e8" stop-opacity="0.0271"/>
+      <stop offset="0.9101" stop-color="#cfd6e8" stop-opacity="0.0358"/>
+      <stop offset="0.9358" stop-color="#cfd6e8" stop-opacity="0.0455"/>
+      <stop offset="0.9615" stop-color="#cfd6e8" stop-opacity="0.0562"/>
+      <stop offset="0.9871" stop-color="#cfd6e8" stop-opacity="0.068"/>
+      <stop offset="0.9897" stop-color="#cfd6e8" stop-opacity="0.0609"/>
+      <stop offset="0.9923" stop-color="#cfd6e8" stop-opacity="0.0441"/>
+      <stop offset="0.9949" stop-color="#cfd6e8" stop-opacity="0.0239"/>
+      <stop offset="0.9974" stop-color="#cfd6e8" stop-opacity="0.00707"/>
+      <stop offset="1" stop-color="#cfd6e8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="graphite-r3" gradientUnits="userSpaceOnUse" cx="220" cy="1120" r="520">
-      <stop offset="0.68" stop-color="#dfe5f5" stop-opacity="0"/>
-      <stop offset="0.712" stop-color="#dfe5f5" stop-opacity="0.00206"/>
-      <stop offset="0.744" stop-color="#dfe5f5" stop-opacity="0.00717"/>
-      <stop offset="0.776" stop-color="#dfe5f5" stop-opacity="0.0149"/>
-      <stop offset="0.808" stop-color="#dfe5f5" stop-opacity="0.025"/>
-      <stop offset="0.84" stop-color="#dfe5f5" stop-opacity="0.0373"/>
-      <stop offset="0.872" stop-color="#dfe5f5" stop-opacity="0.0518"/>
-      <stop offset="0.904" stop-color="#dfe5f5" stop-opacity="0.0684"/>
-      <stop offset="0.936" stop-color="#dfe5f5" stop-opacity="0.087"/>
-      <stop offset="0.968" stop-color="#dfe5f5" stop-opacity="0.108"/>
-      <stop offset="1" stop-color="#dfe5f5" stop-opacity="0.13"/>
+      <stop offset="0.6682" stop-color="#dfe5f5" stop-opacity="0"/>
+      <stop offset="0.6997" stop-color="#dfe5f5" stop-opacity="0.00175"/>
+      <stop offset="0.7311" stop-color="#dfe5f5" stop-opacity="0.00609"/>
+      <stop offset="0.7626" stop-color="#dfe5f5" stop-opacity="0.0127"/>
+      <stop offset="0.794" stop-color="#dfe5f5" stop-opacity="0.0213"/>
+      <stop offset="0.8255" stop-color="#dfe5f5" stop-opacity="0.0317"/>
+      <stop offset="0.8569" stop-color="#dfe5f5" stop-opacity="0.044"/>
+      <stop offset="0.8884" stop-color="#dfe5f5" stop-opacity="0.0581"/>
+      <stop offset="0.9198" stop-color="#dfe5f5" stop-opacity="0.0739"/>
+      <stop offset="0.9512" stop-color="#dfe5f5" stop-opacity="0.0918"/>
+      <stop offset="0.9827" stop-color="#dfe5f5" stop-opacity="0.111"/>
+      <stop offset="0.9862" stop-color="#dfe5f5" stop-opacity="0.099"/>
+      <stop offset="0.9896" stop-color="#dfe5f5" stop-opacity="0.0716"/>
+      <stop offset="0.9931" stop-color="#dfe5f5" stop-opacity="0.0389"/>
+      <stop offset="0.9965" stop-color="#dfe5f5" stop-opacity="0.0115"/>
+      <stop offset="1" stop-color="#dfe5f5" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="graphite-r4" gradientUnits="userSpaceOnUse" cx="220" cy="1120" r="360">
-      <stop offset="0.55" stop-color="#eef2ff" stop-opacity="0"/>
-      <stop offset="0.595" stop-color="#eef2ff" stop-opacity="0.00285"/>
-      <stop offset="0.64" stop-color="#eef2ff" stop-opacity="0.00993"/>
-      <stop offset="0.685" stop-color="#eef2ff" stop-opacity="0.0206"/>
-      <stop offset="0.73" stop-color="#eef2ff" stop-opacity="0.0346"/>
-      <stop offset="0.775" stop-color="#eef2ff" stop-opacity="0.0517"/>
-      <stop offset="0.82" stop-color="#eef2ff" stop-opacity="0.0718"/>
-      <stop offset="0.865" stop-color="#eef2ff" stop-opacity="0.0947"/>
-      <stop offset="0.91" stop-color="#eef2ff" stop-opacity="0.12"/>
-      <stop offset="0.955" stop-color="#eef2ff" stop-opacity="0.149"/>
-      <stop offset="1" stop-color="#eef2ff" stop-opacity="0.18"/>
+      <stop offset="0.5363" stop-color="#eef2ff" stop-opacity="0"/>
+      <stop offset="0.5801" stop-color="#eef2ff" stop-opacity="0.00257"/>
+      <stop offset="0.624" stop-color="#eef2ff" stop-opacity="0.00894"/>
+      <stop offset="0.6679" stop-color="#eef2ff" stop-opacity="0.0185"/>
+      <stop offset="0.7117" stop-color="#eef2ff" stop-opacity="0.0311"/>
+      <stop offset="0.7556" stop-color="#eef2ff" stop-opacity="0.0465"/>
+      <stop offset="0.7995" stop-color="#eef2ff" stop-opacity="0.0646"/>
+      <stop offset="0.8434" stop-color="#eef2ff" stop-opacity="0.0852"/>
+      <stop offset="0.8872" stop-color="#eef2ff" stop-opacity="0.108"/>
+      <stop offset="0.9311" stop-color="#eef2ff" stop-opacity="0.134"/>
+      <stop offset="0.975" stop-color="#eef2ff" stop-opacity="0.162"/>
+      <stop offset="0.98" stop-color="#eef2ff" stop-opacity="0.145"/>
+      <stop offset="0.985" stop-color="#eef2ff" stop-opacity="0.105"/>
+      <stop offset="0.99" stop-color="#eef2ff" stop-opacity="0.057"/>
+      <stop offset="0.995" stop-color="#eef2ff" stop-opacity="0.0168"/>
+      <stop offset="1" stop-color="#eef2ff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="440" height="956" fill="url(#graphite-bg)"/>

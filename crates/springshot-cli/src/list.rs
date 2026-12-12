@@ -4,6 +4,7 @@ use serde_json::json;
 use springshot_kit::WidgetProvider;
 use springshot_widgets::BuiltinWidgets;
 
+use crate::render::write_stdout;
 use crate::{Failure, ListArgs, ListWhat};
 
 /// Widget kinds the engine itself draws for every host.
@@ -13,18 +14,29 @@ pub const ENGINE_WIDGETS: &[(&str, &str)] = &[
     ("color", "flat placeholder: {\"kind\":\"color\",\"color\":\"#1c1c1e\"}"),
 ];
 
+/// `println!` into a `String`, so the whole listing is one write that can
+/// lose its reader (`| head`) without a panic.
+macro_rules! outln {
+    ($out:expr, $($arg:tt)*) => {{
+        $out.push_str(&format!($($arg)*));
+        $out.push('\n');
+    }};
+}
+
 pub fn run(args: &ListArgs) -> Result<(), Failure> {
+    let mut out = String::new();
     let value = match args.what {
         ListWhat::Apps => {
             let apps = springshot_core::catalog();
             if !args.json {
                 let w = apps.iter().map(|a| a.id.len()).max().unwrap_or(2).max(2);
                 let n = apps.iter().map(|a| a.name.chars().count()).max().unwrap_or(4).max(4);
-                println!("{:<w$}  {:<n$}  {:<8}  {}", "ID", "NAME", "ARTWORK", "ALIASES");
+                outln!(out, "{:<w$}  {:<n$}  {:<8}  {}", "ID", "NAME", "ARTWORK", "ALIASES");
                 for a in apps {
                     let store = if a.bundle_id.is_some() || a.app_store_id.is_some() { "store" } else { "drawn" };
-                    println!("{:<w$}  {:<n$}  {:<8}  {}", a.id, a.name, store, a.aliases.join(", "));
+                    outln!(out, "{:<w$}  {:<n$}  {:<8}  {}", a.id, a.name, store, a.aliases.join(", "));
                 }
+                write_stdout(out.as_bytes())?;
                 eprintln!("{} apps. ARTWORK store = `springshot icons fetch <id>` can download the real icon.", apps.len());
                 return Ok(());
             }
@@ -35,9 +47,9 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
             if !args.json {
                 let w = devices.iter().map(|d| d.id.len()).max().unwrap_or(2).max(2);
                 let n = devices.iter().map(|d| d.name.chars().count()).max().unwrap_or(4).max(4);
-                println!("{:<w$}  {:<n$}  {:<9}  {}", "ID", "NAME", "POINTS", "PIXELS");
+                outln!(out, "{:<w$}  {:<n$}  {:<9}  {}", "ID", "NAME", "POINTS", "PIXELS");
                 for d in devices {
-                    println!(
+                    outln!(out, 
                         "{:<w$}  {:<n$}  {:<9}  {}x{}",
                         d.id,
                         d.name,
@@ -46,7 +58,7 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
                         (d.height * d.scale).round()
                     );
                 }
-                return Ok(());
+                return write_stdout(out.as_bytes());
             }
             serde_json::to_value(devices).unwrap_or_default()
         }
@@ -54,9 +66,9 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
             let presets = springshot_core::wallpapers();
             if !args.json {
                 for p in presets {
-                    println!("{p}");
+                    outln!(out, "{p}");
                 }
-                return Ok(());
+                return write_stdout(out.as_bytes());
             }
             json!(presets)
         }
@@ -64,18 +76,18 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
             let kinds = BuiltinWidgets.kinds();
             if !args.json {
                 for k in &kinds {
-                    println!("{k}");
+                    outln!(out, "{k}");
                 }
                 for (k, about) in ENGINE_WIDGETS {
-                    println!("{k:<8}  {about}");
+                    outln!(out, "{k:<8}  {about}");
                 }
-                return Ok(());
+                return write_stdout(out.as_bytes());
             }
             let mut all: Vec<serde_json::Value> = kinds.iter().map(|k| json!({ "kind": k, "source": "builtin" })).collect();
             all.extend(ENGINE_WIDGETS.iter().map(|(k, about)| json!({ "kind": k, "source": "engine", "about": about })));
             json!(all)
         }
     };
-    println!("{}", serde_json::to_string_pretty(&value).unwrap_or_default());
-    Ok(())
+    outln!(out, "{}", serde_json::to_string_pretty(&value).unwrap_or_default());
+    write_stdout(out.as_bytes())
 }

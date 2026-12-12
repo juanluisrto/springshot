@@ -122,9 +122,11 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                 centre_count(&mut o, cx, cy - 4.0, d - 16.0);
                 let lw = w - 2.0 * m - d - 14.0;
                 header(&mut o, &hp, m, m, lw, &tint.symbol, th.secondary, 1.0);
-                let name = ellipsize(title.unwrap_or("Countdown"), lw, 22.0, 700);
-                o.push_str(&text(m, h - m - 42.0, 22.0, 700, th.primary, "start", -0.3, &name));
-                o.push_str(&text(m, h - m - 22.0, 13.0, 500, th.secondary, "start", 0.0, &long_date));
+                // The header already names the event: the body is the date.
+                let date = if tw(&long_date, 20.0, 700) <= lw { &long_date } else { &short_date };
+                let dfs = if tw(date, 22.0, 700) <= lw { 22.0 } else { 20.0 };
+                let date = ellipsize(date, lw, dfs, 700);
+                o.push_str(&text(m, h - m - 25.0, dfs, 700, th.primary, "start", -0.3, &date));
                 o.push_str(&text(m, h - m - 2.0, 13.0, 600, &tint.ink, "start", 0.0, &format!("{}% of the way", (frac * 100.0).round() as i32)));
             }
             WidgetFamily::Large => {
@@ -133,17 +135,16 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                 let (cx, cy) = (w / 2.0, m + 30.0 + d / 2.0);
                 o.push_str(&ring_svg(cx, cy, d, 12.0));
                 centre_count(&mut o, cx, cy - 6.0, d - 24.0);
-                let name = ellipsize(title.unwrap_or("Countdown"), w - 2.0 * m, 24.0, 700);
-                o.push_str(&text(w / 2.0, h - m - 30.0, 24.0, 700, th.primary, "middle", -0.3, &name));
+                o.push_str(&text(w / 2.0, h - m - 30.0, 24.0, 700, th.primary, "middle", -0.3, &long_date));
                 o.push_str(&text(
                     w / 2.0,
                     h - m - 6.0,
                     14.0,
-                    500,
-                    th.secondary,
+                    600,
+                    &tint.ink,
                     "middle",
                     0.0,
-                    &format!("{long_date}  \u{00B7}  {}%", (frac * 100.0).round() as i32),
+                    &format!("{}% of the way", (frac * 100.0).round() as i32),
                 ));
             }
         }
@@ -171,13 +172,30 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         WidgetFamily::Medium => 50.0,
         WidgetFamily::Large => 96.0,
     };
-    let us = (fs * 0.36).clamp(14.0, 24.0);
+    let max_fs = fs;
+    let unit_size = |fs: f32| (fs * 0.36).clamp(11.0, 24.0);
+    let est = |fs: f32, suffix: &str| tw(&count, fs, 700) + fs * 0.12 + tw(suffix, unit_size(fs), 600) + 2.0;
+    let fit = |suffix: &str| {
+        let mut fs = max_fs;
+        for _ in 0..6 {
+            let e = est(fs, suffix);
+            if e <= inner_w {
+                break;
+            }
+            fs *= inner_w / e;
+        }
+        fs
+    };
     let suffix = if rel == "today" { unit.clone() } else { format!("{unit} {rel}") };
-    let suffix = if ctx.family == WidgetFamily::Small { unit.clone() } else { suffix };
-    let est = tw(&count, fs, 700) + fs * 0.12 + tw(&suffix, us, 600);
-    if est > inner_w {
-        fs *= inner_w / est;
+    let mut suffix = if ctx.family == WidgetFamily::Small { unit.clone() } else { suffix };
+    fs = fit(&suffix);
+    if fs < max_fs * 0.7 && suffix != unit {
+        // Too long: drop "to go" before shrinking the count further.
+        suffix = unit.clone();
+        fs = fit(&suffix);
     }
+    let us = unit_size(fs);
+    let suffix = ellipsize(&suffix, (inner_w - tw(&count, fs, 700) - fs * 0.12).max(0.0), us, 600);
     let count_base = if large { m + 40.0 + fs * 0.74 } else { date_base - 20.0 };
     o.push_str(&format!(
         r#"<text x="{}" y="{}" font-family="{}" font-size="{}" font-weight="700" fill="{}" letter-spacing="{}">{}<tspan dx="{}" font-size="{}" font-weight="600" fill="{}" letter-spacing="0">{}</tspan></text>"#,

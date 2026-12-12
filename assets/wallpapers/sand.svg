@@ -82,7 +82,7 @@
       <stop offset="0.9375" stop-color="#e0b080" stop-opacity="0.00362"/>
       <stop offset="1" stop-color="#e0b080" stop-opacity="0"/>
     </radialGradient>
-    <filter id="sand-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
+    <filter id="sand-soft" color-interpolation-filters="sRGB" x="-24" y="-24" width="488" height="1004" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="2"/>
     </filter>
     <linearGradient id="sand-d1" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="40" y2="500">

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="podcasts-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="podcasts-dark-ring1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B2A9A"/>
+      <stop offset="1" stop-color="#481B6C"/>
+    </linearGradient>
+    <linearGradient id="podcasts-dark-ring2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A40D2"/>
+      <stop offset="1" stop-color="#7A2EAE"/>
+    </linearGradient>
+    <linearGradient id="podcasts-dark-head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDB4FF"/>
+      <stop offset="1" stop-color="#D886FF"/>
+    </linearGradient>
+    <linearGradient id="podcasts-dark-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DC8CFF"/>
+      <stop offset="1" stop-color="#B455F2"/>
+    </linearGradient>
+    <filter id="podcasts-dark-sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#12041E" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#podcasts-dark-bg)"/>
+  <circle cx="512" cy="486" r="366" fill="url(#podcasts-dark-ring1)" fill-opacity="0.55"/>
+  <circle cx="512" cy="486" r="348" fill="none" stroke="#A548DC" stroke-width="36"/>
+  <circle cx="512" cy="486" r="230" fill="url(#podcasts-dark-ring2)" fill-opacity="0.6"/>
+  <circle cx="512" cy="486" r="214" fill="none" stroke="#C870F8" stroke-width="32"/>
+  <g filter="url(#podcasts-dark-sh)">
+    <circle cx="512" cy="466" r="92" fill="url(#podcasts-dark-head)"/>
+    <path d="M 512 584 C 574 584 610 622 606 676 L 592 852 C 588 898 556 926 512 926 C 468 926 436 898 432 852 L 418 676 C 414 622 450 584 512 584 Z" fill="url(#podcasts-dark-body)" stroke="#F6D4FF" stroke-opacity="0.45" stroke-width="6"/>
+  </g>
+</svg>

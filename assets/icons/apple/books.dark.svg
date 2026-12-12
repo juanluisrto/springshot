@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="books-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="books-dark-pl" x1="190" y1="0" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9A1F"/>
+      <stop offset="0.8" stop-color="#FF8C0A"/>
+      <stop offset="1" stop-color="#F27400"/>
+    </linearGradient>
+    <linearGradient id="books-dark-pr" x1="512" y1="0" x2="834" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E06A00"/>
+      <stop offset="0.18" stop-color="#FF8608"/>
+      <stop offset="1" stop-color="#FF961A"/>
+    </linearGradient>
+    <filter id="books-dark-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="books-dark-lift" x1="0" y1="230" x2="0" y2="792" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#FFB040" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FF7A00" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#books-dark-bg)"/>
+  <rect x="150" y="300" width="724" height="486" rx="60" fill="#8F4300" fill-opacity="0.9" stroke="#C86A10" stroke-opacity="0.6" stroke-width="5"/>
+  <g filter="url(#books-dark-sh)">
+    <path d="M 512 308 C 480 244 400 222 262 238 Q 190 246 190 304 L 190 692 Q 190 750 262 742 C 400 728 480 744 512 792 Z" fill="url(#books-dark-pl)"/>
+    <path d="M 512 308 C 544 244 624 222 762 238 Q 834 246 834 304 L 834 692 Q 834 750 762 742 C 624 728 544 744 512 792 Z" fill="url(#books-dark-pr)"/>
+  </g>
+  <path d="M 512 308 C 480 244 400 222 262 238 Q 190 246 190 304 L 190 692 Q 190 750 262 742 C 400 728 480 744 512 792 C 544 744 624 728 762 742 Q 834 750 834 692 L 834 304 Q 834 246 762 238 C 624 222 544 244 512 308 Z" fill="url(#books-dark-lift)"/>
+</svg>

@@ -4,6 +4,7 @@
 
 mod assets;
 mod catalog;
+mod flatten;
 mod icons;
 mod list;
 mod net;
@@ -239,10 +240,8 @@ fn main() -> ExitCode {
         Command::Render(a) => render::run(a),
         Command::Icons { command: IconsCommand::Fetch(a) } => icons::fetch(a),
         Command::Icons { command: IconsCommand::Dirs } => {
-            for d in assets::icon_search_dirs(None, None) {
-                println!("{}", d.display());
-            }
-            Ok(())
+            let dirs: String = assets::icon_search_dirs(None, None).iter().map(|d| format!("{}\n", d.display())).collect();
+            render::write_stdout(dirs.as_bytes())
         }
         Command::List(a) => list::run(a),
         Command::Widget(a) => widget::run(a),

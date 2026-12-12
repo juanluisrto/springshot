@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="contacts-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient><linearGradient id="contacts-dark-disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6E73"/><stop offset="1" stop-color="#525257"/></linearGradient><linearGradient id="contacts-dark-bl0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4DB7F2" stop-opacity="0"/><stop offset="1" stop-color="#4DB7F2" stop-opacity="0.07"/></linearGradient><linearGradient id="contacts-dark-bl1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9208" stop-opacity="0"/><stop offset="1" stop-color="#FF9208" stop-opacity="0.07"/></linearGradient><linearGradient id="contacts-dark-bl2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2FD15A" stop-opacity="0"/><stop offset="1" stop-color="#2FD15A" stop-opacity="0.07"/></linearGradient><linearGradient id="contacts-dark-wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F4"/><stop offset="1" stop-color="#C4C4CA"/></linearGradient><clipPath id="contacts-dark-clip"><circle cx="452" cy="522" r="322"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#contacts-dark-bg)"/>
+<rect x="895" y="0" width="129" height="342" fill="#4DB7F2"/>
+<rect x="895" y="342" width="129" height="340" fill="#FF9208"/>
+<rect x="895" y="682" width="129" height="342" fill="#2FD15A"/>
+<rect x="800" y="0" width="95" height="342" fill="url(#contacts-dark-bl0)"/>
+<rect x="800" y="342" width="95" height="340" fill="url(#contacts-dark-bl1)"/>
+<rect x="800" y="682" width="95" height="342" fill="url(#contacts-dark-bl2)"/>
+<rect x="895" y="0" width="4" height="1024" fill="#fff" opacity="0.18"/>
+<circle cx="452" cy="522" r="322" fill="url(#contacts-dark-disc)"/>
+<circle cx="452" cy="522" r="320" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="4"/>
+<g clip-path="url(#contacts-dark-clip)"><circle cx="452" cy="442" r="132" fill="url(#contacts-dark-wh)"/><ellipse cx="452" cy="878" rx="300" ry="238" fill="url(#contacts-dark-wh)"/></g>
+</svg>

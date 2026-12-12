@@ -36,6 +36,14 @@ fn events(params: &Value, ctx: &WidgetCtx) -> Vec<Event> {
         .collect()
 }
 
+/// Believable day used when the scene does not mention `events` at all.
+fn sample(ctx: &WidgetCtx) -> Vec<Event> {
+    [("Team standup", "10:00 – 10:30 AM", "blue"), ("Lunch with Sam", "12:30 – 1:30 PM", "green"), ("Dentist", "4:00 – 4:45 PM", "orange")]
+        .iter()
+        .map(|(t, time, c)| Event { title: t.to_string(), time: time.to_string(), color: color(Some(c), "#007AFF", is_dark(ctx)) })
+        .collect()
+}
+
 /// Weekday caption + day number; returns the y where content continues.
 fn header(b: &mut String, ctx: &WidgetCtx, x: f32) -> f32 {
     let wd = WEEKDAYS[ctx.now.weekday() as usize].to_uppercase();
@@ -123,7 +131,8 @@ fn month_grid(b: &mut String, ctx: &WidgetCtx, params: &Value, x: f32, y: f32, w
 pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
     let (w, h) = (ctx.width, ctx.height);
     let m = 16.0;
-    let evs = events(params, ctx);
+    // Absent key: sample day. Explicit `[]`: the empty state.
+    let evs = if matches!(params.get("events"), None | Some(Value::Null)) { sample(ctx) } else { events(params, ctx) };
     let mut b = bg(ctx, card(ctx));
     match ctx.family {
         WidgetFamily::Small => {
@@ -152,18 +161,12 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
             ));
             let y0 = top + 16.0;
             if evs.is_empty() {
-                b.push_str(&text(
-                    w / 2.0,
-                    (y0 + h) / 2.0,
-                    15.0,
-                    500,
-                    secondary(ctx),
-                    "No events today",
-                    r#"text-anchor="middle""#,
-                ));
+                b.push_str(&text(m, y0 + 14.0, 13.0, 500, secondary(ctx), "No events today", ""));
             } else {
-                let row = 44.0;
-                let fits = ((h - y0 - 8.0) / row).floor().max(1.0) as usize;
+                // The last row only needs its 35 pt bar, not a whole pitch.
+                let fits = ((((h - y0 - 8.0 - 35.0) / 44.0).floor().max(0.0) as usize) + 1).min(evs.len());
+                // A full list spreads so it ends 14 pt above the bottom edge.
+                let row = if fits > 1 && fits < evs.len() { ((h - y0 - 14.0 - 35.0) / (fits as f32 - 1.0)).clamp(44.0, 50.0) } else { 44.0 };
                 for (i, e) in evs.iter().take(fits).enumerate() {
                     let ty = y0 + i as f32 * row;
                     b.push_str(&format!(

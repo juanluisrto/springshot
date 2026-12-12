@@ -26,6 +26,16 @@ fn local(ctx: &WidgetCtx, offset: f64) -> (f32, f32, f32, i32) {
     ((s / 3600.0) as f32, ((s % 3600.0) / 60.0) as f32, (s % 60.0) as f32, day as i32)
 }
 
+/// Second-hand position. A scene time with no seconds ("09:41") would park the
+/// hand on 12, straight through the numeral, so derive a stable off-axis value.
+fn second(ctx: &WidgetCtx, ss: f32) -> f32 {
+    if ctx.now.second == 0 {
+        ((ctx.now.minute * 7 + 26) % 60) as f32
+    } else {
+        ss
+    }
+}
+
 fn dial(b: &mut String, cx: f32, cy: f32, r: f32, dark: bool, code: &str, hms: (f32, f32, f32), accent: &str) {
     let (face, ink, dim) = if dark { ("#262628", "#FFFFFF", "#8E8E93") } else { ("#FFFFFF", "#000000", "#8E8E93") };
     b.push_str(&format!(r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#, n(cx), n(cy), n(r), face));
@@ -88,6 +98,7 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
     if ctx.family == WidgetFamily::Small {
         let c = city_of(params, "Cupertino", 0.0);
         let (hh, mm, ss, _) = local(ctx, c.offset);
+        let ss = second(ctx, ss);
         let r = w.min(h) / 2.0 - 10.5;
         dial(&mut b, w / 2.0, h / 2.0, r, is_dark(ctx), &c.code, (hh, mm, ss), &accent);
         return WidgetSvg { defs: String::new(), body: b };
@@ -116,6 +127,7 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
         let top = 8.0 + cell_h * row as f32 + (cell_h - caption - 2.0 * r) / 2.0;
         let cy = top + r;
         let (hh, mm, ss, day) = local(ctx, c.offset);
+        let ss = second(ctx, ss);
         let night = !(6.0..18.0).contains(&hh);
         dial(&mut b, cx, cy, r, night, "", (hh, mm, ss), &accent);
         let fs = if large { 15.0 } else { 12.5 };

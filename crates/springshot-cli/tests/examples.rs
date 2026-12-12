@@ -33,34 +33,28 @@ fn stderr(o: &Output) -> String {
     String::from_utf8_lossy(&o.stderr).into_owned()
 }
 
-/// The pixel size the CLI says a device has (`list devices --json`).
-fn device_pixels(id: &str) -> (u32, u32) {
+/// One device from `list devices --json`.
+fn device(id: &str) -> serde_json::Value {
     let out = bin().args(["list", "devices", "--json"]).output().expect("run springshot");
     assert!(out.status.success(), "{}", stderr(&out));
     let devices: serde_json::Value = serde_json::from_slice(&out.stdout).expect("devices JSON");
-    let d = devices
-        .as_array()
-        .expect("array")
-        .iter()
-        .find(|d| d["id"] == id)
-        .unwrap_or_else(|| panic!("device {id} not listed"));
+    devices.as_array().expect("array").iter().find(|d| d["id"] == id).unwrap_or_else(|| panic!("device {id} not listed")).clone()
+}
+
+fn device_scale(id: &str) -> f32 {
+    device(id)["scale"].as_f64().unwrap() as f32
+}
+
+/// The pixel size the CLI says a device has.
+fn device_pixels(id: &str) -> (u32, u32) {
+    let d = device(id);
     let scale = d["scale"].as_f64().unwrap();
     ((d["width"].as_f64().unwrap() * scale).ceil() as u32, (d["height"].as_f64().unwrap() * scale).ceil() as u32)
 }
 
 #[test]
 fn renders_every_example() {
-    let examples = repo().join("examples");
-    let mut scenes: Vec<PathBuf> = std::fs::read_dir(&examples)
-        .expect("examples/ directory")
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "json"))
-        .collect();
-    scenes.sort();
-    assert!(!scenes.is_empty(), "no scenes in {}", examples.display());
-
-    for scene in scenes {
+    for scene in example_scenes() {
         let name = scene.file_stem().unwrap().to_string_lossy().into_owned();
         let png = out_dir().join(format!("{name}.png"));
         let svg = out_dir().join(format!("{name}.svg"));
@@ -103,16 +97,56 @@ fn overrides_patch_the_scene() {
     assert_eq!(png_size(&std::fs::read(&png).unwrap()), device_pixels("iphone-17-pro-max"));
 }
 
+fn example_scenes() -> Vec<PathBuf> {
+    let examples = repo().join("examples");
+    let mut scenes: Vec<PathBuf> = std::fs::read_dir(&examples)
+        .expect("examples/ directory")
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .collect();
+    scenes.sort();
+    assert!(!scenes.is_empty(), "no scenes in {}", examples.display());
+    scenes
+}
+
+/// `--flatten-text` must draw the same picture as the PNG: no `<text>` left,
+/// no id defined twice (usvg hoists the defs of nested SVG images into the
+/// root, where they used to collide), and the same pixels when rasterized.
 #[test]
-fn flattened_svg_has_no_text_elements() {
-    let scene = out_dir().join("flatten.json");
-    std::fs::write(&scene, r##"{"items":["phone","mail"],"wallpaper":"#204060"}"##).unwrap();
-    let svg = out_dir().join("flatten.svg");
-    let out = bin().arg("render").arg(&scene).arg("--svg").arg(&svg).arg("--flatten-text").output().unwrap();
-    assert!(out.status.success(), "{}", stderr(&out));
-    let text = std::fs::read_to_string(&svg).unwrap();
-    assert!(text.contains("<path"), "no paths in flattened SVG");
-    assert!(!text.contains("<text"), "flattened SVG still has <text>");
+fn flattened_svg_matches_the_png() {
+    let fonts = springshot_kit::Fonts::embedded();
+    for scene in example_scenes() {
+        let name = scene.file_stem().unwrap().to_string_lossy().into_owned();
+        let png = out_dir().join(format!("{name}-ref.png"));
+        let svg = out_dir().join(format!("{name}-flat.svg"));
+        let out = bin().arg("render").arg(&scene).arg("-o").arg(&png).arg("--svg").arg(&svg).arg("--flatten-text").output().unwrap();
+        assert!(out.status.success(), "{name}: {}", stderr(&out));
+
+        let flat = std::fs::read_to_string(&svg).unwrap();
+        assert!(flat.contains("<path"), "{name}: no paths in flattened SVG");
+        assert!(!flat.contains("<text"), "{name}: flattened SVG still has <text>");
+        let mut ids: Vec<&str> = flat.split(" id=\"").skip(1).filter_map(|s| s.split('"').next()).collect();
+        ids.sort_unstable();
+        let dup: Vec<&str> = ids.windows(2).filter(|w| w[0] == w[1]).map(|w| w[0]).collect();
+        assert!(dup.is_empty(), "{name}: ids defined more than once in the flattened SVG: {dup:?}");
+
+        let want = springshot_kit::tiny_skia::Pixmap::decode_png(&std::fs::read(&png).unwrap()).expect("decode PNG");
+        let json: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&scene).unwrap()).unwrap();
+        let device = json.get("device").and_then(|d| d.as_str()).unwrap_or("iphone-17-pro");
+        let scale = device_scale(device);
+        // No fonts are needed to draw a flattened SVG; passing them proves nothing is looked up by accident.
+        let got = springshot_kit::render_pixmap(&flat, scale, &fonts).expect("rasterize flattened SVG");
+        assert_eq!((got.width(), got.height()), (want.width(), want.height()), "{name}: flattened SVG has another size");
+        let differing = got
+            .data()
+            .chunks_exact(4)
+            .zip(want.data().chunks_exact(4))
+            .filter(|(a, b)| a.iter().zip(b.iter()).any(|(x, y)| x.abs_diff(*y) > 24))
+            .count();
+        let total = (got.width() * got.height()) as usize;
+        assert!(differing * 5000 < total, "{name}: {differing} of {total} pixels differ between the flattened SVG and the PNG");
+    }
 }
 
 #[test]
@@ -175,4 +209,39 @@ fn widget_command_renders_each_size() {
 
     let out = bin().args(["widget", "no-such-widget", "-o"]).arg(out_dir().join("w.png")).output().unwrap();
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+}
+
+/// A reader that closes early (`springshot list apps | head -2`) is not a failure.
+#[test]
+fn closed_stdout_is_not_a_panic() {
+    use std::process::Stdio;
+    let cases: [&[&str]; 4] = [&["list", "apps"], &["list", "apps", "--json"], &["icons", "dirs"], &["widget", "color", "--svg", "-"]];
+    for args in cases {
+        let mut child = bin().args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run springshot");
+        drop(child.stdout.take()); // the reader is gone before anything is written
+        let out = child.wait_with_output().unwrap();
+        assert_eq!(out.status.code(), Some(0), "{args:?}: {}", stderr(&out));
+        assert!(!stderr(&out).contains("panicked"), "{args:?}: {}", stderr(&out));
+    }
+}
+
+/// `widget image` reads `fit` and `background` as a scene does (docs/SCENE.md).
+#[test]
+fn image_widget_honours_fit_and_background() {
+    let art = out_dir().join("wide.svg");
+    std::fs::write(&art, r##"<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100"><rect width="400" height="100" fill="#0000ff"/></svg>"##).unwrap();
+    let render = |extra: &str| {
+        let png = out_dir().join("fit.png");
+        let params = format!(r##"{{"src":{:?}{extra}}}"##, art.to_string_lossy());
+        let out = bin().args(["widget", "image", "--size", "small", "--bare", "--params", &params, "-o"]).arg(&png).output().unwrap();
+        assert!(out.status.success(), "{}", stderr(&out));
+        let pm = springshot_kit::tiny_skia::Pixmap::decode_png(&std::fs::read(&png).unwrap()).unwrap();
+        // A pixel at the horizontal centre, a tenth of the way down: inside the
+        // widget, above a letterboxed 4:1 image.
+        let p = pm.pixel(pm.width() / 2, pm.height() / 10).unwrap();
+        (p.red(), p.green(), p.blue())
+    };
+    assert_eq!(render(""), (0, 0, 255), "cover fills the widget");
+    assert_eq!(render(r##","fit":"stretch""##), (0, 0, 255), "stretch fills the widget");
+    assert_eq!(render(r##","fit":"contain","background":"#ff0000""##), (255, 0, 0), "contain letterboxes on the background");
 }

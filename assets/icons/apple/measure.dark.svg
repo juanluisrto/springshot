@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="measure-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#measure-dark-bg)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 192 204 L 192 280 M 320 204 L 320 280 M 448 204 L 448 280 M 576 204 L 576 280 M 704 204 L 704 280 M 832 204 L 832 280" stroke="#8E8E93" stroke-width="12"/>
+    <path d="M 128 204 L 128 410 M 256 204 L 256 346 M 384 204 L 384 346 M 512 204 L 512 346 M 640 204 L 640 410 M 768 204 L 768 346 M 896 204 L 896 372" stroke="#FFFFFF" stroke-width="13"/>
+    <path d="M 150.2 820 L 150.2 752 M 190.4 820 L 190.4 752 M 230.6 820 L 230.6 752 M 270.8 820 L 270.8 752 M 351.2 820 L 351.2 752 M 391.4 820 L 391.4 752 M 431.6 820 L 431.6 752 M 471.8 820 L 471.8 752 M 552.2 820 L 552.2 752 M 592.4 820 L 592.4 752 M 632.6 820 L 632.6 752 M 672.8 820 L 672.8 752 M 753.2 820 L 753.2 752 M 793.4 820 L 793.4 752 M 833.6 820 L 833.6 752 M 873.8 820 L 873.8 752" stroke="#8E8E93" stroke-width="10"/>
+    <path d="M 110 820 L 110 684 M 311 820 L 311 620 M 512 820 L 512 684 M 713 820 L 713 620 M 914 820 L 914 684" stroke="#FFFFFF" stroke-width="12"/>
+  </g>
+  <g fill="#FFD60A">
+    <circle cx="110" cy="512" r="28"/>
+    <circle cx="914" cy="512" r="28"/>
+    <circle cx="192" cy="512" r="11"/>
+    <circle cx="256" cy="512" r="11"/>
+    <circle cx="320" cy="512" r="11"/>
+    <circle cx="384" cy="512" r="11"/>
+    <circle cx="448" cy="512" r="11"/>
+    <circle cx="512" cy="512" r="11"/>
+    <circle cx="576" cy="512" r="11"/>
+    <circle cx="640" cy="512" r="11"/>
+    <circle cx="704" cy="512" r="11"/>
+    <circle cx="768" cy="512" r="11"/>
+    <circle cx="832" cy="512" r="11"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="google-calendar-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="google-calendar-dark-top" x1="0" y1="212" x2="0" y2="548" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#9fb6ff"/><stop offset="0.3" stop-color="#5f98fb"/><stop offset="1" stop-color="#3f87f8"/></linearGradient>
+<linearGradient id="google-calendar-dark-bot" x1="0" y1="548" x2="0" y2="880" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3a80f2"/><stop offset="0.12" stop-color="#3f87f8"/><stop offset="1" stop-color="#3c84f7"/></linearGradient>
+<linearGradient id="google-calendar-dark-back" x1="0" y1="152" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#a8d0ff"/></linearGradient>
+<clipPath id="google-calendar-dark-ct"><rect x="0" y="0" width="1024" height="548"/></clipPath>
+<clipPath id="google-calendar-dark-cb"><rect x="0" y="548" width="1024" height="476"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#google-calendar-dark-bg)"/>
+<path d="M288 152H736Q806 152 816 222V300H208V222Q218 152 288 152Z" fill="url(#google-calendar-dark-back)"/>
+<path d="M262 212H762Q846 212 844 296L830 548L844 796Q846 880 762 880H262Q178 880 180 796L194 548L180 296Q178 212 262 212Z" fill="url(#google-calendar-dark-top)" clip-path="url(#google-calendar-dark-ct)"/>
+<path d="M262 212H762Q846 212 844 296L830 548L844 796Q846 880 762 880H262Q178 880 180 796L194 548L180 296Q178 212 262 212Z" fill="url(#google-calendar-dark-bot)" clip-path="url(#google-calendar-dark-cb)"/>
+<path transform="translate(297.68 293.2) scale(4.29)" d="M 30.859375 101.171875 C 46.533203 101.171875 57.76367 92.13867 57.76367 79.49219 C 57.76367 70.84961 51.757813 63.720703 41.89453 62.353516 L 41.89453 62.20703 C 50.04883 60.253906 55.51758 54.345703 55.51758 46.435547 C 55.51758 34.570313 44.9707 26.074219 30.615234 26.074219 C 15.380858 26.074219 5.3710938 35.64453 5.3710938 48.876953 L 17.626953 48.876953 C 17.626953 41.11328 22.705078 36.279297 30.566404 36.279297 C 38.183594 36.279297 43.310547 40.67383 43.310547 47.607426 C 43.310547 53.85742 37.841797 57.86133 29.492188 57.86133 L 23.242186 57.86133 L 23.242186 67.77344 L 29.492188 67.77344 C 38.76953 67.77344 45.01953 72.2168 45.01953 78.95508 C 45.01953 86.132805 39.160156 90.771484 30.71289 90.771484 C 21.728514 90.771484 16.40625 85.44922 16.40625 76.36719 L 3.8574219 76.36719 C 3.8574219 90.33202 13.769531 101.171875 30.859375 101.171875 Z M 93.31055 27.246094 L 81.396484 27.246094 L 63.33008 38.916016 L 63.33008 50.73242 L 80.76172 39.453125 L 80.859375 39.453125 L 80.859375 100 L 93.31055 100 Z" fill="#fff"/>
+</svg>

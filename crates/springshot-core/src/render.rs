@@ -12,6 +12,8 @@ use crate::{embedded, icons, text, Error, Host, Rendered};
 
 const WHITE: &str = "#ffffff";
 const INK: &str = "#0b0b0c";
+/// Pixels per point of the wallpaper copy used for glass crops and contrast.
+const BACKDROP_SCALE: f32 = 2.0 / 3.0;
 
 struct Cx<'a> {
     scene: &'a Scene,
@@ -48,14 +50,17 @@ impl<'a> Cx<'a> {
         }
     }
 
-    /// A glass surface: blurred wallpaper + tint + specular rim.
-    fn glass(&mut self, d: &str, bbox: Rect, strong_shadow: bool) -> String {
+    /// A glass surface: blurred wallpaper + tint + specular rim. `pill` is the
+    /// small Search capsule (lighter material, softer shadow).
+    fn glass(&mut self, d: &str, bbox: Rect, pill: bool) -> String {
         let id = self.next_id("gl");
         let crop = self.backdrop.crop_image(bbox);
+        // On a near-white backdrop a white tint and rim vanish: shade instead.
+        let very_light = !self.dark && self.backdrop.luminance(bbox) > 0.85;
         let mut out = String::new();
         self.defs.push_str(&format!(r#"<clipPath id="{id}"><path d="{d}"/></clipPath>"#));
         if self.ios26 {
-            let (shadow_op, dy) = if strong_shadow { (0.22, 5.0) } else { (0.16, 3.0) };
+            let (shadow_op, dy) = if pill { (0.12, 3.0) } else { (0.18, 5.0) };
             out.push_str(&format!(
                 r##"<path d="{d}" fill="#000" fill-opacity="{shadow_op}" transform="translate(0 {dy})" filter="url(#glass-shadow)"/>"##
             ));
@@ -63,32 +68,58 @@ impl<'a> Cx<'a> {
         out.push_str(&format!(r#"<g clip-path="url(#{id})">{crop}"#));
         let (x, y, w, h) = (num(bbox.x), num(bbox.y), num(bbox.w), num(bbox.h));
         if self.ios26 {
-            let (tint, op) = if self.dark { ("#000", 0.30) } else { ("#fff", 0.14) };
+            let (tint, op) = if self.dark {
+                ("#000", 0.26)
+            } else if very_light {
+                ("#000", 0.05)
+            } else {
+                ("#fff", 0.07)
+            };
             out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{tint}" fill-opacity="{op}"/>"#));
             // Soft light pooling at the top, faint shade at the bottom.
             let sheen = format!("{id}s");
             self.defs.push_str(&format!(
-                r##"<linearGradient id="{sheen}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{a}"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient>"##,
-                a = if self.dark { 0.10 } else { 0.16 }
+                r##"<linearGradient id="{sheen}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{a}"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.05"/></linearGradient>"##,
+                a = if self.dark { 0.06 } else { 0.08 }
             ));
             out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{sheen})"/>"#));
-            // Specular rim: bright top-left, fading, faint bottom-right.
-            let rim = format!("{id}r");
+            // Inner glow hugging the top-left edge, then the specular rim:
+            // bright top-left, fading out, faint again at bottom-right.
+            let (x1, y1, x2, y2) = (
+                num(bbox.x + bbox.w * 0.2),
+                num(bbox.y - bbox.h * 0.3),
+                num(bbox.x + bbox.w * 0.8),
+                num(bbox.y + bbox.h * 1.3),
+            );
+            let (glow, rim) = (format!("{id}g"), format!("{id}r"));
+            let a = if self.dark { [0.5, 0.11, 0.03, 0.25] } else { [0.7, 0.15, 0.04, 0.35] };
             self.defs.push_str(&format!(
-                r##"<linearGradient id="{rim}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff" stop-opacity="{a0}"/><stop offset="0.3" stop-color="#fff" stop-opacity="{a1}"/><stop offset="0.7" stop-color="#fff" stop-opacity="{a2}"/><stop offset="1" stop-color="#fff" stop-opacity="{a3}"/></linearGradient>"##,
-                x1 = num(bbox.x + bbox.w * 0.2),
-                y1 = num(bbox.y - bbox.h * 0.3),
-                x2 = num(bbox.x + bbox.w * 0.8),
-                y2 = num(bbox.y + bbox.h * 1.3),
-                a0 = if self.dark { 0.6 } else { 0.9 },
-                a1 = if self.dark { 0.22 } else { 0.4 },
-                a2 = if self.dark { 0.08 } else { 0.18 },
-                a3 = if self.dark { 0.3 } else { 0.55 },
+                r##"<linearGradient id="{glow}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="{rim}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff" stop-opacity="{}"/><stop offset="0.3" stop-color="#fff" stop-opacity="{}"/><stop offset="0.7" stop-color="#fff" stop-opacity="{}"/><stop offset="1" stop-color="#fff" stop-opacity="{}"/></linearGradient>"##,
+                a[0], a[1], a[2], a[3]
             ));
-            out.push_str(&format!(r#"<path d="{d}" fill="none" stroke="url(#{rim})" stroke-width="2"/>"#));
+            out.push_str(&format!(
+                r#"<path d="{d}" fill="none" stroke="url(#{glow})" stroke-width="6" opacity="{}" filter="url(#glass-glow)"/>"#,
+                if self.dark { 0.07 } else { 0.11 }
+            ));
+            if very_light {
+                out.push_str(&format!(r##"<path d="{d}" fill="none" stroke="#000" stroke-opacity="0.08" stroke-width="1.5"/>"##));
+            }
+            out.push_str(&format!(r#"<path d="{d}" fill="none" stroke="url(#{rim})" stroke-width="1.5"/>"#));
         } else {
-            let (tint, op) = if self.dark { ("#262628", 0.55) } else { ("#fff", 0.32) };
+            // iOS 18: a neutral frost, only moderately lighter than the wallpaper.
+            let (tint, op) = if self.dark {
+                ("#1c1c1e", 0.45)
+            } else if very_light {
+                ("#000", 0.05)
+            } else if pill {
+                ("#fff", 0.16)
+            } else {
+                ("#fff", 0.20)
+            };
             out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{tint}" fill-opacity="{op}"/>"#));
+            if very_light {
+                out.push_str(&format!(r##"<path d="{d}" fill="none" stroke="#000" stroke-opacity="0.08" stroke-width="1.5"/>"##));
+            }
         }
         out.push_str("</g>");
         out
@@ -330,7 +361,7 @@ impl<'a> Cx<'a> {
         let apps = &apps[..apps.len().min(4)];
         let (rect, radius, xs) = dev.dock_layout(self.ios26, apps.len());
         let d = continuous_rect(rect.x, rect.y, rect.w, rect.h, radius);
-        let mut out = self.glass(&d, rect, true);
+        let mut out = self.glass(&d, rect, false);
         let y = rect.y + (rect.h - dev.icon_size) / 2.0;
         for (item, x) in apps.iter().zip(xs) {
             out.push_str(&self.icon(item, x, y, false));
@@ -369,18 +400,20 @@ impl<'a> Cx<'a> {
                 let (w, h) = if self.ios26 { ((tw + glyph + gap + 21.0).round(), 28.7) } else { ((tw + glyph + gap + 20.0).round(), 30.0) };
                 let bbox = Rect::new((dev.width - w) / 2.0, cy - h / 2.0, w, h);
                 let d = continuous_rect(bbox.x, bbox.y, bbox.w, bbox.h, h / 2.0);
-                let mut out = self.glass(&d, bbox, false);
-                let fg = if self.ios26 || self.dark {
-                    WHITE
-                } else {
-                    self.auto_fg(Foreground::Auto, bbox, 0.8)
+                let mut out = self.glass(&d, bbox, true);
+                // Same rule as the labels: white, or near-black on light glass.
+                let fg = match self.scene.label_color {
+                    Foreground::Auto if self.dark => self.auto_fg(Foreground::Auto, bbox, 0.92),
+                    Foreground::Auto if self.label_fg == INK => INK,
+                    choice => self.auto_fg(choice, bbox, 0.80),
                 };
+                let (fg, fg_op) = if fg == WHITE { (WHITE, if self.ios26 { 0.95 } else { 0.9 }) } else { ("#1c1c1e", 0.85) };
                 let gx = bbox.x + (w - (tw + glyph + gap)) / 2.0;
                 // Magnifier: circle + handle.
                 let r = glyph * 0.36;
                 let (mcx, mcy) = (gx + r + 0.8, cy - 0.6);
                 out.push_str(&format!(
-                    r#"<g fill="none" stroke="{fg}" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.95"><circle cx="{}" cy="{}" r="{}"/><path d="M{} {}L{} {}"/></g>"#,
+                    r#"<g fill="none" stroke="{fg}" stroke-width="1.5" stroke-linecap="round" stroke-opacity="{fg_op}"><circle cx="{}" cy="{}" r="{}"/><path d="M{} {}L{} {}"/></g>"#,
                     num(mcx),
                     num(mcy),
                     num(r),
@@ -390,7 +423,7 @@ impl<'a> Cx<'a> {
                     num(mcy + r * 0.72 + 2.6),
                 ));
                 out.push_str(&format!(
-                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="600" fill="{fg}" fill-opacity="0.95">Search</text>"#,
+                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="600" fill="{fg}" fill-opacity="{fg_op}">Search</text>"#,
                     num(gx + glyph + gap),
                     num(cy + fs * 0.355),
                 ));
@@ -406,7 +439,8 @@ impl<'a> Cx<'a> {
             return String::new();
         }
         let cy = dev.status_center_y;
-        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, dev.island.y + dev.island.h + 10.0), 0.72);
+        // Flip to black only on a near-white top band.
+        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, 60.0), 0.82);
         let time = sb.time.clone().unwrap_or_else(|| {
             if sb.hour24 {
                 format!("{:02}:{:02}", self.now.hour, self.now.minute)
@@ -639,21 +673,27 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         w = num(w),
         h = num(h)
     );
-    let mut backdrop = Backdrop::new(&small_svg, 1.0 / 3.0, host).unwrap_or_else(|| {
+    let mut backdrop = Backdrop::new(&small_svg, BACKDROP_SCALE, host).unwrap_or_else(|| {
         warnings.push("wallpaper could not be rasterized for glass effects".into());
         Backdrop::flat(dev)
     });
     let wall_blur = wp.and_then(|w| w.blur).unwrap_or(0.0).max(0.0);
     let mut wallpaper_body = format!("{}{dim_rect}", paint.body);
     if wall_blur > 0.0 {
-        backdrop.set_glass(wall_blur, 1.0);
-        wallpaper_body = backdrop.full_image(dev);
+        // The visible wallpaper: a true gaussian at 1 px/pt or more (light
+        // blurs get a denser raster), upscaled smoothly by the rasterizer.
+        let scale = if wall_blur < 3.0 { 2.0 } else { 1.0 };
+        match Backdrop::new(&small_svg, scale, host) {
+            Some(mut full) => {
+                full.set_glass(wall_blur, 1.0);
+                wallpaper_body = full.full_image(dev);
+            }
+            None => warnings.push("wallpaper could not be rasterized for \"blur\"".into()),
+        }
     }
-    if ios26 {
-        backdrop.set_glass(wall_blur.max(7.0), 1.35);
-    } else {
-        backdrop.set_glass(wall_blur.max(22.0), 1.6);
-    }
+    // Glass samples the wallpaper as shown (blurred if the scene blurs it).
+    let (sigma, saturation) = if ios26 { (4.5, 1.10) } else { (30.0, 1.15) };
+    backdrop.set_glass((wall_blur * wall_blur + sigma * sigma).sqrt(), saturation);
 
     let mut cx = Cx {
         scene,
@@ -676,7 +716,7 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
     let s = dev.icon_size;
     cx.defs.push_str(&paint.defs);
     cx.defs.push_str(&format!(
-        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
+        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="glass-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
         mask = if ios26 { continuous_rect(0.0, 0.0, s, s, s * 0.26) } else { icon_mask(0.0, 0.0, s) }
     ));
 

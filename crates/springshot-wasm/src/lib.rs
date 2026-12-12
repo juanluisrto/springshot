@@ -259,6 +259,22 @@ pub fn clear_assets() {
     STATE.with(|s| s.borrow_mut().assets.clear());
 }
 
+/// The engine's metrics are `f32`; widened to `f64` they print as
+/// `92.80000305175781`. Round them back to what was meant.
+fn tidy(v: &mut serde_json::Value) {
+    match v {
+        serde_json::Value::Number(n) if n.is_f64() => {
+            let r = (n.as_f64().unwrap_or(0.0) * 1e4).round() / 1e4;
+            if let Some(n) = serde_json::Number::from_f64(r) {
+                *v = serde_json::Value::Number(n);
+            }
+        }
+        serde_json::Value::Array(a) => a.iter_mut().for_each(tidy),
+        serde_json::Value::Object(o) => o.values_mut().for_each(tidy),
+        _ => {}
+    }
+}
+
 fn info_value() -> serde_json::Value {
     let mut kinds: Vec<&str> = vec!["image", "svg", "color"];
     for k in BuiltinWidgets.kinds() {
@@ -270,9 +286,11 @@ fn info_value() -> serde_json::Value {
         .iter()
         .map(|(name, scene)| serde_json::json!({ "name": name, "scene": scene }))
         .collect();
+    let mut devices = serde_json::to_value(springshot_core::devices()).unwrap_or_default();
+    tidy(&mut devices);
     serde_json::json!({
         "version": env!("CARGO_PKG_VERSION"),
-        "devices": serde_json::to_value(springshot_core::devices()).unwrap_or_default(),
+        "devices": devices,
         "wallpapers": springshot_core::wallpapers(),
         "apps": serde_json::to_value(springshot_core::catalog()).unwrap_or_default(),
         "widgetKinds": kinds,
@@ -305,6 +323,7 @@ mod tests {
     fn info_lists_what_the_engine_knows() {
         let v = info_value();
         assert!(v["devices"].as_array().is_some_and(|d| !d.is_empty()));
+        assert!(v["devices"][0]["width"].as_f64().is_some_and(|w| w.fract() == 0.0 || (w * 1e4).fract() == 0.0));
         assert!(v["apps"].as_array().is_some_and(|a| !a.is_empty()));
         assert!(v["wallpapers"].as_array().is_some_and(|w| !w.is_empty()));
         assert!(v["widgetKinds"].as_array().is_some_and(|k| k.len() > 3));

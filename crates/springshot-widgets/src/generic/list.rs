@@ -66,6 +66,16 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
 
     let empty = Vec::new();
     let rows = p.get("rows").or_else(|| p.get("items")).and_then(Value::as_array).unwrap_or(&empty);
+    // Only rows that have something to show.
+    let row_text = |row: &Value| disp(row.get("text").or_else(|| row.get("label")).or_else(|| row.get("title")));
+    let rows: Vec<&Value> = rows
+        .iter()
+        .filter(|row| match row {
+            Value::String(s) => !s.trim().is_empty(),
+            Value::Object(_) => row_text(row).is_some() || disp(row.get("value")).is_some(),
+            _ => false,
+        })
+        .collect();
     let default_style = pstr(p, "style").unwrap_or("circle").to_ascii_lowercase();
     let large = ctx.family == WidgetFamily::Large;
     let fs = if large { 14.0 } else { 13.0 };
@@ -82,16 +92,19 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         o.push_str(&text(m, top + 14.0, 13.0, 400, th.secondary, "start", 0.0, msg));
     }
 
-    for (i, row) in rows.iter().take(per_col * cols).enumerate() {
-        let c = i / per_col;
-        let r = i % per_col;
+    // Two columns are balanced rather than filled column by column.
+    let shown = rows.len().min(per_col * cols);
+    let per = if two_col { shown.div_ceil(2).max(1) } else { per_col };
+    for (i, row) in rows.iter().copied().take(shown).enumerate() {
+        let c = i / per;
+        let r = i % per;
         let x0 = m + c as f32 * (col_w + col_gap);
         let x1 = x0 + col_w;
         let cy = top + r as f32 * pitch + pitch / 2.0;
         let (label, value, done) = match row {
             Value::String(s) => (s.clone(), None, false),
             _ => (
-                disp(row.get("text").or_else(|| row.get("label")).or_else(|| row.get("title"))).unwrap_or_default(),
+                row_text(row).unwrap_or_default(),
                 disp(row.get("value")),
                 row.get("done").and_then(Value::as_bool).unwrap_or(false),
             ),
@@ -127,13 +140,17 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                 }
             }
         }
+        // The value never takes more than about half the row (all of it
+        // only when there is no label).
+        let value_share = if label.is_empty() { 1.0 } else { 0.45 };
+        let value = value.map(|v| ellipsize(&v, (x1 - lx) * value_share, fs - 1.0, 400)).filter(|v| !v.is_empty());
         let vw = value.as_ref().map(|v| tw(v, fs - 1.0, 400) + 5.0).unwrap_or(0.0);
         let label = ellipsize(&label, x1 - lx - vw, fs, 400);
         o.push_str(&text(lx, cy + fs * 0.35, fs, 400, if done { th.secondary } else { th.primary }, "start", -0.1, &label));
         if let Some(v) = &value {
             o.push_str(&text(x1, cy + fs * 0.35, fs - 1.0, 400, th.secondary, "end", 0.0, v));
         }
-        let last_in_col = r + 1 == per_col || i + 1 == rows.len().min(per_col * cols);
+        let last_in_col = r + 1 == per || i + 1 == shown;
         if !last_in_col {
             o.push_str(&format!(
                 r#"<rect x="{}" y="{}" width="{}" height="0.5" fill="{}"/>"#,

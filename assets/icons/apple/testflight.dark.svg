@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="testflight-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="testflight-dark-disc" x1="250" y1="140" x2="470" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5AB4FF" stop-opacity="0.34"/>
+      <stop offset="0.4" stop-color="#5AB4FF" stop-opacity="0.16"/>
+      <stop offset="0.8" stop-color="#5AB4FF" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#5AB4FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="testflight-dark-disc2" x1="620" y1="640" x2="900" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#5AB4FF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#5AB4FF" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="testflight-dark-disc3" x1="520" y1="600" x2="300" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6D8FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7A8CFF" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="testflight-dark-blade" x1="-62" y1="0" x2="62" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3DB2FF"/>
+      <stop offset="0.5" stop-color="#1A84F5"/>
+      <stop offset="1" stop-color="#34A6FF"/>
+    </linearGradient>
+    <clipPath id="testflight-dark-lo">
+      <rect x="0" y="512" width="1024" height="512"/>
+    </clipPath>
+    <filter id="testflight-dark-sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#testflight-dark-bg)"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-dark-disc)"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-dark-disc2)"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-dark-disc3)" clip-path="url(#testflight-dark-lo)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="5">
+    <path d="M 256 0 L 256 1024 M 512 0 L 512 1024 M 768 0 L 768 1024 M 0 256 L 1024 256 M 0 512 L 1024 512 M 0 768 L 1024 768"/>
+    <path d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(1024 0) scale(-1 1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(0 1024) scale(1 -1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(1024 1024) scale(-1 -1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+  </g>
+  <g filter="url(#testflight-dark-sh)" stroke-linejoin="round">
+    <g transform="translate(512 514)">
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="#2E9CFF" stroke="#2E9CFF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="url(#testflight-dark-blade)" stroke="#58BEFF" stroke-width="12"/>
+    </g>
+    <g transform="translate(512 514) rotate(120)">
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="#2E9CFF" stroke="#2E9CFF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="url(#testflight-dark-blade)" stroke="#58BEFF" stroke-width="12"/>
+    </g>
+    <g transform="translate(512 514) rotate(240)">
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="#2E9CFF" stroke="#2E9CFF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 C 38 -345 61 -280 61 -238 C 61 -200 36 -100 23 -41 L -23 -41 C -36 -100 -61 -200 -61 -238 C -61 -280 -38 -345 -20 -399 Z" fill="url(#testflight-dark-blade)" stroke="#58BEFF" stroke-width="12"/>
+    </g>
+  </g>
+</svg>

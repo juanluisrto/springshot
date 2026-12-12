@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="reminders-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="reminders-dark-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2DB0FF"/><stop offset="1" stop-color="#0A84FF"/></linearGradient>
+<linearGradient id="reminders-dark-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6259"/><stop offset="1" stop-color="#FF3B30"/></linearGradient>
+<linearGradient id="reminders-dark-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB82A"/><stop offset="1" stop-color="#FF9200"/></linearGradient>
+<filter id="reminders-dark-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#000000" flood-opacity="0.4"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#reminders-dark-bg)"/>
+<circle cx="212" cy="256" r="90" fill="url(#reminders-dark-b)" filter="url(#reminders-dark-s)"/>
+<circle cx="212" cy="256" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="8"/>
+<circle cx="212" cy="256" r="45" fill="#D6EEFF"/>
+<path d="M384,256 H896" stroke="#6E6E73" stroke-width="20" stroke-linecap="round"/>
+<circle cx="212" cy="512" r="90" fill="url(#reminders-dark-r)" filter="url(#reminders-dark-s)"/>
+<circle cx="212" cy="512" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="8"/>
+<circle cx="212" cy="512" r="45" fill="#FFD9D6"/>
+<path d="M384,512 H896" stroke="#6E6E73" stroke-width="20" stroke-linecap="round"/>
+<circle cx="212" cy="768" r="90" fill="url(#reminders-dark-o)" filter="url(#reminders-dark-s)"/>
+<circle cx="212" cy="768" r="85" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="8"/>
+<circle cx="212" cy="768" r="45" fill="#FFEBC2"/>
+<path d="M384,768 H896" stroke="#6E6E73" stroke-width="20" stroke-linecap="round"/>
+</svg>

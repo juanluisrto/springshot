@@ -2,7 +2,7 @@
   "device": "iphone-17-pro",
   "appearance": "dark",
   "now": "2026-06-09T21:41:00",
-  "statusBar": { "time": "9:41", "battery": 0.38, "showPercentage": true },
+  "statusBar": { "battery": 0.38, "showPercentage": true },
   "wallpaper": { "preset": "midnight" },
   "items": [
     {

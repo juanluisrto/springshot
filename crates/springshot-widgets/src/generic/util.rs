@@ -137,11 +137,11 @@ impl Tint {
             Tint {
                 base,
                 fill: base.mix(Rgb::WHITE, 0.10).hex(),
-                track: base.mix(th.card, 0.76).hex(),
-                btn: base.mix(th.card, 0.74).hex(),
+                track: base.mix(th.card, 0.82).hex(),
+                btn: base.mix(th.card, 0.80).hex(),
                 ink: base.mix(Rgb::WHITE, 0.42).hex(),
                 symbol: base.mix(Rgb::WHITE, 0.18).hex(),
-                shade_dark: base.mix(th.card, 0.42).hex(),
+                shade_dark: base.mix(th.card, 0.28).hex(),
                 shade_light: base.mix(Rgb::WHITE, 0.45).hex(),
             }
         } else {
@@ -305,6 +305,28 @@ pub fn wrap(s: &str, max_w: f32, size: f32, weight: u32) -> Vec<String> {
     for para in s.split('\n') {
         let mut cur = String::new();
         for word in para.split_whitespace() {
+            // A word wider than the line is broken by characters.
+            let mut word = word.to_string();
+            while tw(&word, size, weight) > max_w && word.chars().count() > 1 {
+                if !cur.is_empty() {
+                    lines.push(std::mem::take(&mut cur));
+                }
+                let chars: Vec<char> = word.chars().collect();
+                let mut k = chars.len() - 1;
+                while k > 1 && tw(&chars[..k].iter().collect::<String>(), size, weight) > max_w {
+                    k -= 1;
+                }
+                // Prefer breaking after a separator, and never strand a
+                // couple of characters on the next line.
+                if let Some(j) = (k / 2 + 1..=k).rev().find(|j| matches!(chars[j - 1], '-' | '/' | '_' | '.' | '?' | '&' | '=')) {
+                    k = j;
+                } else if chars.len() - k <= 2 && k > 4 {
+                    k = chars.len() - 3;
+                }
+                lines.push(chars[..k].iter().collect());
+                word = chars[k..].iter().collect();
+            }
+            let word = word.as_str();
             let cand = if cur.is_empty() { word.to_string() } else { format!("{cur} {word}") };
             if tw(&cand, size, weight) <= max_w || cur.is_empty() {
                 cur = cand;

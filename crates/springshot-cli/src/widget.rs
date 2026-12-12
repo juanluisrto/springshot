@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine as _;
 use springshot_core::Assets as _;
-use springshot_kit::shapes::{continuous_rect, esc, num};
+use springshot_kit::shapes::{continuous_rect, num};
 use springshot_kit::{widget, Appearance, Moment, WidgetCtx, WidgetFamily, WidgetProvider, WidgetSvg};
 use springshot_widgets::BuiltinWidgets;
 
@@ -103,8 +103,11 @@ fn engine_widget(kind: &str, params: &serde_json::Value, ctx: &WidgetCtx, base: 
     let (w, h) = (num(ctx.width), num(ctx.height));
     match kind {
         "color" => {
-            let color = params.get("color").and_then(|c| c.as_str()).unwrap_or("#8e8e93");
-            Ok(WidgetSvg { defs: String::new(), body: format!(r#"<rect width="{w}" height="{h}" fill="{}"/>"#, esc(color)) })
+            // Same default as the engine: white, or #1c1c1e in dark appearance.
+            let color = params.get("color").and_then(|c| c.as_str()).and_then(hex).unwrap_or_else(|| {
+                if ctx.appearance == Appearance::Dark { "#1c1c1e".into() } else { "#ffffff".into() }
+            });
+            Ok(WidgetSvg { defs: String::new(), body: format!(r#"<rect width="{w}" height="{h}" fill="{color}"/>"#) })
         }
         "image" | "svg" => {
             let src = params
@@ -116,18 +119,40 @@ fn engine_widget(kind: &str, params: &serde_json::Value, ctx: &WidgetCtx, base: 
                 .ok_or_else(|| Failure::io(format!("widget {kind:?}: cannot read {src:?}")))?;
             let mime = sniff(&bytes).ok_or_else(|| Failure::scene(format!("{src}: not a PNG, JPEG, WebP or SVG image")))?;
             let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
-            Ok(WidgetSvg {
-                defs: String::new(),
-                body: format!(
-                    r#"<image width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" xlink:href="data:{mime};base64,{b64}"/>"#
-                ),
-            })
+            // Same reading of `fit` and `background` as the engine's image widget (docs/SCENE.md).
+            let fit = match params.get("fit").and_then(|v| v.as_str()) {
+                Some("contain") | Some("fit") => "xMidYMid meet",
+                Some("stretch") => "none",
+                _ => "xMidYMid slice",
+            };
+            let mut body = String::new();
+            if let Some(bg) = params.get("background").and_then(|v| v.as_str()).and_then(hex) {
+                body.push_str(&format!(r#"<rect width="{w}" height="{h}" fill="{bg}"/>"#));
+            }
+            body.push_str(&format!(
+                r#"<image x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="{fit}" xlink:href="data:{mime};base64,{b64}"/>"#
+            ));
+            Ok(WidgetSvg { defs: String::new(), body })
         }
         _ => {
             let mut kinds: Vec<&str> = BuiltinWidgets.kinds();
             kinds.extend(ENGINE_WIDGETS.iter().map(|(k, _)| *k));
             Err(Failure::usage(format!("unknown widget kind {kind:?}; kinds: {}", kinds.join(", "))))
         }
+    }
+}
+
+/// `#rgb`, `#rrggbb` or `#rrggbbaa` (alpha dropped) as `#rrggbb`, like the engine.
+fn hex(s: &str) -> Option<String> {
+    let h = s.trim().strip_prefix('#')?;
+    if !h.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match h.len() {
+        3 => Some(format!("#{}", h.chars().flat_map(|c| [c, c]).collect::<String>().to_lowercase())),
+        6 => Some(format!("#{}", h.to_lowercase())),
+        8 => Some(format!("#{}", h[..6].to_lowercase())),
+        _ => None,
     }
 }
 

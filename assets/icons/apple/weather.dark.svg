@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="weather-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="weather-dark-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE033"/><stop offset="1" stop-color="#FFA400"/></linearGradient>
+<linearGradient id="weather-dark-cl" x1="0" y1="300" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/><stop offset="0.45" stop-color="#EAF2FF" stop-opacity="0.95"/><stop offset="1" stop-color="#9CC4FF" stop-opacity="0.9"/></linearGradient>
+<linearGradient id="weather-dark-rim" x1="0" y1="300" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"/></linearGradient>
+<clipPath id="weather-dark-cc"><path d="M270,780 A140,140 0 0 1 226.1,507.1 A198,198 0 0 1 612.6,439.7 A172,172 0 1 1 648,780 Z"/></clipPath>
+<filter id="weather-dark-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#000000" flood-opacity="0.4"/></filter>
+<filter id="weather-dark-bl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
+<filter id="weather-dark-ss" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#000000" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#weather-dark-bg)"/>
+<circle cx="716" cy="392" r="190" fill="url(#weather-dark-sun)" filter="url(#weather-dark-ss)"/>
+<circle cx="716" cy="392" r="185" fill="none" stroke="#FFE96B" stroke-opacity="0.8" stroke-width="10"/>
+<path d="M270,780 A140,140 0 0 1 226.1,507.1 A198,198 0 0 1 612.6,439.7 A172,172 0 1 1 648,780 Z" fill="url(#weather-dark-cl)" filter="url(#weather-dark-s)"/>
+<g clip-path="url(#weather-dark-cc)"><circle cx="716" cy="392" r="186" fill="#FFD23D" fill-opacity="0.42" filter="url(#weather-dark-bl)"/></g>
+<path d="M270,780 A140,140 0 0 1 226.1,507.1 A198,198 0 0 1 612.6,439.7 A172,172 0 1 1 648,780 Z" fill="none" stroke="url(#weather-dark-rim)" stroke-width="20" clip-path="url(#weather-dark-cc)"/>
+</svg>

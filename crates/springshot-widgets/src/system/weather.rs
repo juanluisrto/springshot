@@ -290,7 +290,8 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
             });
         }
     }
-    let top = 158.0f32.min(h);
+    // Medium: the hourly row keeps its bottom inset on every device height.
+    let top = if ctx.family == WidgetFamily::Medium { h } else { 158.0f32.min(h) };
     let cols = hours.len().min(6).max(1);
     let col_w = (w - 2.0 * m + 10.0) / cols as f32;
     for (i, s) in hours.iter().take(6).enumerate() {

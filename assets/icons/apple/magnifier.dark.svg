@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="magnifier-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <radialGradient id="magnifier-dark-lens" cx="432" cy="400" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4E4A30"/>
+      <stop offset="0.7" stop-color="#2E2C22"/>
+      <stop offset="1" stop-color="#1C1C1A"/>
+    </radialGradient>
+    <filter id="magnifier-dark-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#magnifier-dark-bg)"/>
+  <g filter="url(#magnifier-dark-sh)">
+    <path d="M 614 614 L 806 806" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round" fill="none"/>
+    <circle cx="432" cy="432" r="240" fill="#161616" stroke="#FFFFFF" stroke-width="44"/>
+  </g>
+  <circle cx="432" cy="432" r="200" fill="url(#magnifier-dark-lens)" stroke="#8A8878" stroke-opacity="0.55" stroke-width="5"/>
+  <path d="M 432 308 L 432 556 M 308 432 L 556 432" stroke="#FFD60A" stroke-width="15" stroke-linecap="round" fill="none"/>
+</svg>

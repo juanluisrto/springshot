@@ -154,9 +154,34 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         }
         Some((v, tail))
     };
+    let value_w = |v: &str, tail: &str, fs: f32| tw(v, fs, 600) + tw(tail, fs * 0.68, 600) * 1.06;
+    // One value size for the whole legend: the smallest any ring needs.
+    let common_size = |fs: f32, max_w: f32, floor: f32| -> f32 {
+        rings
+            .iter()
+            .filter_map(&legend_value)
+            .map(|(v, tail)| {
+                // Re-measure after scaling: the estimate is not linear in size.
+                let mut f = fs;
+                for _ in 0..3 {
+                    let est = value_w(&v, &tail, f);
+                    if est <= max_w {
+                        break;
+                    }
+                    f *= max_w / est * 0.995;
+                }
+                f
+            })
+            .fold(fs, f32::min)
+            .max(floor)
+    };
     let value_text = |x: f32, y: f32, fs: f32, max_w: f32, anchor: &str, r: &Ring| -> String {
-        let Some((v, tail)) = legend_value(r) else { return String::new() };
-        let est = tw(&v, fs, 600) + tw(&tail, fs * 0.68, 600) * 1.06;
+        let Some((v, mut tail)) = legend_value(r) else { return String::new() };
+        if value_w(&v, &tail, fs) > max_w {
+            // Still too wide at the common size: drop the unit, then shrink.
+            tail = r.goal.as_ref().map(|g| format!("/{g}")).unwrap_or_default();
+        }
+        let est = value_w(&v, &tail, fs);
         let fs = if est > max_w { fs * max_w / est } else { fs };
         let a = if anchor == "start" { String::new() } else { format!(r#" text-anchor="{anchor}""#) };
         format!(
@@ -188,17 +213,21 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
             let top = if hb > m { hb + 6.0 } else { m };
             let row_h = ((h - m - top) / n.max(1) as f32).min(40.0);
             let top = top + ((h - m - top) - row_h * n as f32) / 2.0;
+            let compact = row_h < 30.0;
+            let room = if compact { w - m - lx - 70.0 } else { w - m - lx };
+            let vfs = common_size(if compact { 15.0 } else { 17.0 }, room, 12.0);
             for (i, r) in rings.iter().enumerate() {
                 let y = top + i as f32 * row_h;
-                let compact = row_h < 30.0;
                 if compact {
                     let cy = y + row_h / 2.0;
                     o.push_str(&format!(r#"<circle cx="{}" cy="{}" r="4" fill="{}"/>"#, num(lx + 4.0), num(cy), r.tint.fill));
-                    o.push_str(&text(lx + 15.0, cy + 4.5, 13.0, 500, th.primary, "start", -0.1, &r.label));
-                    o.push_str(&value_text(w - m, cy + 5.0, 15.0, w - m - lx - 70.0, "end", r));
+                    let label = ellipsize(&r.label, 70.0 - 15.0 - 6.0, 13.0, 500);
+                    o.push_str(&text(lx + 15.0, cy + 4.5, 13.0, 500, th.primary, "start", -0.1, &label));
+                    o.push_str(&value_text(w - m, cy + 5.0, vfs, room, "end", r));
                 } else {
-                    o.push_str(&text(lx, y + row_h / 2.0 - 4.5, 11.0, 500, th.secondary, "start", 0.1, &r.label));
-                    o.push_str(&value_text(lx, y + row_h / 2.0 + 12.5, 17.0, w - m - lx, "start", r));
+                    let label = ellipsize(&r.label, room, 11.0, 500);
+                    o.push_str(&text(lx, y + row_h / 2.0 - 4.5, 11.0, 500, th.secondary, "start", 0.1, &label));
+                    o.push_str(&value_text(lx, y + row_h / 2.0 + 12.5, vfs, room, "start", r));
                 }
             }
         }
@@ -210,11 +239,13 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
             draw_rings(&mut o, w / 2.0, top + d / 2.0, d);
             let ly = h - m - legend_h + 8.0;
             let col_w = (w - 2.0 * m) / n.max(1) as f32;
+            let vfs = common_size(20.0, col_w - 12.0, 13.0);
             for (i, r) in rings.iter().enumerate() {
                 let x = m + i as f32 * col_w;
                 o.push_str(&format!(r#"<circle cx="{}" cy="{}" r="4" fill="{}"/>"#, num(x + 4.0), num(ly + 8.0), r.tint.fill));
-                o.push_str(&text(x + 13.0, ly + 12.0, 12.0, 500, th.secondary, "start", 0.1, &r.label));
-                o.push_str(&value_text(x, ly + 38.0, 20.0, col_w - 12.0, "start", r));
+                let label = ellipsize(&r.label, col_w - 13.0 - 8.0, 12.2, 500);
+                o.push_str(&text(x + 13.0, ly + 12.0, 12.0, 500, th.secondary, "start", 0.1, &label));
+                o.push_str(&value_text(x, ly + 38.0, vfs, col_w - 12.0, "start", r));
             }
         }
     }

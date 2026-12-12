@@ -126,6 +126,37 @@ mod tests {
     }
 
     #[test]
+    fn review_fixes_hold() {
+        // Clock: a scene time without seconds must not park the red hand on 12.
+        for (f, w, h) in SIZES {
+            let c = ctx(f, Appearance::Light, w, h);
+            let clock = render("clock", &json!({}), &c).unwrap().unwrap();
+            assert!(!clock.body.contains("<g transform=\"rotate(0 "), "second hand on 12 at {w}x{h}");
+        }
+        // Calendar: sample day when `events` is absent, empty state when it is `[]`.
+        let five = json!({"events": ["One", "Two", "Three", "Four", "Five"]});
+        for (f, w, h) in SIZES {
+            let c = ctx(f, Appearance::Light, w, h);
+            let cal = render("calendar", &json!({}), &c).unwrap().unwrap();
+            assert!(cal.body.contains("Team standup") && !cal.body.contains("No events today"));
+            let empty = render("calendar", &json!({"events": []}), &c).unwrap().unwrap();
+            assert!(empty.body.contains("No events today"));
+            if f == WidgetFamily::Large {
+                let cal = render("calendar", &five, &c).unwrap().unwrap();
+                assert!(cal.body.contains(">Four<") && !cal.body.contains(">Five<"), "large shows 4 of 5 at {w}x{h}");
+            }
+        }
+        // Stocks: narrow and tiny sizes, long prices.
+        let big = json!({"symbols": [{"symbol": "BRK.A", "price": 1104233.12, "change": -3200}, "AAPL", "TSLA"]});
+        for (w, h) in [(338.0, 158.0), (321.0, 148.0), (200.0, 120.0), (60.0, 60.0)] {
+            check("stocks", &big, &ctx(WidgetFamily::Medium, Appearance::Dark, w, h));
+        }
+        // Weather: the medium hourly row follows the bottom edge.
+        let wx = render("weather", &json!({}), &ctx(WidgetFamily::Medium, Appearance::Light, 372.0, 172.0)).unwrap().unwrap();
+        assert!(wx.body.contains("y=\"158.5\""), "hourly temperatures sit 13.5 pt above the bottom");
+    }
+
+    #[test]
     fn follows_the_scene_clock() {
         let mut c = ctx(WidgetFamily::Medium, Appearance::Light, 338.0, 158.0);
         c.now = Moment::parse("2027-02-28T23:59:30").unwrap();

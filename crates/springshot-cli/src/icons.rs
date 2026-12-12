@@ -8,6 +8,14 @@ use crate::catalog::{self, App};
 use crate::net::{encode_query, Http};
 use crate::{Failure, FetchArgs};
 
+/// A progress line on stdout, written at once. A reader that went away
+/// (`| head`) must not stop the downloads, so write errors are ignored.
+macro_rules! say {
+    ($($arg:tt)*) => {{
+        let _ = crate::render::write_stdout(format!("{}\n", format_args!($($arg)*)).as_bytes());
+    }};
+}
+
 /// How to find one app in the iTunes API.
 enum Query {
     Bundle(String),
@@ -68,7 +76,7 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
             match queries_for(app) {
                 q if q.is_empty() => {
                     skipped += 1;
-                    println!("skip  {:<18} not on the App Store (drawn icon is used)", app.id);
+                    say!("skip  {:<18} not on the App Store (drawn icon is used)", app.id);
                 }
                 q => targets.push(Target { id: app.id.clone(), queries: q }),
             }
@@ -111,7 +119,7 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
     for (i, t) in targets.iter().enumerate() {
         let out = dir.join(format!("{}.png", t.id));
         if args.skip_existing && out.is_file() {
-            println!("have  {:<18} {}", t.id, out.display());
+            say!("have  {:<18} {}", t.id, out.display());
             done += 1;
             continue;
         }
@@ -122,7 +130,7 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
         match fetch_one(&http, t, &country, args.size, &out) {
             Ok((found, px)) => {
                 done += 1;
-                println!("ok    {:<18} {} ({})  {px}x{px}  -> {}", t.id, found.name, found.bundle_id, out.display());
+                say!("ok    {:<18} {} ({})  {px}x{px}  -> {}", t.id, found.name, found.bundle_id, out.display());
             }
             Err(e) => {
                 eprintln!("FAIL  {:<18} {e}", t.id);
@@ -133,7 +141,7 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
 
     let total = done + failed.len();
     if total > 1 || skipped > 0 {
-        println!("{done} fetched, {} failed, {skipped} skipped; icon cache: {}", failed.len(), dir.display());
+        say!("{done} fetched, {} failed, {skipped} skipped; icon cache: {}", failed.len(), dir.display());
     }
     if failed.is_empty() {
         Ok(())

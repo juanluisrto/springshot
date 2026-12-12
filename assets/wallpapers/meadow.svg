@@ -82,10 +82,10 @@
       <stop offset="0.9375" stop-color="#d9ef62" stop-opacity="0.00453"/>
       <stop offset="1" stop-color="#d9ef62" stop-opacity="0"/>
     </radialGradient>
-    <filter id="meadow-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
+    <filter id="meadow-soft" color-interpolation-filters="sRGB" x="-24" y="-24" width="488" height="1004" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="1.8"/>
     </filter>
-    <linearGradient id="meadow-p1" gradientUnits="userSpaceOnUse" x1="120" y1="330" x2="260" y2="470">
+    <linearGradient id="meadow-p1" gradientUnits="userSpaceOnUse" x1="110" y1="270" x2="262" y2="440">
       <stop offset="0" stop-color="#8fe08a" stop-opacity="0.42"/>
       <stop offset="0.08333" stop-color="#87da86" stop-opacity="0.395"/>
       <stop offset="0.1667" stop-color="#7fd482" stop-opacity="0.352"/>
@@ -100,49 +100,34 @@
       <stop offset="0.9167" stop-color="#37a05c" stop-opacity="0.0022"/>
       <stop offset="1" stop-color="#2f9a58" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="meadow-p2" gradientUnits="userSpaceOnUse" x1="330" y1="470" x2="200" y2="620">
-      <stop offset="0" stop-color="#b7ef7a" stop-opacity="0.44"/>
-      <stop offset="0.08333" stop-color="#ade977" stop-opacity="0.414"/>
-      <stop offset="0.1667" stop-color="#a3e373" stop-opacity="0.369"/>
-      <stop offset="0.25" stop-color="#99dd70" stop-opacity="0.315"/>
-      <stop offset="0.3333" stop-color="#8fd76c" stop-opacity="0.258"/>
-      <stop offset="0.4167" stop-color="#85d169" stop-opacity="0.201"/>
-      <stop offset="0.5" stop-color="#7bcc66" stop-opacity="0.148"/>
-      <stop offset="0.5833" stop-color="#71c662" stop-opacity="0.101"/>
-      <stop offset="0.6667" stop-color="#67c05f" stop-opacity="0.0617"/>
-      <stop offset="0.75" stop-color="#5dba5b" stop-opacity="0.032"/>
-      <stop offset="0.8333" stop-color="#53b458" stop-opacity="0.0123"/>
-      <stop offset="0.9167" stop-color="#49ae54" stop-opacity="0.0023"/>
-      <stop offset="1" stop-color="#3fa851" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="meadow-p3" gradientUnits="userSpaceOnUse" x1="90" y1="640" x2="230" y2="790">
-      <stop offset="0" stop-color="#d7f77e" stop-opacity="0.5"/>
-      <stop offset="0.08333" stop-color="#ccf27a" stop-opacity="0.47"/>
-      <stop offset="0.1667" stop-color="#c2ec76" stop-opacity="0.419"/>
-      <stop offset="0.25" stop-color="#b7e672" stop-opacity="0.358"/>
-      <stop offset="0.3333" stop-color="#ace16f" stop-opacity="0.293"/>
-      <stop offset="0.4167" stop-color="#a2dc6b" stop-opacity="0.228"/>
-      <stop offset="0.5" stop-color="#97d667" stop-opacity="0.168"/>
-      <stop offset="0.5833" stop-color="#8cd063" stop-opacity="0.114"/>
-      <stop offset="0.6667" stop-color="#82cb5f" stop-opacity="0.0701"/>
-      <stop offset="0.75" stop-color="#77c65c" stop-opacity="0.0364"/>
-      <stop offset="0.8333" stop-color="#6cc058" stop-opacity="0.014"/>
-      <stop offset="0.9167" stop-color="#62ba54" stop-opacity="0.00262"/>
+    <linearGradient id="meadow-p3" gradientUnits="userSpaceOnUse" x1="352" y1="548" x2="216" y2="712">
+      <stop offset="0" stop-color="#d7f77e" stop-opacity="0.26"/>
+      <stop offset="0.08333" stop-color="#ccf27a" stop-opacity="0.244"/>
+      <stop offset="0.1667" stop-color="#c2ec76" stop-opacity="0.218"/>
+      <stop offset="0.25" stop-color="#b7e672" stop-opacity="0.186"/>
+      <stop offset="0.3333" stop-color="#ace16f" stop-opacity="0.152"/>
+      <stop offset="0.4167" stop-color="#a2dc6b" stop-opacity="0.119"/>
+      <stop offset="0.5" stop-color="#97d667" stop-opacity="0.0874"/>
+      <stop offset="0.5833" stop-color="#8cd063" stop-opacity="0.0593"/>
+      <stop offset="0.6667" stop-color="#82cb5f" stop-opacity="0.0365"/>
+      <stop offset="0.75" stop-color="#77c65c" stop-opacity="0.0189"/>
+      <stop offset="0.8333" stop-color="#6cc058" stop-opacity="0.00728"/>
+      <stop offset="0.9167" stop-color="#62ba54" stop-opacity="0.00136"/>
       <stop offset="1" stop-color="#57b550" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="meadow-p4" gradientUnits="userSpaceOnUse" x1="360" y1="760" x2="250" y2="900">
-      <stop offset="0" stop-color="#f1fb9a" stop-opacity="0.55"/>
-      <stop offset="0.08333" stop-color="#e7f693" stop-opacity="0.518"/>
-      <stop offset="0.1667" stop-color="#def28d" stop-opacity="0.461"/>
-      <stop offset="0.25" stop-color="#d4ed86" stop-opacity="0.394"/>
-      <stop offset="0.3333" stop-color="#cae87f" stop-opacity="0.322"/>
-      <stop offset="0.4167" stop-color="#c0e379" stop-opacity="0.251"/>
-      <stop offset="0.5" stop-color="#b6de72" stop-opacity="0.185"/>
-      <stop offset="0.5833" stop-color="#adda6b" stop-opacity="0.126"/>
-      <stop offset="0.6667" stop-color="#a3d565" stop-opacity="0.0771"/>
-      <stop offset="0.75" stop-color="#99d05e" stop-opacity="0.04"/>
-      <stop offset="0.8333" stop-color="#90cc57" stop-opacity="0.0154"/>
-      <stop offset="0.9167" stop-color="#86c751" stop-opacity="0.00288"/>
+    <linearGradient id="meadow-p4" gradientUnits="userSpaceOnUse" x1="86" y1="772" x2="200" y2="910">
+      <stop offset="0" stop-color="#f1fb9a" stop-opacity="0.44"/>
+      <stop offset="0.08333" stop-color="#e7f693" stop-opacity="0.414"/>
+      <stop offset="0.1667" stop-color="#def28d" stop-opacity="0.369"/>
+      <stop offset="0.25" stop-color="#d4ed86" stop-opacity="0.315"/>
+      <stop offset="0.3333" stop-color="#cae87f" stop-opacity="0.258"/>
+      <stop offset="0.4167" stop-color="#c0e379" stop-opacity="0.201"/>
+      <stop offset="0.5" stop-color="#b6de72" stop-opacity="0.148"/>
+      <stop offset="0.5833" stop-color="#adda6b" stop-opacity="0.101"/>
+      <stop offset="0.6667" stop-color="#a3d565" stop-opacity="0.0617"/>
+      <stop offset="0.75" stop-color="#99d05e" stop-opacity="0.032"/>
+      <stop offset="0.8333" stop-color="#90cc57" stop-opacity="0.0123"/>
+      <stop offset="0.9167" stop-color="#86c751" stop-opacity="0.0023"/>
       <stop offset="1" stop-color="#7cc24a" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="meadow-shade" x1="0" y1="0" x2="0" y2="1">
@@ -153,13 +138,12 @@
   <rect width="440" height="956" fill="url(#meadow-bg)"/>
   <ellipse cx="400" cy="140" rx="292" ry="262" fill="url(#meadow-b1)"/>
   <ellipse cx="40" cy="420" rx="292" ry="282" fill="url(#meadow-b2)"/>
-  <ellipse cx="380" cy="640" rx="292" ry="272" fill="url(#meadow-b3)"/>
-  <ellipse cx="120" cy="930" rx="362" ry="232" fill="url(#meadow-b4)"/>
+  <ellipse cx="400" cy="600" rx="292" ry="272" fill="url(#meadow-b3)"/>
+  <ellipse cx="60" cy="940" rx="362" ry="232" fill="url(#meadow-b4)"/>
   <g filter="url(#meadow-soft)">
-    <path d="M -80 620 C -40 430 80 300 250 250 C 360 218 450 230 540 270 L 540 700 C 380 640 220 660 80 760 C 20 804 -40 850 -80 900 Z" fill="url(#meadow-p1)"/>
-    <path d="M 540 430 C 420 420 300 470 220 570 C 150 656 120 760 130 880 L 540 880 Z" fill="url(#meadow-p2)"/>
-    <path d="M -80 760 C -20 640 80 580 200 580 C 310 580 400 640 460 740 L 460 1010 L -80 1010 Z" fill="url(#meadow-p3)"/>
-    <path d="M 540 700 C 440 700 340 750 280 840 C 240 900 226 960 230 1010 L 540 1010 Z" fill="url(#meadow-p4)"/>
+    <path d="M -80 560 C -40 380 70 250 240 196 C 350 162 450 172 540 214 L 540 660 C 380 600 220 620 80 720 C 20 764 -40 810 -80 860 Z" fill="url(#meadow-p1)"/>
+    <path d="M 540 660 C 470 540 370 486 250 492 C 140 498 50 566 -20 670 L -20 1010 L 540 1010 Z" fill="url(#meadow-p3)"/>
+    <path d="M -100 716 C 10 712 116 762 180 850 C 222 908 236 962 232 1010 L -100 1010 Z" fill="url(#meadow-p4)"/>
   </g>
   <rect width="440" height="956" fill="url(#meadow-shade)"/>
 </svg>

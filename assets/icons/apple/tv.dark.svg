@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tv-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="tv-dark-ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.7" stop-color="#F6F6F8"/>
+      <stop offset="1" stop-color="#D9D9E2"/>
+    </linearGradient>
+    <linearGradient id="tv-dark-hue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7BE08A"/>
+      <stop offset="0.25" stop-color="#F6D34A"/>
+      <stop offset="0.5" stop-color="#FF8A3D"/>
+      <stop offset="0.75" stop-color="#FF6FA8"/>
+      <stop offset="1" stop-color="#7AA8FF"/>
+    </linearGradient>
+    <linearGradient id="tv-dark-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.55" stop-color="#000000"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <mask id="tv-dark-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect x="0" y="293" width="1024" height="436" fill="url(#tv-dark-fade)"/>
+    </mask>
+    <path id="tv-dark-glyph" d="M 30.66406 48.4375 L 20.214844 48.4375 L 20.214844 34.375 L 9.863281 34.375 L 9.863281 48.4375 L 0.78125 48.4375 L 0.78125 56.933598 L 9.863281 56.933598 L 9.863281 87.69531 C 9.863281 95.9961 14.501953 100 24.169922 100 L 30.66406 100 L 30.66406 91.50391 L 25.634766 91.50391 C 21.533201 91.50391 20.214844 90.18555 20.214844 86.37695 L 20.214844 56.933598 L 30.66406 56.933598 Z M 56.542973 100 L 67.48047 100 L 87.1582 48.4375 L 76.26953 48.4375 L 66.16211 76.708984 C 64.79492 80.71289 63.476563 84.765625 62.20703 88.76954 C 60.937496 84.765625 59.619137 80.71289 58.203125 76.708984 L 47.94922 48.4375 L 36.914063 48.4375 Z"/>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#tv-dark-bg)"/>
+  <g transform="translate(226.2 75.3) scale(6.5)">
+    <use href="#tv-dark-glyph" fill="url(#tv-dark-ink)"/>
+  </g>
+  <g mask="url(#tv-dark-m)" opacity="0.55">
+    <g transform="translate(226.2 75.3) scale(6.5)">
+      <use href="#tv-dark-glyph" fill="url(#tv-dark-hue)"/>
+    </g>
+  </g>
+</svg>

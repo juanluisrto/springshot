@@ -100,7 +100,7 @@
       <stop offset="0.9375" stop-color="#b83acb" stop-opacity="0.00483"/>
       <stop offset="1" stop-color="#b83acb" stop-opacity="0"/>
     </radialGradient>
-    <filter id="aurora-soft" x="-120" y="-120" width="680" height="1196" filterUnits="userSpaceOnUse">
+    <filter id="aurora-soft" color-interpolation-filters="sRGB" x="-24" y="-24" width="488" height="1004" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="2.2"/>
     </filter>
     <linearGradient id="aurora-c1" gradientUnits="userSpaceOnUse" x1="170" y1="420" x2="330" y2="545">

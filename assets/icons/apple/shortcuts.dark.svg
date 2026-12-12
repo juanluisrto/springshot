@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="shortcuts-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="1" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-dark-top" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF8EBE"/>
+      <stop offset="0.2" stop-color="#F67AAC"/>
+      <stop offset="0.5" stop-color="#BE4888"/>
+      <stop offset="1" stop-color="#6E1F6E"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-dark-warm" x1="0" y1="0" x2="0.55" y2="0.55">
+      <stop offset="0" stop-color="#EE5E68" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#E05A70" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-dark-bot" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#2622A0"/>
+      <stop offset="0.42" stop-color="#553CB6"/>
+      <stop offset="0.68" stop-color="#C272CC"/>
+      <stop offset="1" stop-color="#F892D6"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-dark-cool" x1="1" y1="1" x2="0.45" y2="0.45">
+      <stop offset="0" stop-color="#8C7AE4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8E76D6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shortcuts-dark-glow" cx="512" cy="650" r="270" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 143) scale(1 0.78)">
+      <stop offset="0" stop-color="#C65CF0" stop-opacity="0.8"/>
+      <stop offset="0.55" stop-color="#B450D2" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#B04EC4" stop-opacity="0.15"/>
+    </radialGradient>
+    <linearGradient id="shortcuts-dark-rim" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFD0E8" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#FF9CC4" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#C860A8" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="shortcuts-dark-rimb" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9A9AFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#9C86F0" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFC0EC" stop-opacity="0.9"/>
+    </linearGradient>
+    <clipPath id="shortcuts-dark-ct">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" transform="translate(512 398) scale(1 0.78) rotate(45)"/>
+    </clipPath>
+    <clipPath id="shortcuts-dark-cb">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" transform="translate(512 634) scale(1 0.78) rotate(45)"/>
+    </clipPath>
+    <filter id="shortcuts-dark-sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#shortcuts-dark-bg)"/>
+  <g filter="url(#shortcuts-dark-sh)">
+    <g transform="translate(512 634) scale(1 0.78) rotate(45)">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-dark-bot)"/>
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-dark-cool)"/>
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="none" stroke="url(#shortcuts-dark-rimb)" stroke-width="8"/>
+    </g>
+  </g>
+  <g filter="url(#shortcuts-dark-sh)">
+    <g transform="translate(512 398) scale(1 0.78) rotate(45)">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-dark-top)" fill-opacity="0.97"/>
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="url(#shortcuts-dark-warm)"/>
+    </g>
+  </g>
+  <g clip-path="url(#shortcuts-dark-cb)">
+    <g clip-path="url(#shortcuts-dark-ct)">
+      <rect x="100" y="300" width="824" height="420" fill="url(#shortcuts-dark-glow)"/>
+    </g>
+  </g>
+  <g clip-path="url(#shortcuts-dark-ct)">
+    <g transform="translate(512 634) scale(1 0.78) rotate(45)">
+      <rect x="-260" y="-260" width="520" height="520" rx="104" fill="none" stroke="#FFC4EA" stroke-opacity="0.4" stroke-width="7"/>
+    </g>
+  </g>
+  <g transform="translate(512 398) scale(1 0.78) rotate(45)">
+    <rect x="-260" y="-260" width="520" height="520" rx="104" fill="none" stroke="url(#shortcuts-dark-rim)" stroke-width="8"/>
+  </g>
+</svg>

@@ -73,9 +73,12 @@ const WEEKDAYS: [&str; 7] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 /// The Calendar icon for the scene date.
 pub fn calendar(s: f32, now: &Moment, appearance: Appearance) -> String {
-    let dark = appearance == Appearance::Dark;
-    let (bg0, bg1, fg) = if dark { ("#2c2c2e", "#1c1c1e", "#ffffff") } else { ("#ffffff", "#ffffff", "#000000") };
-    let red = if dark { "#ff453a" } else { "#ff3b30" };
+    // Always the light tile: iOS keeps Light icons in dark appearance, and
+    // the engine has no all-icons "Dark" mode, so a lone dark Calendar would
+    // be a mismatch.
+    let _ = appearance;
+    let (bg0, bg1, fg) = ("#ffffff", "#ffffff", "#000000");
+    let red = "#ff3b30";
     let wd = WEEKDAYS[now.weekday() as usize % 7];
     format!(
         r#"<linearGradient id="dyn-cal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg0}"/><stop offset="1" stop-color="{bg1}"/></linearGradient><rect width="{s}" height="{s}" fill="url(#dyn-cal)"/><text x="{cx}" y="{wy}" text-anchor="middle" font-family="{UI_TEXT}" font-weight="600" font-size="{ws}" letter-spacing="{ls}" fill="{red}">{wd}</text><text x="{cx}" y="{dy}" text-anchor="middle" font-family="{UI_DISPLAY}" font-weight="400" font-size="{ds}" fill="{fg}">{day}</text>"#,

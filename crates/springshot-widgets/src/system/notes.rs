@@ -96,7 +96,7 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
             b.push_str(&text(m, cy - 3.0, 15.0, 600, label(ctx), &fit(&nte.title, 15.0, 600, tw), ""));
             let dw = width(&nte.date, 13.0, 400) + 8.0;
             b.push_str(&text(m, cy + 15.0, 13.0, 400, label(ctx), &nte.date, r#"opacity="0.78""#));
-            b.push_str(&text(m + dw, cy + 15.0, 13.0, 400, secondary(ctx), &fit(&nte.snippet, 13.0, 400, tw - dw), ""));
+            b.push_str(&text(m + dw, cy + 15.0, 13.0, 400, secondary(ctx), &fit(&nte.snippet, 13.0, 400, tw - dw - 6.0), ""));
         }
     }
     WidgetSvg { defs, body: b }

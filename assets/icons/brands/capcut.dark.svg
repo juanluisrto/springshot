@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="capcut-dark-ink" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="710"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8d8dc"/></linearGradient>
+<linearGradient id="capcut-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<clipPath id="capcut-dark-clip"><rect x="0" y="0" width="866" height="1024"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#capcut-dark-bg)"/>
+<g transform="translate(-17 73)" fill="none" stroke="url(#capcut-dark-ink)" stroke-width="78">
+<path d="M698 296 V283 A70 70 0 0 0 628 213 H301 A70 70 0 0 0 231 283 V595 A70 70 0 0 0 301 665 H628 A70 70 0 0 0 698 595 V582"/>
+<g clip-path="url(#capcut-dark-clip)"><path d="M262 232 L900 668 M262 646 L900 210"/></g>
+</g>
+</svg>

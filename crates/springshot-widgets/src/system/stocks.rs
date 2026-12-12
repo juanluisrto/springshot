@@ -142,7 +142,16 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
     }
     let rows = if ctx.family == WidgetFamily::Medium { 3 } else { 6 };
     let row = (h - 16.0) / rows as f32;
-    let name_w = w * 0.36;
+    // Right column first (widest price or pill on show), then the name column,
+    // and the sparkline takes what is left between them.
+    let price_w = qs
+        .iter()
+        .take(rows)
+        .map(|q| width(&price(q), 15.0, 600).max((width(&pct(q), 12.0, 600) + 12.0).max(58.0)))
+        .fold(58.0f32, f32::max);
+    let name_w = (w * 0.36).min(w - 2.0 * m - price_w - 60.0).max(44.0);
+    let sx = m + name_w + 14.0;
+    let sw = (w - m - price_w - 12.0 - sx).min(w * 0.24);
     for (i, q) in qs.iter().take(rows).enumerate() {
         let cy = 8.0 + row * (i as f32 + 0.5);
         let col = if q.pct >= 0.0 { up } else { down };
@@ -156,18 +165,9 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
         }
         b.push_str(&text(m, cy - 2.0, 15.0, 700, white, &fit(&q.symbol, 15.0, 700, name_w), ""));
         b.push_str(&text(m, cy + 13.5, 11.5, 400, grey, &fit(&q.name, 11.5, 400, name_w), ""));
-        spark(
-            &mut b,
-            &mut defs,
-            &format!("{}-stk-{}", ctx.id_prefix, i),
-            q,
-            m + name_w + 14.0,
-            cy - row * 0.26,
-            w * 0.24,
-            row * 0.52,
-            col,
-            false,
-        );
+        if sw >= 18.0 {
+            spark(&mut b, &mut defs, &format!("{}-stk-{}", ctx.id_prefix, i), q, sx, cy - row * 0.26, sw, row * 0.52, col, false);
+        }
         b.push_str(&text(w - m, cy - 2.5, 15.0, 600, white, &price(q), r#"text-anchor="end""#));
         let p = pct(q);
         let pw = (width(&p, 12.0, 600) + 12.0).max(58.0);

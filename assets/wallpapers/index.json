@@ -1,12 +1,12 @@
 [
   { "id": "aurora",   "name": "Aurora",   "tone": "dark",   "labelColor": "light", "accent": "#2f7bea" },
-  { "id": "sunrise",  "name": "Sunrise",  "tone": "medium", "labelColor": "light", "accent": "#f58a7a" },
+  { "id": "sunrise",  "name": "Sunrise",  "tone": "medium", "labelColor": "light", "accent": "#ee7e78" },
   { "id": "ocean",    "name": "Ocean",    "tone": "dark",   "labelColor": "light", "accent": "#0f5cb4" },
-  { "id": "meadow",   "name": "Meadow",   "tone": "medium", "labelColor": "light", "accent": "#35a455" },
-  { "id": "graphite", "name": "Graphite", "tone": "dark",   "labelColor": "light", "accent": "#2a2d36" },
-  { "id": "lilac",    "name": "Lilac",    "tone": "medium", "labelColor": "light", "accent": "#b287ea" },
-  { "id": "ember",    "name": "Ember",    "tone": "dark",   "labelColor": "light", "accent": "#c8361c" },
-  { "id": "glacier",  "name": "Glacier",  "tone": "light",  "labelColor": "dark",  "accent": "#bcd9f0" },
-  { "id": "midnight", "name": "Midnight", "tone": "dark",   "labelColor": "light", "accent": "#2440c8" },
+  { "id": "meadow",   "name": "Meadow",   "tone": "medium", "labelColor": "light", "accent": "#36a556" },
+  { "id": "graphite", "name": "Graphite", "tone": "dark",   "labelColor": "light", "accent": "#2c2f38" },
+  { "id": "lilac",    "name": "Lilac",    "tone": "medium", "labelColor": "light", "accent": "#a97fe0" },
+  { "id": "ember",    "name": "Ember",    "tone": "dark",   "labelColor": "light", "accent": "#c9321e" },
+  { "id": "glacier",  "name": "Glacier",  "tone": "light",  "labelColor": "dark",  "accent": "#c3dcf1" },
+  { "id": "midnight", "name": "Midnight", "tone": "dark",   "labelColor": "light", "accent": "#3b3bc6" },
   { "id": "sand",     "name": "Sand",     "tone": "medium", "labelColor": "light", "accent": "#c09670" }
 ]

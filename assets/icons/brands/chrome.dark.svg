@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="chrome-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<clipPath id="chrome-dark-c"><circle cx="0" cy="0" r="411"/></clipPath>
+<linearGradient id="chrome-dark-y" x1="0" y1="-204" x2="-123.3" y2="411" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#ffc600"/><stop offset="1" stop-color="#ffc000"/></linearGradient>
+<linearGradient id="chrome-dark-g" x1="0" y1="-204" x2="-123.3" y2="411" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#00a444"/><stop offset="1" stop-color="#009a3c"/></linearGradient>
+<linearGradient id="chrome-dark-r" x1="0" y1="-204" x2="-123.3" y2="411" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#f61d1c"/><stop offset="1" stop-color="#ea1c24"/></linearGradient>
+<linearGradient id="chrome-dark-sh" x1="0" y1="-204" x2="0" y2="-134" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#000" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<radialGradient id="chrome-dark-b" cx="0" cy="-41.5" r="215.8" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#0a7cf5"/><stop offset="1" stop-color="#0070ee"/></radialGradient>
+<filter id="chrome-dark-ds" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#chrome-dark-bg)"/>
+<g transform="translate(512 512)">
+<circle cx="0" cy="14" r="405" fill="#000000" opacity="0.55" filter="url(#chrome-dark-ds)"/>
+<g clip-path="url(#chrome-dark-c)">
+<circle r="411" fill="#f61d1c"/>
+<path d="M0 -204L1233 -204L1233 1233L-439.83 1169.81L176.67 102Z" fill="url(#chrome-dark-y)"/><path d="M0 -204L1233 -204L1233 -134L40 -134Z" fill="url(#chrome-dark-sh)"/>
+<g transform="rotate(120)"><path d="M0 -204L1233 -204L1233 1233L-439.83 1169.81L176.67 102Z" fill="url(#chrome-dark-g)"/><path d="M0 -204L1233 -204L1233 -134L40 -134Z" fill="url(#chrome-dark-sh)"/></g>
+<g transform="rotate(240)"><path d="M0 -204L1233 -204L1233 1233L-439.83 1169.81L176.67 102Z" fill="url(#chrome-dark-r)"/><path d="M0 -204L1233 -204L1233 -134L40 -134Z" fill="url(#chrome-dark-sh)"/></g>
+</g>
+<circle r="204" fill="#fff"/>
+<circle r="166" fill="url(#chrome-dark-b)"/>
+</g>
+</svg>

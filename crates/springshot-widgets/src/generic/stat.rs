@@ -48,7 +48,24 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
     let mut o = th.background(ctx);
     let mut defs = String::new();
 
-    let buttons: Vec<&Value> = p.get("buttons").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default();
+    // Buttons with nothing to show (null, {}, "") are skipped.
+    let buttons: Vec<&Value> = p
+        .get("buttons")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter(|b| match b {
+                    Value::String(s) => !s.trim().is_empty(),
+                    Value::Number(_) => true,
+                    Value::Object(_) => {
+                        ["label", "stepper", "symbol", "dot"].iter().any(|k| b.get(*k).is_some_and(|v| !v.is_null()))
+                            || pstr(b, "type").is_some_and(|t| t.eq_ignore_ascii_case("back") || t.eq_ignore_ascii_case("stepper"))
+                    }
+                    _ => false,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     let has_btn = !buttons.is_empty();
     let btn_h = 32.0f32.min(h * 0.22);
     let btn_top = h - m - btn_h;
@@ -56,12 +73,55 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
 
     let chart = p.get("chart").filter(|c| c.is_object());
     let heat = p.get("heatmap").filter(|v| !v.is_null() && v.as_bool() != Some(false));
-    let history = p.get("history").and_then(Value::as_array).filter(|a| !a.is_empty());
+    // History rows need a label or a value.
+    let history: Vec<&Value> = p
+        .get("history")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter(|r| match r {
+                    Value::String(s) => !s.trim().is_empty(),
+                    Value::Object(_) => ["label", "text", "value"].iter().any(|k| disp(r.get(*k)).is_some()),
+                    _ => false,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let history = Some(&history).filter(|a| !a.is_empty());
     let large = fam == WidgetFamily::Large;
     let extras = large && (heat.is_some() || history.is_some());
     let full_chart = large && chart.is_some() && !extras;
     let side_chart = chart.is_some() && !full_chart && fam != WidgetFamily::Small;
-    let top_bottom = if large { content_bottom.min(110.5) } else { content_bottom };
+    // Large without heatmap/history: the top block grows to meet a full-width
+    // chart of a sensible height, or fills the card when there is no chart.
+    let plain_large = large && chart.is_none() && !extras;
+    let full_label_base = if has_btn { content_bottom - 13.0 } else { h - m - 1.0 };
+    let full_bottom = full_label_base - 14.0;
+    let mut full_top = full_bottom;
+    let top_bottom = if !large {
+        content_bottom
+    } else if let (true, Some(c)) = (full_chart, chart) {
+        let min_tb = content_bottom.min(110.5);
+        let region = (full_bottom - min_tb - 14.0).max(20.0);
+        let chart_h = if is_squares(c) {
+            let days = chart_days(c);
+            let n = days.map(|d| d.len().min(14)).unwrap_or(7);
+            let tallest = days
+                .map(|d| d.iter().take(n).map(|v| v.as_array().map(|a| a.len()).or_else(|| as_num(v).map(|f| f.clamp(0.0, 99.0) as usize)).unwrap_or(1)).max().unwrap_or(1))
+                .unwrap_or(2);
+            let (sq, _, vgap, fit) = squares_geom(w - 2.0 * m, n, region, true);
+            let rows = tallest.max(3).min(fit) as f32;
+            rows * sq + (rows - 1.0) * vgap
+        } else {
+            region.min(120.0)
+        };
+        full_top = full_bottom - chart_h;
+        (full_top - 14.0).max(min_tb)
+    } else if extras {
+        content_bottom.min(110.5)
+    } else {
+        content_bottom
+    };
 
     let left_w = if side_chart { (w - 2.0 * m) * 0.477 } else { w - 2.0 * m };
 
@@ -84,30 +144,33 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
     let mut y = top_bottom;
     if let Some(c) = caption {
         let base = y - 13.0;
-        let c = ellipsize(c, left_w, 11.3, 500);
-        o.push_str(&text(m, base, 11.0, 500, th.secondary, "start", 0.2, &c));
-        y = base - 15.5;
+        let cfs = if plain_large { 13.0 } else { 11.0 };
+        let c = ellipsize(c, left_w, cfs + 0.3, 500);
+        o.push_str(&text(m, base, cfs, 500, th.secondary, "start", 0.2, &c));
+        y = base - 15.5 - (cfs - 11.0);
     } else {
         y -= 10.5;
     }
     if has_bar {
-        let bar_h = 4.5;
+        let bar_h = if plain_large { 7.0 } else { 5.0 };
         let id = format!("{}-bar", ctx.id_prefix);
         progress_bar(&mut o, &mut defs, &id, m, y - bar_h, left_w, bar_h, progress.unwrap_or(0.0), segments, goal_num, &tint, &th);
-        y -= bar_h + if caption.is_some() { 16.0 } else { 20.0 };
+        y -= bar_h + if plain_large { 27.0 } else if caption.is_some() { 16.0 } else { 20.0 };
     } else {
         y -= 4.0;
     }
     if let Some(v) = &value {
+        let avail = y - header_bottom - 6.0;
         let max_fs = match (fam, has_btn) {
-            (WidgetFamily::Small, true) => 38.0,
+            _ if plain_large => 76.0,
+            _ if full_chart => (avail * 0.75).clamp(34.0, 56.0),
+            (WidgetFamily::Small, true) => 42.0,
             (WidgetFamily::Small, false) => 44.0,
             (_, true) => 34.0,
             (_, false) => 40.0,
         };
-        let avail = y - header_bottom - 6.0;
         let mut fs = (avail * 1.1).clamp(16.0, max_fs);
-        let mut gs = (fs * 0.62).clamp(13.0, 19.0).min(fs);
+        let mut gs = (fs * 0.62).clamp(13.0, if fs > 44.0 { fs * 0.42 } else { 19.0 }).min(fs);
         let mut suffix = String::new();
         if let Some(g) = &goal {
             suffix.push_str(&format!("/ {g}"));
@@ -152,10 +215,9 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
     if let Some(c) = chart {
         if side_chart {
             let label_base = top_bottom - 12.5;
-            draw_chart(&mut o, c, m + left_w + 16.0, w - m - 1.0, m, label_base - 13.5, label_base, &tint, &th, ctx, goal_num);
+            draw_chart(&mut o, c, m + left_w + 16.0, w - m - 1.0, m, label_base - 13.5, label_base, &tint, &th, ctx, goal_num, false);
         } else if full_chart {
-            let label_base = if has_btn { content_bottom - 13.0 } else { h - m - 1.0 };
-            draw_chart(&mut o, c, m, w - m, top_bottom + 8.0, label_base - 14.0, label_base, &tint, &th, ctx, goal_num);
+            draw_chart(&mut o, c, m, w - m, full_top, full_bottom, full_label_base, &tint, &th, ctx, goal_num, true);
         }
     }
 
@@ -166,18 +228,20 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         let span = bottom - top;
         match (heat, history) {
             (Some(hm), Some(rows)) => {
-                let split = top + span * 0.52;
-                draw_heatmap(&mut o, hm, m, w - m, top, split - 6.0, &tint, &th, ctx);
-                draw_history(&mut o, rows, m, w - m, split + 4.0, bottom, &tint, &th);
+                // Three weeks of tiles; the history rows get the rest.
+                let heat_h = (15.0 + 3.0 * 18.0 + 2.0 * 5.0f32).min(span * 0.6);
+                let split = top + heat_h;
+                draw_heatmap(&mut o, hm, m, w - m, top, split, &tint, &th, ctx, Some(3));
+                draw_history(&mut o, rows, m, w - m, split + 8.0, bottom, &tint, &th);
             }
-            (Some(hm), None) => draw_heatmap(&mut o, hm, m, w - m, top, bottom, &tint, &th, ctx),
+            (Some(hm), None) => draw_heatmap(&mut o, hm, m, w - m, top, bottom, &tint, &th, ctx, None),
             (None, Some(rows)) => draw_history(&mut o, rows, m, w - m, top, bottom, &tint, &th),
             _ => {}
         }
     }
 
     if has_btn {
-        draw_buttons(&mut o, &buttons, m, btn_top, w - 2.0 * m, btn_h, &tint);
+        draw_buttons(&mut o, &buttons, m, btn_top, w - 2.0 * m, btn_h, &tint, fam == WidgetFamily::Small);
     }
 
     Ok(WidgetSvg { defs, body: o })
@@ -270,6 +334,25 @@ fn progress_bar(
     }
 }
 
+fn is_squares(chart: &Value) -> bool {
+    pstr(chart, "type").map(|t| t.eq_ignore_ascii_case("squares")).unwrap_or(false)
+}
+
+fn chart_days(chart: &Value) -> Option<&Vec<Value>> {
+    chart.get("days").or_else(|| chart.get("values")).and_then(Value::as_array).filter(|a| !a.is_empty())
+}
+
+/// Square size, column pitch, vertical gap and the rows that fit in `hgt`.
+fn squares_geom(total: f32, n: usize, hgt: f32, full: bool) -> (f32, f32, f32, usize) {
+    let gap_k = 0.54;
+    let nf = n.max(1) as f32;
+    let sq = (total / (nf + (nf - 1.0) * gap_k)).min(if full { 36.0 } else { 18.0 });
+    let pitch = if n > 1 { (total - sq) / (nf - 1.0) } else { 0.0 };
+    let vgap = (sq * 0.22).max(2.0);
+    let rows = (((hgt + vgap + 0.05) / (sq + vgap)).floor() as usize).max(1);
+    (sq, pitch, vgap, rows)
+}
+
 fn day_labels(chart: &Value, n: usize, ctx: &WidgetCtx) -> Vec<String> {
     if let Some(a) = chart.get("labels").and_then(Value::as_array) {
         return (0..n).map(|i| a.get(i).and_then(|v| disp(Some(v))).unwrap_or_default()).collect();
@@ -291,17 +374,15 @@ fn draw_chart(
     th: &Theme,
     ctx: &WidgetCtx,
     goal: Option<f32>,
+    full: bool,
 ) {
-    let squares = pstr(chart, "type").map(|t| t.eq_ignore_ascii_case("squares")).unwrap_or(false);
+    let squares = is_squares(chart);
     let default_days: Vec<Value> = if squares {
         vec![json!(["base", "light"]), json!([]), json!([]), json!(["dark"]), json!(["base"]), json!(["dark"]), json!(["base", "light"])]
     } else {
         [0.0, 0.52, 0.68, 1.0, 0.0, 0.84, 0.54].iter().map(|v| json!(v)).collect()
     };
-    let days: &Vec<Value> = match chart.get("days").or_else(|| chart.get("values")).and_then(Value::as_array) {
-        Some(a) if !a.is_empty() => a,
-        _ => &default_days,
-    };
+    let days: &Vec<Value> = chart_days(chart).unwrap_or(&default_days);
     let n = days.len().min(14);
     let labels = day_labels(chart, n, ctx);
     let today: Option<usize> = match chart.get("today") {
@@ -314,26 +395,27 @@ fn draw_chart(
     let mut centers = Vec::with_capacity(n);
 
     if squares {
-        let gap_k = 0.54;
-        let sq = (total / (n as f32 + (n as f32 - 1.0) * gap_k)).min(18.0);
-        let pitch = if n > 1 { (total - sq) / (n as f32 - 1.0) } else { 0.0 };
-        let vgap = (sq * 0.22).max(2.0);
-        let max_rows = (((hgt + vgap) / (sq + vgap)).floor() as usize).max(1);
+        let (sq, pitch, vgap, max_rows) = squares_geom(total, n, hgt, full);
         let r = sq * 0.3;
+        let faint = Rgb::parse(&tint.track).unwrap_or(th.card).mix(th.card, 0.5).hex();
         for (i, d) in days.iter().take(n).enumerate() {
             let x = x0 + pitch * i as f32;
             centers.push(x + sq / 2.0);
             let stack: Vec<String> = match d {
-                Value::Array(a) => a.iter().map(|v| tint.shade(v)).collect(),
+                Value::Array(a) => a.iter().take(max_rows).map(|v| tint.shade(v)).collect(),
                 Value::Number(_) => {
-                    let c = as_num(d).unwrap_or(0.0).max(0.0) as usize;
+                    let c = (as_num(d).unwrap_or(0.0).max(0.0) as usize).min(max_rows);
                     (0..c).map(|_| tint.fill.clone()).collect()
                 }
                 Value::String(_) => vec![tint.shade(d)],
                 _ => vec![],
             };
-            if stack.is_empty() {
-                o.push_str(&rrect(x, bottom - sq, sq, sq, r, &tint.track));
+            // Empty slots: the whole grid when full width, else just an
+            // empty day's base square.
+            let empty_to = if full { max_rows } else { usize::from(stack.is_empty()) };
+            for j in stack.len()..empty_to {
+                let y = bottom - sq - j as f32 * (sq + vgap);
+                o.push_str(&rrect(x, y, sq, sq, r, if full && j > 0 { &faint } else { &tint.track }));
             }
             for (j, c) in stack.iter().take(max_rows).enumerate() {
                 let y = bottom - sq - j as f32 * (sq + vgap);
@@ -436,11 +518,27 @@ fn heat_weeks(v: &Value, ctx: &WidgetCtx) -> Vec<Vec<Option<f32>>> {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn draw_heatmap(o: &mut String, v: &Value, x0: f32, x1: f32, top: f32, bottom: f32, tint: &Tint, th: &Theme, ctx: &WidgetCtx) {
+fn draw_heatmap(
+    o: &mut String,
+    v: &Value,
+    x0: f32,
+    x1: f32,
+    top: f32,
+    bottom: f32,
+    tint: &Tint,
+    th: &Theme,
+    ctx: &WidgetCtx,
+    max_weeks: Option<usize>,
+) {
     let weeks = heat_weeks(v, ctx);
-    let rows = weeks.len().max(1);
     let gap = 5.0;
     let label_h = 15.0;
+    // Keep only the most recent weeks that fit as tiles.
+    let min_ch = 12.0;
+    let fit_rows = (((bottom - top - label_h + gap) / (min_ch + gap)).floor() as usize).max(1);
+    let max_rows = max_weeks.map(|k| k.min(fit_rows)).unwrap_or(fit_rows).max(1);
+    let weeks = &weeks[weeks.len().saturating_sub(max_rows)..];
+    let rows = weeks.len().max(1);
     let cw = (x1 - x0 - gap * 6.0) / 7.0;
     let ch = ((bottom - top - label_h - gap * (rows as f32 - 1.0)) / rows as f32).min(cw).max(4.0);
     let r = (ch * 0.28).min(8.0);
@@ -472,7 +570,10 @@ fn draw_heatmap(o: &mut String, v: &Value, x0: f32, x1: f32, top: f32, bottom: f
             let color = match cell {
                 None => future.clone(),
                 Some(val) if *val <= 0.0 => tint.track.clone(),
-                Some(val) => track.mix(fill, 0.3 + 0.7 * val.clamp(0.0, 1.0)).hex(),
+                Some(val) => {
+                    let lo = if th.dark { 0.4 } else { 0.3 };
+                    track.mix(fill, lo + (1.0 - lo) * val.clamp(0.0, 1.0)).hex()
+                }
             };
             o.push_str(&rrect(x, y, cw, ch, r, &color));
         }
@@ -480,11 +581,11 @@ fn draw_heatmap(o: &mut String, v: &Value, x0: f32, x1: f32, top: f32, bottom: f
 }
 
 #[allow(clippy::too_many_arguments)]
-fn draw_history(o: &mut String, rows: &[Value], x0: f32, x1: f32, top: f32, bottom: f32, tint: &Tint, th: &Theme) {
+fn draw_history(o: &mut String, rows: &[&Value], x0: f32, x1: f32, top: f32, bottom: f32, tint: &Tint, th: &Theme) {
     let row_h = 30.0f32;
     let n = (((bottom - top) / row_h).floor() as usize).clamp(1, rows.len());
     let row_h = ((bottom - top) / n as f32).min(36.0);
-    for (i, row) in rows.iter().take(n).enumerate() {
+    for (i, row) in rows.iter().copied().take(n).enumerate() {
         let y = top + i as f32 * row_h;
         let cy = y + row_h / 2.0;
         let (label, value, detail) = match row {
@@ -553,8 +654,23 @@ fn parse_button(b: &Value, tint: &Tint) -> Btn {
     }
 }
 
-fn draw_buttons(o: &mut String, buttons: &[&Value], x: f32, y: f32, w: f32, h: f32, tint: &Tint) {
-    let btns: Vec<Btn> = buttons.iter().take(4).map(|b| parse_button(b, tint)).collect();
+#[allow(clippy::too_many_arguments)]
+fn draw_buttons(o: &mut String, buttons: &[&Value], x: f32, y: f32, w: f32, h: f32, tint: &Tint, small: bool) {
+    let mut btns: Vec<Btn> = buttons.iter().take(4).map(|b| parse_button(b, tint)).collect();
+    if small && btns.len() > 2 {
+        // Small cards have room for two: the stepper (after Back) if any.
+        if let Some(i) = btns.iter().position(|b| matches!(b, Btn::Stepper(..))) {
+            let stepper = btns.swap_remove(i);
+            let back = btns.iter().any(|b| matches!(b, Btn::Back));
+            btns.clear();
+            if back {
+                btns.push(Btn::Back);
+            }
+            btns.push(stepper);
+        } else {
+            btns.truncate(2);
+        }
+    }
     let gap = 8.0;
     let n = btns.len() as f32;
     let fixed = |b: &Btn| match b {
@@ -571,51 +687,77 @@ fn draw_buttons(o: &mut String, buttons: &[&Value], x: f32, y: f32, w: f32, h: f
     let weight_sum: f32 = btns.iter().filter(|b| fixed(b).is_none()).map(weight).sum();
     let flex = (w - gap * (n - 1.0) - fixed_sum).max(0.0);
     let r = (h * 0.32).min(10.5);
+    let width = |b: &Btn| if all_fixed { (w - gap * (n - 1.0)) / n } else { fixed(b).unwrap_or_else(|| flex * weight(b) / weight_sum.max(0.001)) };
+    let stepper_inset = |bw: f32| (h * 0.56).min(bw * 0.2);
+    const STEP_G: f32 = 13.0;
+    const DOT: f32 = 8.0;
+    const SYM_G: f32 = 14.0;
+    const SP: f32 = 5.0;
+    // Room for each button's label, and its text.
+    let label_room = |b: &Btn| -> Option<(f32, String)> {
+        let bw = width(b);
+        match b {
+            Btn::Plain(l) => Some((bw - 10.0, l.clone())),
+            Btn::Stepper(l, ..) => Some((bw - 2.0 * stepper_inset(bw) - STEP_G - 6.0, l.clone())),
+            Btn::Dot(l, _) => Some((bw - 16.0 - DOT - SP, l.clone())),
+            Btn::Symbol(_, Some(l)) => Some((bw - 12.0 - SYM_G - SP, l.clone())),
+            _ => None,
+        }
+    };
+    // One font size for the whole row; labels that still do not fit are
+    // ellipsized (or dropped when nothing fits).
+    let nominal = if btns.iter().any(|b| matches!(b, Btn::Dot(..))) { 14.0f32 } else { 15.0 };
+    let k = btns
+        .iter()
+        .filter_map(label_room)
+        .filter(|(_, l)| !l.is_empty())
+        .map(|(room, l)| room.max(0.0) / tw(&l, nominal, 600).max(1.0))
+        .fold(1.0f32, f32::min)
+        .clamp(0.8, 1.0);
+    let fs = nominal * k;
+    let fit = |b: &Btn| -> String { label_room(b).map(|(room, l)| ellipsize(&l, room.max(0.0), fs, 600)).unwrap_or_default() };
     let mut bx = x;
     for b in &btns {
-        let bw = if all_fixed { (w - gap * (n - 1.0)) / n } else { fixed(b).unwrap_or_else(|| flex * weight(b) / weight_sum.max(0.001)) };
+        let bw = width(b);
         o.push_str(&rrect(bx, y, bw, h, r, &tint.btn));
         let cx = bx + bw / 2.0;
         let cy = y + h / 2.0;
-        let fs = 15.0f32;
-        let base = |fs: f32| cy + fs * 0.36;
+        let base = cy + fs * 0.36;
+        let l = fit(b);
         match b {
             Btn::Back => o.push_str(&symbols::draw_op("chevron-left", cx - 7.5, cy - 7.0, 14.0, &tint.ink, 0.62)),
-            Btn::Plain(l) => {
-                let k = ((bw - 10.0) / tw(l, fs, 600).max(1.0)).min(1.0);
-                o.push_str(&text(cx, base(fs * k), fs * k, 600, &tint.ink, "middle", 0.0, l));
+            Btn::Plain(_) => {
+                if !l.is_empty() {
+                    o.push_str(&text(cx, base, fs, 600, &tint.ink, "middle", 0.0, &l));
+                }
             }
-            Btn::Stepper(l, minus_off, plus_off) => {
-                let inset = (h * 0.56).min(bw * 0.2);
-                let g = 13.0;
+            Btn::Stepper(_, minus_off, plus_off) => {
+                let inset = stepper_inset(bw);
+                let g = STEP_G;
                 o.push_str(&symbols::draw_op("minus", bx + inset - g / 2.0, cy - g / 2.0, g, &tint.ink, if *minus_off { 0.2 } else { 0.6 }));
                 o.push_str(&symbols::draw_op("plus", bx + bw - inset - g / 2.0, cy - g / 2.0, g, &tint.ink, if *plus_off { 0.2 } else { 0.6 }));
-                let room = bw - 2.0 * inset - g - 6.0;
-                let k = (room / tw(l, fs, 600).max(1.0)).min(1.0);
-                o.push_str(&text(cx, base(fs * k), fs * k, 600, &tint.ink, "middle", 0.0, l));
+                if !l.is_empty() {
+                    o.push_str(&text(cx, base, fs, 600, &tint.ink, "middle", 0.0, &l));
+                }
             }
-            Btn::Dot(l, color) => {
-                let d = 8.0;
-                let sp = 5.0;
-                let fs = 14.0f32;
-                let k = ((bw - 18.0 - d - sp) / tw(l, fs, 600).max(1.0)).min(1.0);
-                let fs = fs * k;
-                let total = d + sp + tw(l, fs, 600);
+            Btn::Dot(_, color) => {
+                let total = if l.is_empty() { DOT } else { DOT + SP + tw(&l, fs, 600) };
                 let sx = cx - total / 2.0;
-                o.push_str(&rrect(sx, cy - d / 2.0, d, d, 2.6, color));
-                o.push_str(&text(sx + d + sp, base(fs), fs, 600, &tint.ink, "start", 0.0, l));
+                o.push_str(&rrect(sx, cy - DOT / 2.0, DOT, DOT, 2.6, color));
+                if !l.is_empty() {
+                    o.push_str(&text(sx + DOT + SP, base, fs, 600, &tint.ink, "start", 0.0, &l));
+                }
             }
             Btn::Symbol(s, label) => match label {
                 None => o.push_str(&symbols::draw_op(s, cx - 8.0, cy - 8.0, 16.0, &tint.ink, 0.9)),
-                Some(l) => {
-                    let g = 14.0;
-                    let sp = 5.0;
-                    let k = ((bw - 12.0 - g - sp) / tw(l, fs, 600).max(1.0)).min(1.0);
-                    let fs = fs * k;
-                    let total = g + sp + tw(l, fs, 600);
+                Some(_) => {
+                    let g = SYM_G;
+                    let total = if l.is_empty() { g } else { g + SP + tw(&l, fs, 600) };
                     let sx = cx - total / 2.0;
                     o.push_str(&symbols::draw_op(s, sx, cy - g / 2.0, g, &tint.ink, 0.9));
-                    o.push_str(&text(sx + g + sp, base(fs), fs, 600, &tint.ink, "start", 0.0, l));
+                    if !l.is_empty() {
+                        o.push_str(&text(sx + g + SP, base, fs, 600, &tint.ink, "start", 0.0, &l));
+                    }
                 }
             },
         }

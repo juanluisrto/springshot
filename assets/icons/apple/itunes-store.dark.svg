@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="itunes-store-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="itunes-store-dark-star" x1="0" y1="113" x2="0" y2="864" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E7A0FF"/><stop offset="0.5" stop-color="#C860F5"/><stop offset="1" stop-color="#A92BE6"/></linearGradient>
+<linearGradient id="itunes-store-dark-rim" x1="0" y1="113" x2="0" y2="864" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F0BFFF"/><stop offset="1" stop-color="#BE4CF2"/></linearGradient>
+<linearGradient id="itunes-store-dark-pent" x1="0" y1="400" x2="0" y2="686" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDB4FF"/><stop offset="1" stop-color="#D27CF9"/></linearGradient>
+<linearGradient id="itunes-store-dark-tip" x1="0" y1="113" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="itunes-store-dark-fold" x1="0" y1="400" x2="0" y2="470" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<filter id="itunes-store-dark-sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.5"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#itunes-store-dark-bg)"/>
+<g filter="url(#itunes-store-dark-sh)">
+<path d="M 511 113 L 604 400 L 906 400 L 661 577 L 755 864 L 511 686 L 267 864 L 361 577 L 116 400 L 418 400 Z" fill="url(#itunes-store-dark-star)" stroke="url(#itunes-store-dark-rim)" stroke-width="16" stroke-linejoin="round"/>
+</g>
+<path d="M 418 400 L 604 400 L 661 577 L 511 686 L 361 577 Z" fill="url(#itunes-store-dark-pent)"/>
+<path d="M 511 113 L 604 400 L 418 400 Z" fill="url(#itunes-store-dark-tip)"/>
+<path d="M 116 400 L 906 400 L 809 470 L 213 470 Z" fill="url(#itunes-store-dark-fold)"/>
+</svg>

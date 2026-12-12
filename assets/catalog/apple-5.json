@@ -1,7 +1,7 @@
 [
   { "id": "news", "name": "News", "aliases": ["apple news"],
     "bundleId": "com.apple.news", "appStoreId": 1066498020, "icon": "apple/news.svg" },
-  { "id": "itunes-store", "name": "iTunes Store", "aliases": ["itunes", "itunesstore"],
+  { "id": "itunes-store", "name": "iTunes Store", "aliases": ["itunesstore", "itunes store"],
     "bundleId": "com.apple.MobileStore", "appStoreId": 915061235, "icon": "apple/itunes-store.svg" },
   { "id": "tips", "name": "Tips", "aliases": ["apple tips"],
     "bundleId": "com.apple.tips", "appStoreId": 1069509450, "icon": "apple/tips.svg" },

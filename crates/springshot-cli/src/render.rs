@@ -45,7 +45,7 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
     // 4. Write.
     if let Some(path) = &args.svg {
         let svg = if args.flatten_text {
-            springshot_kit::flatten_text(&rendered.svg, &fonts).map_err(|e| Failure::render(format!("--flatten-text: {e}")))?
+            crate::flatten::flatten_text(&rendered.svg, &fonts).map_err(|e| Failure::render(format!("--flatten-text: {e}")))?
         } else {
             rendered.svg.clone()
         };
@@ -93,13 +93,22 @@ fn read_scene(arg: &str) -> Result<(String, PathBuf), Failure> {
 /// `-` is stdout; parent directories are created.
 pub fn write_out(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
     if path == Path::new("-") {
-        let mut out = std::io::stdout().lock();
-        return out.write_all(bytes).and_then(|_| out.flush()).map_err(|e| Failure::io(format!("<stdout>: {e}")));
+        return write_stdout(bytes);
     }
     if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).map_err(|e| Failure::io(format!("{}: {e}", dir.display())))?;
     }
     std::fs::write(path, bytes).map_err(|e| Failure::io(format!("{}: {e}", path.display())))
+}
+
+/// Writes to stdout. A reader that went away (`springshot list apps | head -2`)
+/// is not an error: the output it wanted was delivered.
+pub fn write_stdout(bytes: &[u8]) -> Result<(), Failure> {
+    let mut out = std::io::stdout().lock();
+    match out.write_all(bytes).and_then(|_| out.flush()) {
+        Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => Err(Failure::io(format!("<stdout>: {e}"))),
+        _ => Ok(()),
+    }
 }
 
 fn apply_overrides(json: &mut serde_json::Value, args: &RenderArgs) -> Result<(), Failure> {

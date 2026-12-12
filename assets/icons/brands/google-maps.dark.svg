@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="google-maps-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<clipPath id="google-maps-dark-c"><path clip-rule="evenodd" d="M267.89 602.93A298 298 0 1 1 756.11 602.93C655.73 746.28 568 752 538 872A26 26 0 0 1 486 872C456 752 368.27 746.28 267.89 602.93ZM670 432A158 158 0 1 0 354 432A158 158 0 1 0 670 432Z"/></clipPath>
+<filter id="google-maps-dark-b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="34"/></filter>
+<linearGradient id="google-maps-dark-hi" x1="0" y1="134" x2="0" y2="898" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#google-maps-dark-bg)"/>
+<g clip-path="url(#google-maps-dark-c)">
+<rect width="1024" height="1024" fill="#12b75a"/>
+<g filter="url(#google-maps-dark-b)"><path d="M512 432L-368.33 619.12A900 900 0 0 1 480.59 -467.45Z" fill="#ff4336"/><path d="M512 432L480.59 -467.45A900 900 0 0 1 849.15 -402.47Z" fill="#8f6bf2"/><path d="M512 432L849.15 -402.47A900 900 0 0 1 1403.24 306.74Z" fill="#3b86fb"/><path d="M512 432L1403.24 306.74A900 900 0 0 1 1357.72 739.82Z" fill="#19a9c4"/><path d="M512 432L1357.72 739.82A900 900 0 0 1 89.48 1226.65Z" fill="#12b75a"/><path d="M512 432L89.48 1226.65A900 900 0 0 1 -368.33 619.12Z" fill="#ffd20a"/><rect x="352" y="700" width="320" height="300" fill="#12b75a"/></g>
+<rect width="1024" height="1024" fill="url(#google-maps-dark-hi)"/>
+</g>
+</svg>

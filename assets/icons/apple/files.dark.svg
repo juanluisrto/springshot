@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="files-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="files-dark-bk" x1="0" y1="200" x2="0" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22B4FF"/><stop offset="1" stop-color="#0A8EF8"/></linearGradient>
+<linearGradient id="files-dark-fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2AC0FF"/><stop offset="0.4" stop-color="#0FA2FF"/><stop offset="1" stop-color="#0A78F5"/></linearGradient>
+<linearGradient id="files-dark-pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEDFF"/></linearGradient>
+<filter id="files-dark-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="24" flood-color="#000000" flood-opacity="0.45"/></filter>
+<filter id="files-dark-fs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#003E9C" flood-opacity="0.3"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#files-dark-bg)"/>
+<g filter="url(#files-dark-s)">
+<path d="M130,270 a70,70 0 0 1 70,-70 H352 C392,200 396,256 440,256 H834 a60,60 0 0 1 60,60 V700 H130 Z" fill="url(#files-dark-bk)"/>
+<rect x="130" y="320" width="764" height="496" rx="60" fill="#0A6CF0"/>
+</g>
+<rect x="162" y="288" width="700" height="140" rx="26" fill="url(#files-dark-pp)"/>
+<rect x="130" y="320" width="764" height="496" rx="60" fill="url(#files-dark-fr)" filter="url(#files-dark-fs)"/>
+<path d="M190,324 H834" stroke="#7DD6FF" stroke-opacity="0.8" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="youtube-music-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="youtube-music-dark-r" x1="0" y1="120" x2="0" y2="904" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF2A52"/><stop offset="1" stop-color="#F5002F"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#youtube-music-dark-bg)"/>
+<circle cx="512" cy="512" r="392" fill="url(#youtube-music-dark-r)"/>
+<circle cx="512" cy="512" r="224.0" fill="none" stroke="#fff" stroke-width="24"/>
+<path d="M442 396L644 512L442 628Z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+</svg>

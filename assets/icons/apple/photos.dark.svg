@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="photos-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="photos-dark-p0" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF9A1F"/><stop offset="1" stop-color="#FFB62E"/></linearGradient><linearGradient id="photos-dark-p1" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFCB14"/><stop offset="1" stop-color="#FFE03A"/></linearGradient><linearGradient id="photos-dark-p2" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#86D614"/><stop offset="1" stop-color="#C0E83C"/></linearGradient><linearGradient id="photos-dark-p3" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#12CF72"/><stop offset="1" stop-color="#3EE496"/></linearGradient><linearGradient id="photos-dark-p4" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14A0F5"/><stop offset="1" stop-color="#3CC2FA"/></linearGradient><linearGradient id="photos-dark-p5" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8F78E0"/><stop offset="1" stop-color="#B09CF0"/></linearGradient><linearGradient id="photos-dark-p6" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF58A8"/><stop offset="1" stop-color="#FF8AC2"/></linearGradient><linearGradient id="photos-dark-p7" x1="0" y1="102" x2="0" y2="454" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF4C5A"/><stop offset="1" stop-color="#FF7A6E"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#photos-dark-bg)"/>
+<g style="isolation:isolate">
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p0)" opacity="0.96" transform="rotate(0 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p1)" opacity="0.96" transform="rotate(45 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p2)" opacity="0.96" transform="rotate(90 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p3)" opacity="0.96" transform="rotate(135 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p4)" opacity="0.96" transform="rotate(180 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p5)" opacity="0.96" transform="rotate(225 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p6)" opacity="0.96" transform="rotate(270 512 512)" style="mix-blend-mode:multiply"/>
+<rect x="408.0" y="102" width="208" height="352" rx="104.0" fill="url(#photos-dark-p7)" opacity="0.96" transform="rotate(315 512 512)" style="mix-blend-mode:multiply"/>
+</g>
+</svg>
