@@ -3,11 +3,11 @@
 <linearGradient id="contacts-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DEDDD3"/><stop offset="1" stop-color="#C9C8BB"/></linearGradient><linearGradient id="contacts-disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3B1A6"/><stop offset="1" stop-color="#9F9D92"/></linearGradient><linearGradient id="contacts-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></linearGradient><linearGradient id="contacts-wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3F3F0"/></linearGradient><clipPath id="contacts-clip"><circle cx="452" cy="522" r="322"/></clipPath>
 </defs>
 <rect width="1024" height="1024" fill="url(#contacts-bg)"/>
-<rect x="916" y="0" width="108" height="342" fill="#4DB7F2"/>
-<rect x="916" y="342" width="108" height="340" fill="#FF9208"/>
-<rect x="916" y="682" width="108" height="342" fill="#2FD15A"/>
-<rect x="890" y="0" width="26" height="1024" fill="url(#contacts-edge)"/>
-<rect x="916" y="0" width="5" height="1024" fill="#fff" opacity="0.35"/>
+<rect x="928" y="0" width="96" height="342" fill="#4DB7F2"/>
+<rect x="928" y="342" width="96" height="340" fill="#FF9208"/>
+<rect x="928" y="682" width="96" height="342" fill="#2FD15A"/>
+<rect x="902" y="0" width="26" height="1024" fill="url(#contacts-edge)"/>
+<rect x="928" y="0" width="5" height="1024" fill="#fff" opacity="0.35"/>
 <circle cx="452" cy="522" r="322" fill="url(#contacts-disc)"/>
 <circle cx="452" cy="522" r="320" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="4"/>
 <g clip-path="url(#contacts-clip)"><circle cx="452" cy="442" r="132" fill="url(#contacts-wh)"/><ellipse cx="452" cy="878" rx="300" ry="238" fill="url(#contacts-wh)"/></g>

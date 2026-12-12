@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="capcut-clip"><rect x="0" y="0" width="866" height="1024"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="#FFFFFF"/>
+<g transform="translate(-17 73)" fill="none" stroke="#000000" stroke-width="78">
+<path d="M698 296 V283 A70 70 0 0 0 628 213 H301 A70 70 0 0 0 231 283 V595 A70 70 0 0 0 301 665 H628 A70 70 0 0 0 698 595 V582"/>
+<g clip-path="url(#capcut-clip)"><path d="M262 232 L900 668 M262 646 L900 210"/></g>
+</g>
+</svg>

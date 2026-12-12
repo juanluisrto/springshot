@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="canva-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B26EC"/><stop offset="0.32" stop-color="#6A33F2"/><stop offset="0.58" stop-color="#3C6CF6"/><stop offset="0.8" stop-color="#2CA6F8"/><stop offset="1" stop-color="#A8EEF9"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#canva-bg)"/><g transform="translate(512 512) scale(1 1.16) translate(-556 -548)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><path d="M356 452 C352 400 300 392 258 430 C196 486 176 590 214 636 C252 680 322 650 356 596" stroke-width="46"/><path d="M470 548 C452 508 404 516 384 566 C366 612 384 648 412 644 C444 640 466 596 474 540 C468 590 466 644 494 644 C510 644 522 630 530 612" stroke-width="38"/><path d="M530 612 C540 580 548 548 552 524 C550 566 546 610 544 642 C556 590 578 528 610 526 C640 526 618 600 622 628 C626 650 650 646 664 616" stroke-width="38"/><path d="M664 616 C668 580 668 548 664 526 C668 572 680 640 700 642 C730 640 752 570 744 524 C748 540 760 546 778 540" stroke-width="38"/><path d="M876 548 C858 508 810 516 790 566 C772 612 790 648 818 644 C850 640 872 596 880 540 C874 590 872 644 900 644 C914 644 926 634 934 618" stroke-width="38"/></g>
+</svg>

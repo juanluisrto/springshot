@@ -1,0 +1,13 @@
+{
+  "device": "iphone-17-pro",
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": { "preset": "glass-blue" },
+  "items": [
+    "facetime", "calendar", "photos", "camera",
+    "mail", "notes", "reminders", "clock",
+    "news", "tv", "podcasts", "app-store",
+    "maps", "health", "wallet", "settings",
+    { "app": "whatsapp", "badge": 3 }, "instagram", "spotify", "youtube"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}

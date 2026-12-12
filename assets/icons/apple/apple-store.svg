@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="apple-store-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C83CC"/>
+      <stop offset="1" stop-color="#0A55BB"/>
+    </linearGradient>
+    <linearGradient id="apple-store-bag" x1="0" y1="226" x2="0" y2="836" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E6EDF7"/>
+    </linearGradient>
+    <linearGradient id="apple-store-h" x1="0" y1="90" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9DCF0"/>
+      <stop offset="1" stop-color="#9FB6D2"/>
+    </linearGradient>
+    <filter id="apple-store-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#02306E" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#apple-store-bg)"/>
+  <g filter="url(#apple-store-sh)">
+    <path d="M 256 226 L 768 226 Q 796 226 796 254 L 796 746 Q 796 836 706 836 L 318 836 Q 228 836 228 746 L 228 254 Q 228 226 256 226 Z" fill="url(#apple-store-bag)"/>
+  </g>
+  <path d="M 256 226 L 768 226 Q 796 226 796 254 L 796 300 L 228 300 L 228 254 Q 228 226 256 226 Z" fill="#FFFFFF"/>
+  <path d="M 356 286 L 356 250 C 356 150 420 98 512 98 C 604 98 668 150 668 250 L 668 286" fill="none" stroke="url(#apple-store-h)" stroke-opacity="0.92" stroke-width="28" stroke-linecap="round"/>
+  <path d="M 356 286 L 356 250 C 356 150 420 98 512 98 C 604 98 668 150 668 250 L 668 286" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round" transform="translate(0 -9)"/>
+</svg>

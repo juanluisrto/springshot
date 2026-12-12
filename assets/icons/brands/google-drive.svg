@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="google-drive-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f5f7"/></linearGradient>
+<clipPath id="google-drive-c"><path d="M142.84 95A66.0 66.0 0 0 1 257.16 95L338.56 236A66.0 66.0 0 0 1 281.41 335L118.59 335A66.0 66.0 0 0 1 61.44 236L142.84 95Z"/></clipPath>
+<linearGradient id="google-drive-g" x1="215" y1="90" x2="92" y2="205" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#0fb45a"/><stop offset="0.55" stop-color="#17b765"/><stop offset="1" stop-color="#8fd8ff"/></linearGradient>
+<linearGradient id="google-drive-b" x1="85" y1="250" x2="232" y2="330" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#3a86f8"/><stop offset="0.6" stop-color="#4489fa"/><stop offset="1" stop-color="#b3a6ff"/></linearGradient>
+<linearGradient id="google-drive-y" x1="290" y1="150" x2="270" y2="330" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#ffcf08"/><stop offset="1" stop-color="#ffdc1a"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#google-drive-bg)"/>
+<g transform="scale(2.56)" clip-path="url(#google-drive-c)">
+<path d="M243.3 197L416.51 -103L-200 -200L-200 197Z" fill="url(#google-drive-g)"/>
+<path d="M156.7 197L-200 197L-200 700L373.21 572L200 272Z" fill="url(#google-drive-b)"/>
+<path d="M243.3 197L416.51 -103L700 -200L700 700L373.21 572L200 272Z" fill="url(#google-drive-y)"/>
+</g>
+</svg>

@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs>
 <radialGradient id="netflix-bg" cx="0.5" cy="0.45" r="0.75"><stop offset="0" stop-color="#161616"/><stop offset="1" stop-color="#000000"/></radialGradient>
-<linearGradient id="netflix-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B1060F"/><stop offset="1" stop-color="#A2050D"/></linearGradient>
+<linearGradient id="netflix-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C00810"/><stop offset="1" stop-color="#AE060E"/></linearGradient>
 <linearGradient id="netflix-diag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E50914"/><stop offset="1" stop-color="#E00A14"/></linearGradient>
-<clipPath id="netflix-bars"><path d="M311.299 147.2L454.635 147.2L454.635 864.701C396.723 867.315 368.238 869.96 311.299 876.8Z"/><path d="M569.365 147.2L712.701 147.2L712.701 876.8C712.701 876.8 639.68 866.92 569.365 864.853Z"/></clipPath>
+<clipPath id="netflix-bars"><path d="M315.921 155.6L455.956 155.6L455.956 856.579C399.378 859.134 371.549 861.717 315.921 868.4Z"/><path d="M568.044 155.6L708.079 155.6L708.079 868.4C708.079 868.4 636.74 858.748 568.044 856.728Z"/></clipPath>
 <filter id="netflix-blur" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
 </defs>
 <rect width="1024" height="1024" fill="url(#netflix-bg)"/>
-<path d="M311.299 147.2L454.635 147.2L454.635 864.701C396.723 867.315 368.238 869.96 311.299 876.8Z" fill="url(#netflix-bar)"/>
-<path d="M569.365 147.2L712.701 147.2L712.701 876.8C712.701 876.8 639.68 866.92 569.365 864.853Z" fill="url(#netflix-bar)"/>
-<g clip-path="url(#netflix-bars)"><path d="M311.299 147.2L565.078 864.701C636.397 866.494 712.701 876.8 712.701 876.8L454.635 147.2Z" fill="#000000" opacity="0.55" filter="url(#netflix-blur)"/></g>
-<path d="M311.299 147.2L565.078 864.701C636.397 866.494 712.701 876.8 712.701 876.8L454.635 147.2Z" fill="url(#netflix-diag)"/>
+<path d="M315.921 155.6L455.956 155.6L455.956 856.579C399.378 859.134 371.549 861.717 315.921 868.4Z" fill="url(#netflix-bar)"/>
+<path d="M568.044 155.6L708.079 155.6L708.079 868.4C708.079 868.4 636.74 858.748 568.044 856.728Z" fill="url(#netflix-bar)"/>
+<g clip-path="url(#netflix-bars)"><path d="M315.921 155.6L563.856 856.579C633.532 858.332 708.079 868.4 708.079 868.4L455.956 155.6Z" fill="#000000" opacity="0.45" filter="url(#netflix-blur)"/></g>
+<path d="M315.921 155.6L563.856 856.579C633.532 858.332 708.079 868.4 708.079 868.4L455.956 155.6Z" fill="url(#netflix-diag)"/>
 </svg>

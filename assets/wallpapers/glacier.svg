@@ -5,36 +5,151 @@
       <stop offset="0.5" stop-color="#e1edf8"/>
       <stop offset="1" stop-color="#c9ddf0"/>
     </linearGradient>
-    <filter id="glacier-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="60"/>
-    </filter>
+    <radialGradient id="glacier-b1">
+      <stop offset="0" stop-color="#d9d8f7" stop-opacity="0.8"/>
+      <stop offset="0.0625" stop-color="#d9d8f7" stop-opacity="0.792"/>
+      <stop offset="0.125" stop-color="#d9d8f7" stop-opacity="0.767"/>
+      <stop offset="0.1875" stop-color="#d9d8f7" stop-opacity="0.726"/>
+      <stop offset="0.25" stop-color="#d9d8f7" stop-opacity="0.672"/>
+      <stop offset="0.3125" stop-color="#d9d8f7" stop-opacity="0.607"/>
+      <stop offset="0.375" stop-color="#d9d8f7" stop-opacity="0.533"/>
+      <stop offset="0.4375" stop-color="#d9d8f7" stop-opacity="0.454"/>
+      <stop offset="0.5" stop-color="#d9d8f7" stop-opacity="0.373"/>
+      <stop offset="0.5625" stop-color="#d9d8f7" stop-opacity="0.294"/>
+      <stop offset="0.625" stop-color="#d9d8f7" stop-opacity="0.22"/>
+      <stop offset="0.6875" stop-color="#d9d8f7" stop-opacity="0.153"/>
+      <stop offset="0.75" stop-color="#d9d8f7" stop-opacity="0.0967"/>
+      <stop offset="0.8125" stop-color="#d9d8f7" stop-opacity="0.0526"/>
+      <stop offset="0.875" stop-color="#d9d8f7" stop-opacity="0.022"/>
+      <stop offset="0.9375" stop-color="#d9d8f7" stop-opacity="0.00483"/>
+      <stop offset="1" stop-color="#d9d8f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glacier-b2">
+      <stop offset="0" stop-color="#bfe6f3" stop-opacity="0.8"/>
+      <stop offset="0.0625" stop-color="#bfe6f3" stop-opacity="0.792"/>
+      <stop offset="0.125" stop-color="#bfe6f3" stop-opacity="0.767"/>
+      <stop offset="0.1875" stop-color="#bfe6f3" stop-opacity="0.726"/>
+      <stop offset="0.25" stop-color="#bfe6f3" stop-opacity="0.672"/>
+      <stop offset="0.3125" stop-color="#bfe6f3" stop-opacity="0.607"/>
+      <stop offset="0.375" stop-color="#bfe6f3" stop-opacity="0.533"/>
+      <stop offset="0.4375" stop-color="#bfe6f3" stop-opacity="0.454"/>
+      <stop offset="0.5" stop-color="#bfe6f3" stop-opacity="0.373"/>
+      <stop offset="0.5625" stop-color="#bfe6f3" stop-opacity="0.294"/>
+      <stop offset="0.625" stop-color="#bfe6f3" stop-opacity="0.22"/>
+      <stop offset="0.6875" stop-color="#bfe6f3" stop-opacity="0.153"/>
+      <stop offset="0.75" stop-color="#bfe6f3" stop-opacity="0.0967"/>
+      <stop offset="0.8125" stop-color="#bfe6f3" stop-opacity="0.0526"/>
+      <stop offset="0.875" stop-color="#bfe6f3" stop-opacity="0.022"/>
+      <stop offset="0.9375" stop-color="#bfe6f3" stop-opacity="0.00483"/>
+      <stop offset="1" stop-color="#bfe6f3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glacier-b3">
+      <stop offset="0" stop-color="#b9d4f2" stop-opacity="0.8"/>
+      <stop offset="0.0625" stop-color="#b9d4f2" stop-opacity="0.792"/>
+      <stop offset="0.125" stop-color="#b9d4f2" stop-opacity="0.767"/>
+      <stop offset="0.1875" stop-color="#b9d4f2" stop-opacity="0.726"/>
+      <stop offset="0.25" stop-color="#b9d4f2" stop-opacity="0.672"/>
+      <stop offset="0.3125" stop-color="#b9d4f2" stop-opacity="0.607"/>
+      <stop offset="0.375" stop-color="#b9d4f2" stop-opacity="0.533"/>
+      <stop offset="0.4375" stop-color="#b9d4f2" stop-opacity="0.454"/>
+      <stop offset="0.5" stop-color="#b9d4f2" stop-opacity="0.373"/>
+      <stop offset="0.5625" stop-color="#b9d4f2" stop-opacity="0.294"/>
+      <stop offset="0.625" stop-color="#b9d4f2" stop-opacity="0.22"/>
+      <stop offset="0.6875" stop-color="#b9d4f2" stop-opacity="0.153"/>
+      <stop offset="0.75" stop-color="#b9d4f2" stop-opacity="0.0967"/>
+      <stop offset="0.8125" stop-color="#b9d4f2" stop-opacity="0.0526"/>
+      <stop offset="0.875" stop-color="#b9d4f2" stop-opacity="0.022"/>
+      <stop offset="0.9375" stop-color="#b9d4f2" stop-opacity="0.00483"/>
+      <stop offset="1" stop-color="#b9d4f2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glacier-b4">
+      <stop offset="0" stop-color="#a8d7ee" stop-opacity="0.85"/>
+      <stop offset="0.0625" stop-color="#a8d7ee" stop-opacity="0.841"/>
+      <stop offset="0.125" stop-color="#a8d7ee" stop-opacity="0.814"/>
+      <stop offset="0.1875" stop-color="#a8d7ee" stop-opacity="0.772"/>
+      <stop offset="0.25" stop-color="#a8d7ee" stop-opacity="0.714"/>
+      <stop offset="0.3125" stop-color="#a8d7ee" stop-opacity="0.645"/>
+      <stop offset="0.375" stop-color="#a8d7ee" stop-opacity="0.566"/>
+      <stop offset="0.4375" stop-color="#a8d7ee" stop-opacity="0.482"/>
+      <stop offset="0.5" stop-color="#a8d7ee" stop-opacity="0.397"/>
+      <stop offset="0.5625" stop-color="#a8d7ee" stop-opacity="0.312"/>
+      <stop offset="0.625" stop-color="#a8d7ee" stop-opacity="0.233"/>
+      <stop offset="0.6875" stop-color="#a8d7ee" stop-opacity="0.163"/>
+      <stop offset="0.75" stop-color="#a8d7ee" stop-opacity="0.103"/>
+      <stop offset="0.8125" stop-color="#a8d7ee" stop-opacity="0.0559"/>
+      <stop offset="0.875" stop-color="#a8d7ee" stop-opacity="0.0233"/>
+      <stop offset="0.9375" stop-color="#a8d7ee" stop-opacity="0.00513"/>
+      <stop offset="1" stop-color="#a8d7ee" stop-opacity="0"/>
+    </radialGradient>
     <filter id="glacier-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="1.6"/>
     </filter>
     <linearGradient id="glacier-s1" gradientUnits="userSpaceOnUse" x1="150" y1="330" x2="290" y2="470">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="0.08333" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="0.1667" stop-color="#ffffff" stop-opacity="0.713"/>
+      <stop offset="0.25" stop-color="#ffffff" stop-opacity="0.609"/>
+      <stop offset="0.3333" stop-color="#ffffff" stop-opacity="0.498"/>
+      <stop offset="0.4167" stop-color="#ffffff" stop-opacity="0.388"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.286"/>
+      <stop offset="0.5833" stop-color="#ffffff" stop-opacity="0.195"/>
+      <stop offset="0.6667" stop-color="#ffffff" stop-opacity="0.119"/>
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.0618"/>
+      <stop offset="0.8333" stop-color="#ffffff" stop-opacity="0.0238"/>
+      <stop offset="0.9167" stop-color="#ffffff" stop-opacity="0.00445"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="glacier-s2" gradientUnits="userSpaceOnUse" x1="320" y1="500" x2="190" y2="640">
       <stop offset="0" stop-color="#a9cdee" stop-opacity="0.55"/>
+      <stop offset="0.08333" stop-color="#accfef" stop-opacity="0.518"/>
+      <stop offset="0.1667" stop-color="#afd0ef" stop-opacity="0.461"/>
+      <stop offset="0.25" stop-color="#b2d2f0" stop-opacity="0.394"/>
+      <stop offset="0.3333" stop-color="#b6d4f0" stop-opacity="0.322"/>
+      <stop offset="0.4167" stop-color="#b9d6f1" stop-opacity="0.251"/>
+      <stop offset="0.5" stop-color="#bcd8f2" stop-opacity="0.185"/>
+      <stop offset="0.5833" stop-color="#bfd9f2" stop-opacity="0.126"/>
+      <stop offset="0.6667" stop-color="#c2dbf3" stop-opacity="0.0771"/>
+      <stop offset="0.75" stop-color="#c6ddf3" stop-opacity="0.04"/>
+      <stop offset="0.8333" stop-color="#c9def4" stop-opacity="0.0154"/>
+      <stop offset="0.9167" stop-color="#cce0f4" stop-opacity="0.00288"/>
       <stop offset="1" stop-color="#cfe2f5" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="glacier-s3" gradientUnits="userSpaceOnUse" x1="110" y1="650" x2="240" y2="800">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.08333" stop-color="#ffffff" stop-opacity="0.847"/>
+      <stop offset="0.1667" stop-color="#ffffff" stop-opacity="0.755"/>
+      <stop offset="0.25" stop-color="#ffffff" stop-opacity="0.645"/>
+      <stop offset="0.3333" stop-color="#ffffff" stop-opacity="0.527"/>
+      <stop offset="0.4167" stop-color="#ffffff" stop-opacity="0.411"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.302"/>
+      <stop offset="0.5833" stop-color="#ffffff" stop-opacity="0.206"/>
+      <stop offset="0.6667" stop-color="#ffffff" stop-opacity="0.126"/>
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.0654"/>
+      <stop offset="0.8333" stop-color="#ffffff" stop-opacity="0.0252"/>
+      <stop offset="0.9167" stop-color="#ffffff" stop-opacity="0.00471"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="glacier-s4" gradientUnits="userSpaceOnUse" x1="360" y1="760" x2="250" y2="900">
       <stop offset="0" stop-color="#8fbde8" stop-opacity="0.55"/>
+      <stop offset="0.08333" stop-color="#93bfe9" stop-opacity="0.518"/>
+      <stop offset="0.1667" stop-color="#96c1e9" stop-opacity="0.461"/>
+      <stop offset="0.25" stop-color="#9ac3ea" stop-opacity="0.394"/>
+      <stop offset="0.3333" stop-color="#9ec5eb" stop-opacity="0.322"/>
+      <stop offset="0.4167" stop-color="#a2c7eb" stop-opacity="0.251"/>
+      <stop offset="0.5" stop-color="#a6caec" stop-opacity="0.185"/>
+      <stop offset="0.5833" stop-color="#a9cced" stop-opacity="0.126"/>
+      <stop offset="0.6667" stop-color="#adceed" stop-opacity="0.0771"/>
+      <stop offset="0.75" stop-color="#b1d0ee" stop-opacity="0.04"/>
+      <stop offset="0.8333" stop-color="#b4d2ef" stop-opacity="0.0154"/>
+      <stop offset="0.9167" stop-color="#b8d4ef" stop-opacity="0.00288"/>
       <stop offset="1" stop-color="#bcd6f0" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="440" height="956" fill="url(#glacier-bg)"/>
-  <g filter="url(#glacier-blur)">
-    <ellipse cx="400" cy="180" rx="180" ry="160" fill="#d9d8f7" opacity="0.8"/>
-    <ellipse cx="30" cy="430" rx="180" ry="180" fill="#bfe6f3" opacity="0.8"/>
-    <ellipse cx="400" cy="640" rx="190" ry="170" fill="#b9d4f2" opacity="0.8"/>
-    <ellipse cx="120" cy="940" rx="260" ry="140" fill="#a8d7ee" opacity="0.85"/>
-  </g>
+  <ellipse cx="400" cy="180" rx="282" ry="262" fill="url(#glacier-b1)"/>
+  <ellipse cx="30" cy="430" rx="282" ry="282" fill="url(#glacier-b2)"/>
+  <ellipse cx="400" cy="640" rx="292" ry="272" fill="url(#glacier-b3)"/>
+  <ellipse cx="120" cy="940" rx="362" ry="242" fill="url(#glacier-b4)"/>
   <g filter="url(#glacier-soft)">
     <path d="M -80 640 C -30 470 70 350 210 290 C 310 248 420 240 540 262 L 540 640 C 400 610 260 640 140 730 C 60 790 0 860 -80 960 Z" fill="url(#glacier-s1)"/>
     <path d="M 540 450 C 420 450 310 500 230 590 C 160 670 130 770 140 900 L 540 900 Z" fill="url(#glacier-s2)"/>

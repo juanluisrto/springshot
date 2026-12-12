@@ -1,0 +1,756 @@
+//! Composition: wallpaper, widgets, icons, page indicator, dock, status bar,
+//! optional device frame -> one SVG document.
+
+use springshot_kit::shapes::{continuous_rect, esc, icon_mask, num};
+use springshot_kit::{Appearance, Moment, WidgetCtx, WidgetFamily, WidgetSvg, UI_TEXT};
+
+use crate::device::{find_device, Device, Rect};
+use crate::layout::{self, Placement};
+use crate::scene::{Foreground, Frame, Item, PageIndicator, Scene, Style};
+use crate::wallpaper::{self, data_uri, Backdrop};
+use crate::{embedded, icons, text, Error, Host, Rendered};
+
+const WHITE: &str = "#ffffff";
+const INK: &str = "#0b0b0c";
+
+struct Cx<'a> {
+    scene: &'a Scene,
+    host: &'a Host<'a>,
+    dev: &'static Device,
+    now: Moment,
+    dark: bool,
+    ios26: bool,
+    photo: bool,
+    backdrop: Backdrop,
+    defs: String,
+    warnings: Vec<String>,
+    uid: u32,
+    label_fg: &'static str,
+}
+
+impl<'a> Cx<'a> {
+    fn next_id(&mut self, prefix: &str) -> String {
+        self.uid += 1;
+        format!("{prefix}{}", self.uid)
+    }
+
+    fn auto_fg(&self, choice: Foreground, region: Rect) -> &'static str {
+        match choice {
+            Foreground::Light => WHITE,
+            Foreground::Dark => INK,
+            Foreground::Auto => {
+                if self.backdrop.luminance(region) > 0.72 {
+                    INK
+                } else {
+                    WHITE
+                }
+            }
+        }
+    }
+
+    /// A glass surface: blurred wallpaper + tint + specular rim.
+    fn glass(&mut self, d: &str, bbox: Rect, strong_shadow: bool) -> String {
+        let id = self.next_id("gl");
+        let crop = self.backdrop.crop_image(bbox);
+        let mut out = String::new();
+        self.defs.push_str(&format!(r#"<clipPath id="{id}"><path d="{d}"/></clipPath>"#));
+        if self.ios26 {
+            let (shadow_op, dy) = if strong_shadow { (0.22, 5.0) } else { (0.16, 3.0) };
+            out.push_str(&format!(
+                r##"<path d="{d}" fill="#000" fill-opacity="{shadow_op}" transform="translate(0 {dy})" filter="url(#glass-shadow)"/>"##
+            ));
+        }
+        out.push_str(&format!(r#"<g clip-path="url(#{id})">{crop}"#));
+        let (x, y, w, h) = (num(bbox.x), num(bbox.y), num(bbox.w), num(bbox.h));
+        if self.ios26 {
+            let (tint, op) = if self.dark { ("#000", 0.30) } else { ("#fff", 0.14) };
+            out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{tint}" fill-opacity="{op}"/>"#));
+            // Soft light pooling at the top, faint shade at the bottom.
+            let sheen = format!("{id}s");
+            self.defs.push_str(&format!(
+                r##"<linearGradient id="{sheen}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{a}"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient>"##,
+                a = if self.dark { 0.10 } else { 0.16 }
+            ));
+            out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{sheen})"/>"#));
+            // Specular rim: bright top-left, fading, faint bottom-right.
+            let rim = format!("{id}r");
+            self.defs.push_str(&format!(
+                r##"<linearGradient id="{rim}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff" stop-opacity="{a0}"/><stop offset="0.3" stop-color="#fff" stop-opacity="{a1}"/><stop offset="0.7" stop-color="#fff" stop-opacity="{a2}"/><stop offset="1" stop-color="#fff" stop-opacity="{a3}"/></linearGradient>"##,
+                x1 = num(bbox.x + bbox.w * 0.2),
+                y1 = num(bbox.y - bbox.h * 0.3),
+                x2 = num(bbox.x + bbox.w * 0.8),
+                y2 = num(bbox.y + bbox.h * 1.3),
+                a0 = if self.dark { 0.6 } else { 0.9 },
+                a1 = if self.dark { 0.22 } else { 0.4 },
+                a2 = if self.dark { 0.08 } else { 0.18 },
+                a3 = if self.dark { 0.3 } else { 0.55 },
+            ));
+            out.push_str(&format!(r#"<path d="{d}" fill="none" stroke="url(#{rim})" stroke-width="2"/>"#));
+        } else {
+            let (tint, op) = if self.dark { ("#262628", 0.55) } else { ("#fff", 0.32) };
+            out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{tint}" fill-opacity="{op}"/>"#));
+        }
+        out.push_str("</g>");
+        out
+    }
+
+    /// A single-line label centred on `cx` with its baseline at `y`.
+    fn label(&mut self, label: &str, cx: f32, y: f32, max: f32) -> String {
+        if label.trim().is_empty() || !self.scene.labels {
+            return String::new();
+        }
+        let size = self.dev.label_size;
+        let spacing = -0.1;
+        let shown = text::truncate(label.trim(), size, 500, spacing, max);
+        let filter = if self.label_fg == WHITE && self.photo { r#" filter="url(#label-shadow)""# } else { "" };
+        format!(
+            r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{}" font-weight="500" letter-spacing="{spacing}" fill="{}"{filter}>{}</text>"#,
+            num(cx),
+            num(y),
+            num(size),
+            self.label_fg,
+            esc(&shown)
+        )
+    }
+
+    /// One app icon at (`x`, `y`): shadow, clipped art, glass edge, badge.
+    fn icon(&mut self, item: &Item, x: f32, y: f32, with_label: bool) -> String {
+        let s = self.dev.icon_size;
+        let appearance = self.scene.appearance;
+        let res = icons::resolve(item, s, &self.now, appearance, self.host, &mut self.warnings);
+        let mut out = format!(r#"<g transform="translate({} {})">"#, num(x), num(y));
+        if self.ios26 {
+            out.push_str(r##"<use xlink:href="#icon-shape" fill="#000" fill-opacity="0.2" transform="translate(0 2.5)" filter="url(#icon-shadow)"/>"##);
+        }
+        out.push_str(&format!(r##"<g clip-path="url(#icon-clip)">{}"##, res.art));
+        if self.ios26 {
+            out.push_str(r##"<use xlink:href="#icon-shape" fill="none" stroke="url(#icon-rim)" stroke-width="1.3"/>"##);
+        } else {
+            out.push_str(r##"<use xlink:href="#icon-shape" fill="none" stroke="#000" stroke-opacity="0.06" stroke-width="1"/>"##);
+        }
+        out.push_str("</g>");
+        if let Some(b) = &item.badge {
+            let t = b.text();
+            if !t.is_empty() && t != "0" {
+                let fs = s * 0.262;
+                let h = (s * 0.4).round();
+                let w = (text::width(&t, fs, 400, 0.0) + h * 0.62).max(h);
+                let right = s + h * 0.36;
+                let top = -h * 0.36;
+                out.push_str(&format!(
+                    r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#ff3b30"/><text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{}" font-weight="400" fill="#fff">{}</text>"##,
+                    num(right - w),
+                    num(top),
+                    num(w),
+                    num(h),
+                    num(h / 2.0),
+                    num(right - w / 2.0),
+                    num(top + h / 2.0 + fs * 0.36),
+                    num(fs),
+                    esc(&t)
+                ));
+            }
+        }
+        out.push_str("</g>");
+        if with_label {
+            let max = (s + 16.0).min(self.dev.col_pitch - 6.0);
+            out.push_str(&self.label(&res.label, x + s / 2.0, y + s + 16.0, max));
+        }
+        out
+    }
+
+    fn widget_size(&self, family: WidgetFamily) -> (f32, f32) {
+        let s = match family {
+            WidgetFamily::Small => self.dev.widget_small,
+            WidgetFamily::Medium => self.dev.widget_medium,
+            WidgetFamily::Large => self.dev.widget_large,
+        };
+        (s.w, s.h)
+    }
+
+    fn widget(&mut self, item: &Item, index: usize, p: &Placement) -> String {
+        let dev = self.dev;
+        let spec = item.widget.as_ref().expect("widget item");
+        let family = item.size.unwrap_or(WidgetFamily::Small);
+        let (w, h) = self.widget_size(family);
+        // Centre on the block of cells the widget covers.
+        let bx0 = dev.grid_x + p.col as f32 * dev.col_pitch;
+        let bx1 = dev.grid_x + (p.col + p.cols - 1) as f32 * dev.col_pitch + dev.icon_size;
+        let by0 = dev.grid_y + p.row as f32 * dev.row_pitch;
+        let by1 = dev.grid_y + (p.row + p.rows - 1) as f32 * dev.row_pitch + dev.icon_size;
+        let x = (bx0 + bx1 - w) / 2.0;
+        let y = (by0 + by1 - h) / 2.0;
+        let r = dev.widget_radius;
+        let ctx = WidgetCtx {
+            width: w,
+            height: h,
+            family,
+            appearance: self.scene.appearance,
+            now: self.now,
+            id_prefix: format!("w{index}-"),
+            corner_radius: r,
+        };
+        let params = serde_json::Value::Object(spec.params.clone());
+        let kind = spec.kind.trim().to_ascii_lowercase();
+        let svg = match kind.as_str() {
+            "image" | "svg" => self.image_widget(&kind, &params, &ctx),
+            "color" => {
+                let c = params.get("color").and_then(|v| v.as_str()).and_then(wallpaper::hex).unwrap_or_else(|| {
+                    if self.dark { "#1c1c1e".into() } else { "#ffffff".into() }
+                });
+                WidgetSvg { defs: String::new(), body: format!(r#"<rect width="{}" height="{}" fill="{c}"/>"#, num(w), num(h)) }
+            }
+            _ => {
+                let mut found = None;
+                for provider in self.host.widgets {
+                    if let Some(res) = provider.render(&spec.kind, &params, &ctx) {
+                        found = Some(res);
+                        break;
+                    }
+                }
+                match found {
+                    Some(Ok(svg)) => svg,
+                    Some(Err(msg)) => {
+                        self.warnings.push(format!("widget \"{}\": {msg}", spec.kind));
+                        self.placeholder_widget(&spec.kind, &ctx)
+                    }
+                    None => {
+                        self.warnings.push(format!("unknown widget kind \"{}\": drew a placeholder", spec.kind));
+                        self.placeholder_widget(&spec.kind, &ctx)
+                    }
+                }
+            }
+        };
+        let shape = continuous_rect(x, y, w, h, r);
+        let local = continuous_rect(0.0, 0.0, w, h, r);
+        let p = &ctx.id_prefix;
+        let mut out = format!(
+            r##"<path d="{shape}" fill="#000" fill-opacity="{op}" transform="translate(0 4)" filter="url(#widget-shadow)"/>"##,
+            op = if self.ios26 { 0.2 } else { 0.14 }
+        );
+        out.push_str(&format!(
+            r#"<svg x="{}" y="{}" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs><clipPath id="{p}shape"><path d="{local}"/></clipPath>{}</defs><g clip-path="url(#{p}shape)">{}</g></svg>"#,
+            num(x),
+            num(y),
+            svg.defs,
+            svg.body,
+            w = num(w),
+            h = num(h),
+        ));
+        if self.ios26 {
+            let clip = self.next_id("wc");
+            self.defs.push_str(&format!(r#"<clipPath id="{clip}"><path d="{shape}"/></clipPath>"#));
+            out.push_str(&format!(
+                r##"<path d="{shape}" fill="none" stroke="url(#widget-rim)" stroke-width="1.6" clip-path="url(#{clip})"/>"##
+            ));
+        }
+        if let Some(label) = &item.label {
+            out.push_str(&self.label(label, x + w / 2.0, y + h + 16.0 + (by1 - by0 - h) / 2.0, w - 16.0));
+        }
+        out
+    }
+
+    fn image_widget(&mut self, kind: &str, params: &serde_json::Value, ctx: &WidgetCtx) -> WidgetSvg {
+        let src = params.get("src").and_then(|v| v.as_str()).unwrap_or("");
+        let uri = if src.is_empty() {
+            self.warnings.push(format!("widget \"{kind}\" has no \"src\""));
+            None
+        } else {
+            match self.host.assets.load(src) {
+                Some(bytes) => {
+                    let uri = data_uri(&bytes);
+                    if uri.is_none() {
+                        self.warnings.push(format!("widget source \"{src}\" is not a PNG/JPEG/WebP/SVG"));
+                    }
+                    uri
+                }
+                None => {
+                    self.warnings.push(format!("widget source \"{src}\" not found"));
+                    None
+                }
+            }
+        };
+        match uri {
+            Some(uri) => {
+                let bg = params.get("background").and_then(|v| v.as_str()).and_then(wallpaper::hex);
+                let fit = match params.get("fit").and_then(|v| v.as_str()) {
+                    Some("contain") => "xMidYMid meet",
+                    Some("stretch") => "none",
+                    _ => "xMidYMid slice",
+                };
+                let (w, h) = (num(ctx.width), num(ctx.height));
+                let mut body = String::new();
+                if let Some(bg) = bg {
+                    body.push_str(&format!(r#"<rect width="{w}" height="{h}" fill="{bg}"/>"#));
+                }
+                body.push_str(&format!(
+                    r#"<image x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="{fit}" xlink:href="{uri}"/>"#
+                ));
+                WidgetSvg { defs: String::new(), body }
+            }
+            None => self.placeholder_widget(kind, ctx),
+        }
+    }
+
+    /// A neutral card naming the kind, for unknown or failed widgets.
+    fn placeholder_widget(&self, kind: &str, ctx: &WidgetCtx) -> WidgetSvg {
+        let (bg, fg, sub) = if self.dark { ("#1c1c1e", "#ffffff", "#8e8e93") } else { ("#ffffff", "#1c1c1e", "#8e8e93") };
+        let (w, h) = (ctx.width, ctx.height);
+        let title = text::truncate(&embedded::title_case(kind), 15.0, 600, 0.0, w - 32.0);
+        let body = format!(
+            r#"<rect width="{}" height="{}" fill="{bg}"/><rect x="16" y="16" width="30" height="30" rx="8" fill="{sub}" fill-opacity="0.25"/><text x="16" y="{}" font-family="{UI_TEXT}" font-size="15" font-weight="600" fill="{fg}">{}</text><text x="16" y="{}" font-family="{UI_TEXT}" font-size="12" font-weight="400" fill="{sub}">Widget</text>"#,
+            num(w),
+            num(h),
+            num(h - 34.0),
+            esc(&title),
+            num(h - 17.0),
+        );
+        WidgetSvg { defs: String::new(), body }
+    }
+
+    fn dock(&mut self) -> String {
+        let dev = self.dev;
+        let apps: Vec<&Item> = self.scene.dock.iter().filter(|i| i.app.is_some()).collect();
+        if apps.len() != self.scene.dock.len() {
+            self.warnings.push("dock: only apps are allowed; other entries were skipped".into());
+        }
+        if apps.is_empty() {
+            return String::new();
+        }
+        if apps.len() > 4 {
+            self.warnings.push(format!("dock holds 4 apps; {} extra ignored", apps.len() - 4));
+        }
+        let apps = &apps[..apps.len().min(4)];
+        let d = continuous_rect(dev.dock.x, dev.dock.y, dev.dock.w, dev.dock.h, dev.dock_radius);
+        let mut out = self.glass(&d, dev.dock, true);
+        let n = apps.len() as f32;
+        let first = (dev.width - dev.icon_size - (n - 1.0) * dev.col_pitch) / 2.0;
+        let y = dev.dock.y + (dev.dock.h - dev.icon_size) / 2.0;
+        for (i, item) in apps.iter().enumerate() {
+            out.push_str(&self.icon(item, first + i as f32 * dev.col_pitch, y, false));
+        }
+        out
+    }
+
+    fn page_indicator(&mut self) -> String {
+        let dev = self.dev;
+        let cy = dev.page_indicator_y;
+        match self.scene.page_indicator {
+            PageIndicator::None => String::new(),
+            PageIndicator::Dots => {
+                let n = self.scene.pages.clamp(1, 15);
+                let fg = self.auto_fg(self.scene.label_color, Rect::new(0.0, cy - 20.0, dev.width, 40.0));
+                let pitch = 16.0;
+                let x0 = dev.width / 2.0 - (n - 1) as f32 * pitch / 2.0;
+                let mut out = String::new();
+                for i in 0..n {
+                    let active = i == self.scene.current_page.min(n - 1);
+                    out.push_str(&format!(
+                        r#"<circle cx="{}" cy="{}" r="3.5" fill="{fg}" fill-opacity="{}"/>"#,
+                        num(x0 + i as f32 * pitch),
+                        num(cy),
+                        if active { 1.0 } else { 0.32 }
+                    ));
+                }
+                out
+            }
+            PageIndicator::Search => {
+                let fs = 13.5;
+                let tw = text::width("Search", fs, 500, 0.0);
+                let glyph = 10.5;
+                let gap = 4.5;
+                let (w, h) = if self.ios26 { ((tw + glyph + gap + 25.0).round(), 32.0) } else { ((tw + glyph + gap + 22.0).round(), 30.0) };
+                let bbox = Rect::new((dev.width - w) / 2.0, cy - h / 2.0, w, h);
+                let d = continuous_rect(bbox.x, bbox.y, bbox.w, bbox.h, h / 2.0);
+                let mut out = self.glass(&d, bbox, false);
+                let fg = if self.ios26 || self.dark {
+                    WHITE
+                } else {
+                    self.auto_fg(Foreground::Auto, bbox)
+                };
+                let gx = bbox.x + (w - (tw + glyph + gap)) / 2.0;
+                // Magnifier: circle + handle.
+                let r = glyph * 0.36;
+                let (mcx, mcy) = (gx + r + 0.8, cy - 0.6);
+                out.push_str(&format!(
+                    r#"<g fill="none" stroke="{fg}" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.95"><circle cx="{}" cy="{}" r="{}"/><path d="M{} {}L{} {}"/></g>"#,
+                    num(mcx),
+                    num(mcy),
+                    num(r),
+                    num(mcx + r * 0.72),
+                    num(mcy + r * 0.72),
+                    num(mcx + r * 0.72 + 2.6),
+                    num(mcy + r * 0.72 + 2.6),
+                ));
+                out.push_str(&format!(
+                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="500" fill="{fg}" fill-opacity="0.95">Search</text>"#,
+                    num(gx + glyph + gap),
+                    num(cy + fs * 0.355),
+                ));
+                out
+            }
+        }
+    }
+
+    fn status_bar(&mut self) -> String {
+        let dev = self.dev;
+        let sb = &self.scene.status_bar;
+        if sb.hidden {
+            return String::new();
+        }
+        let cy = dev.status_center_y;
+        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, dev.island.y + dev.island.h + 10.0));
+        let time = sb.time.clone().unwrap_or_else(|| {
+            if sb.hour24 {
+                format!("{:02}:{:02}", self.now.hour, self.now.minute)
+            } else {
+                let h = match self.now.hour % 12 {
+                    0 => 12,
+                    h => h,
+                };
+                format!("{h}:{:02}", self.now.minute)
+            }
+        });
+        let ear = dev.island.x;
+        let mut out = format!(
+            r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="17" font-weight="600" letter-spacing="-0.2" fill="{fg}">{}</text>"#,
+            num(ear / 2.0 + 4.0),
+            num(dev.status_baseline),
+            esc(&time)
+        );
+        // Right ear, laid out right to left: battery, Wi-Fi (or network text), cellular.
+        let right = dev.width - (ear / 2.0 + 4.0) + 38.5;
+        let bw = 27.3;
+        let bx = right - bw;
+        out.push_str(&battery(bx, cy, fg, sb.battery, sb.charging, sb.show_percentage));
+        let mut x = bx - 6.5;
+        if sb.wifi > 0 {
+            x -= 16.6;
+            out.push_str(&wifi(x, cy, fg, sb.wifi));
+            x -= 6.0;
+        } else if let Some(net) = sb.network.as_deref().filter(|n| !n.is_empty()) {
+            let fs = 15.0;
+            let tw = text::width(net, fs, 600, 0.0);
+            x -= tw;
+            out.push_str(&format!(
+                r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="600" fill="{fg}">{}</text>"#,
+                num(x),
+                num(cy + 5.4),
+                esc(net)
+            ));
+            x -= 5.5;
+        }
+        x -= 18.0;
+        out.push_str(&cellular(x, cy, fg, sb.signal));
+        out
+    }
+
+    fn island(&self) -> String {
+        let i = self.dev.island;
+        format!(
+            r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#000"/>"##,
+            num(i.x),
+            num(i.y),
+            num(i.w),
+            num(i.h),
+            num(i.h / 2.0)
+        )
+    }
+}
+
+fn cellular(x: f32, cy: f32, fg: &str, level: u8) -> String {
+    let heights = [4.2, 6.6, 9.2, 12.0];
+    let bottom = cy + 6.0;
+    let mut out = String::new();
+    for (i, h) in heights.iter().enumerate() {
+        out.push_str(&format!(
+            r#"<rect x="{}" y="{}" width="3.2" height="{}" rx="1" fill="{fg}" fill-opacity="{}"/>"#,
+            num(x + i as f32 * 4.93),
+            num(bottom - h),
+            num(*h),
+            if (i as u8) < level { 1.0 } else { 0.3 }
+        ));
+    }
+    out
+}
+
+fn wifi(x: f32, cy: f32, fg: &str, level: u8) -> String {
+    // A fan of three bands with its apex at the bottom centre.
+    let (ax, ay) = (x + 8.3, cy + 6.3);
+    let half = 44.0f32.to_radians();
+    let pt = |r: f32, a: f32| (ax + r * a.sin(), ay - r * a.cos());
+    let bands = [(0.0, 3.6), (5.3, 8.0), (9.7, 12.4)];
+    let mut out = String::new();
+    for (i, (ri, ro)) in bands.iter().enumerate() {
+        let (x0, y0) = pt(*ro, -half);
+        let (x1, y1) = pt(*ro, half);
+        let d = if *ri <= 0.0 {
+            format!("M{} {}L{} {}A{ro} {ro} 0 0 1 {} {}Z", num(ax), num(ay + 0.6), num(x0), num(y0), num(x1), num(y1), ro = num(*ro))
+        } else {
+            let (x2, y2) = pt(*ri, half);
+            let (x3, y3) = pt(*ri, -half);
+            format!(
+                "M{} {}A{ro} {ro} 0 0 1 {} {}L{} {}A{ri} {ri} 0 0 0 {} {}Z",
+                num(x0),
+                num(y0),
+                num(x1),
+                num(y1),
+                num(x2),
+                num(y2),
+                num(x3),
+                num(y3),
+                ro = num(*ro),
+                ri = num(*ri)
+            )
+        };
+        out.push_str(&format!(
+            r#"<path d="{d}" fill="{fg}" fill-opacity="{}" stroke="{fg}" stroke-opacity="{}" stroke-width="0.5" stroke-linejoin="round"/>"#,
+            if (i as u8) < level { 1.0 } else { 0.3 },
+            if (i as u8) < level { 1.0 } else { 0.3 },
+        ));
+    }
+    out
+}
+
+fn battery(x: f32, cy: f32, fg: &str, level: f32, charging: bool, percentage: bool) -> String {
+    let level = if level.is_finite() { level.clamp(0.0, 1.0) } else { 1.0 };
+    let (w, h) = (24.6, 12.6);
+    let y = cy - h / 2.0;
+    let mut out = String::new();
+    // Terminal nub.
+    out.push_str(&format!(
+        r#"<path d="M{} {}v4.4c0.9 -0.3 1.5 -1.2 1.5 -2.2s-0.6 -1.9 -1.5 -2.2z" fill="{fg}" fill-opacity="0.42"/>"#,
+        num(x + w + 1.2),
+        num(cy - 2.2)
+    ));
+    let fill = if charging {
+        "#34c759"
+    } else if level <= 0.2 {
+        "#ff3b30"
+    } else {
+        fg
+    };
+    if percentage {
+        let contrast = if fg == WHITE { "#000000" } else { "#ffffff" };
+        let id = format!("batt-{}", (x * 10.0) as i32);
+        out.push_str(&format!(
+            r#"<clipPath id="{id}"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fg}" fill-opacity="0.42"/><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fill}" clip-path="url(#{id})"/><text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="10" font-weight="700" letter-spacing="-0.2" fill="{contrast}">{}</text>"#,
+            num(x),
+            num(y),
+            num(w * level),
+            num(h),
+            num(x),
+            num(y),
+            num(x),
+            num(y),
+            num(x + w / 2.0 - if charging { 2.0 } else { 0.0 }),
+            num(cy + 3.6),
+            (level * 100.0).round() as u32,
+        ));
+        if charging {
+            out.push_str(&bolt(x + w - 5.2, cy, 0.62, contrast));
+        }
+    } else {
+        out.push_str(&format!(
+            r#"<rect x="{}" y="{}" width="{}" height="{}" rx="3.9" fill="none" stroke="{fg}" stroke-opacity="0.42" stroke-width="1.05"/><rect x="{}" y="{}" width="{}" height="{}" rx="2.3" fill="{fill}"/>"#,
+            num(x + 0.52),
+            num(y + 0.52),
+            num(w - 1.05),
+            num(h - 1.05),
+            num(x + 2.1),
+            num(y + 2.1),
+            num(((w - 4.2) * level).max(if level > 0.0 { 2.6 } else { 0.0 })),
+            num(h - 4.2),
+        ));
+        if charging {
+            out.push_str(&bolt(x + w / 2.0, cy, 0.8, if fg == WHITE { "#ffffff" } else { "#000000" }));
+        }
+    }
+    out
+}
+
+fn bolt(cx: f32, cy: f32, scale: f32, color: &str) -> String {
+    format!(
+        r#"<path transform="translate({} {}) scale({})" d="M1.2 -6.2L-3.6 0.9H-0.5L-1.3 6.2L3.6 -0.9H0.5Z" fill="{color}" stroke="{}" stroke-opacity="0.35" stroke-width="0.6" stroke-linejoin="round"/>"#,
+        num(cx),
+        num(cy),
+        num(scale),
+        if color == "#ffffff" { "#000" } else { "#fff" }
+    )
+}
+
+fn frame_colors(frame: &Frame) -> (String, String) {
+    // (band light, band dark)
+    let name = match frame {
+        Frame::On(_) => "black".to_string(),
+        Frame::Color(c) => c.trim().to_lowercase(),
+    };
+    let (a, b) = match name.as_str() {
+        "silver" | "white" => ("#f1f2f3", "#b6b8bb"),
+        "natural" | "titanium" => ("#c9c2b8", "#8a847b"),
+        "gold" | "desert" => ("#e6cfb5", "#b0916f"),
+        "blue" => ("#7a8aa6", "#3b4962"),
+        "orange" => ("#f59a5c", "#c2602a"),
+        "pink" => ("#f6cfd9", "#d79aab"),
+        "green" | "sage" => ("#c3cfb9", "#8a9a80"),
+        "black" | "true" | "" => ("#4a4a4d", "#1b1b1d"),
+        other => match wallpaper::hex(other) {
+            Some(h) => return (h.clone(), h),
+            None => ("#4a4a4d", "#1b1b1d"),
+        },
+    };
+    (a.to_string(), b.to_string())
+}
+
+pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
+    let dev = find_device(&scene.device).ok_or_else(|| Error::UnknownDevice(scene.device.clone()))?;
+    let mut warnings: Vec<String> = embedded::catalog_warnings().to_vec();
+    let now = match scene.now.as_deref() {
+        None => Moment::default(),
+        Some(s) => Moment::parse(s).unwrap_or_else(|| {
+            warnings.push(format!("\"now\": \"{s}\" is not YYYY-MM-DDTHH:MM[:SS]; used the default"));
+            Moment::default()
+        }),
+    };
+    let dark = scene.appearance == Appearance::Dark;
+    let ios26 = scene.style == Style::Ios26;
+    let (w, h) = (dev.width, dev.height);
+
+    // Wallpaper, and its low-resolution copy for glass and contrast decisions.
+    let paint = wallpaper::paint(scene, host, dev, &mut warnings);
+    let wp = scene.wallpaper.as_ref();
+    let dim = wp.and_then(|w| w.dim).unwrap_or(if dark && paint.photo && wp.is_some() { 0.12 } else { 0.0 }).clamp(0.0, 1.0);
+    let dim_rect = if dim > 0.0 {
+        format!(r##"<rect width="{}" height="{}" fill="#000" fill-opacity="{}"/>"##, num(w), num(h), num(dim))
+    } else {
+        String::new()
+    };
+    let small_svg = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs>{}</defs>{}{dim_rect}</svg>"#,
+        paint.defs,
+        paint.body,
+        w = num(w),
+        h = num(h)
+    );
+    let mut backdrop = Backdrop::new(&small_svg, 1.0 / 3.0, host).unwrap_or_else(|| {
+        warnings.push("wallpaper could not be rasterized for glass effects".into());
+        Backdrop::flat(dev)
+    });
+    let wall_blur = wp.and_then(|w| w.blur).unwrap_or(0.0).max(0.0);
+    let mut wallpaper_body = format!("{}{dim_rect}", paint.body);
+    if wall_blur > 0.0 {
+        backdrop.set_glass(wall_blur, 1.0);
+        wallpaper_body = backdrop.full_image(dev);
+    }
+    if ios26 {
+        backdrop.set_glass(wall_blur.max(7.0), 1.35);
+    } else {
+        backdrop.set_glass(wall_blur.max(22.0), 1.6);
+    }
+
+    let mut cx = Cx {
+        scene,
+        host,
+        dev,
+        now,
+        dark,
+        ios26,
+        photo: paint.photo,
+        backdrop,
+        defs: String::new(),
+        warnings,
+        uid: 0,
+        label_fg: WHITE,
+    };
+    let grid_area = Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y);
+    cx.label_fg = cx.auto_fg(scene.label_color, grid_area);
+
+    // Shared definitions.
+    let s = dev.icon_size;
+    cx.defs.push_str(&paint.defs);
+    cx.defs.push_str(&format!(
+        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-15%" width="130%" height="135%"><feGaussianBlur stdDeviation="9"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feOffset in="b" dy="0.6" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.5"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
+        mask = icon_mask(0.0, 0.0, s)
+    ));
+
+    // Grid.
+    let placements = layout::flow(&scene.items, dev.columns, dev.rows)?;
+    let mut body = String::new();
+    body.push_str(&wallpaper_body);
+    for (i, (item, p)) in scene.items.iter().zip(&placements).enumerate() {
+        if item.widget.is_some() {
+            body.push_str(&cx.widget(item, i, p));
+        }
+    }
+    for (item, p) in scene.items.iter().zip(&placements) {
+        if item.widget.is_none() {
+            if item.app.is_none() {
+                cx.warnings.push("an item has neither \"app\" nor \"widget\"; left its cell empty".into());
+                continue;
+            }
+            let x = dev.grid_x + p.col as f32 * dev.col_pitch;
+            let y = dev.grid_y + p.row as f32 * dev.row_pitch;
+            body.push_str(&cx.icon(item, x, y, true));
+        }
+    }
+    body.push_str(&cx.page_indicator());
+    body.push_str(&cx.dock());
+    body.push_str(&cx.status_bar());
+    let framed = scene.frame.enabled();
+    if scene.dynamic_island.unwrap_or(framed || scene.rounded_corners) {
+        body.push_str(&cx.island());
+    }
+
+    // Output: bare screen, rounded screen, or screen inside a bezel.
+    let head = |tw: f32, th: f32| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{tw}" height="{th}" viewBox="0 0 {tw} {th}">"#,
+            tw = num(tw),
+            th = num(th)
+        )
+    };
+    let screen_clip = format!(
+        r#"<clipPath id="screen-clip"><path d="{}"/></clipPath>"#,
+        continuous_rect(0.0, 0.0, w, h, dev.corner_radius)
+    );
+    let (svg, tw, th) = if framed {
+        let margin = 4.0; // room for the side buttons
+        let band = 3.2; // metal band
+        let bezel = 8.8; // black border around the display
+        let off = margin + band + bezel;
+        let (tw, th) = (w + 2.0 * off, h + 2.0 * off);
+        let (c0, c1) = frame_colors(&scene.frame);
+        let outer = continuous_rect(margin, margin, tw - 2.0 * margin, th - 2.0 * margin, dev.corner_radius + band + bezel);
+        let inner = continuous_rect(margin + band, margin + band, w + 2.0 * bezel, h + 2.0 * bezel, dev.corner_radius + bezel);
+        let button = |x: f32, y: f32, len: f32| {
+            format!(r#"<rect x="{}" y="{}" width="5" height="{}" rx="1.6" fill="url(#frame-band)"/>"#, num(x), num(y), num(len))
+        };
+        let mut f = head(tw, th);
+        f.push_str(&format!(
+            r##"<defs>{}{screen_clip}<linearGradient id="frame-band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c0}"/><stop offset="0.5" stop-color="{c1}"/><stop offset="1" stop-color="{c0}"/></linearGradient></defs>"##,
+            cx.defs
+        ));
+        // Left: action button, volume up/down. Right: side button.
+        f.push_str(&button(margin - 2.2, off + h * 0.165, h * 0.036));
+        f.push_str(&button(margin - 2.2, off + h * 0.235, h * 0.066));
+        f.push_str(&button(margin - 2.2, off + h * 0.318, h * 0.066));
+        f.push_str(&button(tw - margin - 2.8, off + h * 0.27, h * 0.105));
+        f.push_str(&format!(
+            r##"<path d="{outer}" fill="url(#frame-band)"/><path d="{outer}" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="0.6"/><path d="{inner}" fill="#050505"/><path d="{inner}" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="0.5"/>"##
+        ));
+        f.push_str(&format!(
+            r#"<g transform="translate({o} {o})"><g clip-path="url(#screen-clip)">{body}</g></g></svg>"#,
+            o = num(off)
+        ));
+        (f, tw, th)
+    } else if scene.rounded_corners {
+        let mut f = head(w, h);
+        f.push_str(&format!(r#"<defs>{}{screen_clip}</defs><g clip-path="url(#screen-clip)">{body}</g></svg>"#, cx.defs));
+        (f, w, h)
+    } else {
+        let mut f = head(w, h);
+        f.push_str(&format!("<defs>{}</defs>{body}</svg>", cx.defs));
+        (f, w, h)
+    };
+    Ok(Rendered { svg, width: tw, height: th, scale: dev.scale, warnings: cx.warnings })
+}

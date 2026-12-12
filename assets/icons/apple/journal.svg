@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="journal-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#31344F"/>
+      <stop offset="1" stop-color="#1F2136"/>
+    </linearGradient>
+    <linearGradient id="journal-ul" x1="176" y1="170" x2="490" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7556FF"/>
+      <stop offset="1" stop-color="#C24FD2"/>
+    </linearGradient>
+    <linearGradient id="journal-ur" x1="0" y1="170" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9D8C"/>
+      <stop offset="1" stop-color="#FFB9A4"/>
+    </linearGradient>
+    <linearGradient id="journal-ll" x1="0" y1="400" x2="0" y2="852" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A2CF2"/>
+      <stop offset="1" stop-color="#5A7CF2"/>
+    </linearGradient>
+    <linearGradient id="journal-lr" x1="0" y1="400" x2="0" y2="852" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EE1D6E"/>
+      <stop offset="1" stop-color="#F2565C"/>
+    </linearGradient>
+    <clipPath id="journal-cu">
+      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z"/>
+    </clipPath>
+    <filter id="journal-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000018" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#journal-bg)"/>
+  <g filter="url(#journal-sh)">
+    <g>
+      <path d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-ll)" stroke="#8FA0FF" stroke-opacity="0.6" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ul)" stroke="#C9A8FF" stroke-opacity="0.7" stroke-width="6" stroke-linejoin="round"/>
+      <path clip-path="url(#journal-cu)" d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="#E86BF0" fill-opacity="0.8" stroke="#FFB8FF" stroke-opacity="0.8" stroke-width="6"/>
+    </g>
+    <g transform="translate(1024 0) scale(-1 1)">
+      <path d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-lr)" stroke="#FF8FA8" stroke-opacity="0.6" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ur)" stroke="#FFE0D6" stroke-opacity="0.8" stroke-width="6" stroke-linejoin="round"/>
+      <path clip-path="url(#journal-cu)" d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="#FF6F7A" fill-opacity="0.85" stroke="#FFC2C2" stroke-opacity="0.8" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

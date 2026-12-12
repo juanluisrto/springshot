@@ -1,0 +1,19 @@
+{
+  "title": "Workouts",
+  "symbol": "dumbbell",
+  "tint": "red",
+  "value": 3,
+  "goal": 5,
+  "caption": "2 to go this week",
+  "segments": ["dark", "base", "light"],
+  "chart": {
+    "type": "squares",
+    "days": [["base", "light"], [], [], ["dark"], ["base"], ["dark"], ["base", "light"]]
+  },
+  "buttons": [
+    "<",
+    { "label": "Boxing", "dot": "dark" },
+    { "label": "Jiu-jitsu", "dot": "base" },
+    { "label": "Running", "dot": "light" }
+  ]
+}

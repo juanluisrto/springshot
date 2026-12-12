@@ -4,6 +4,7 @@ description = "WebAssembly bindings for springshot."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -14,3 +15,4 @@ springshot-widgets = { path = "../springshot-widgets" }
 springshot-kit = { path = "../springshot-kit" }
 serde_json = { workspace = true }
 wasm-bindgen = "=0.2.130"
+js-sys = "0.3"

@@ -1,0 +1,10 @@
+{
+  "title": "Activity",
+  "symbol": "flame",
+  "tint": "red",
+  "rings": [
+    { "label": "Move", "value": 420, "goal": 600, "unit": "kcal", "tint": "red" },
+    { "label": "Exercise", "value": 24, "goal": 30, "unit": "min", "tint": "green" },
+    { "label": "Stand", "value": 9, "goal": 12, "unit": "hr", "tint": "teal" }
+  ]
+}

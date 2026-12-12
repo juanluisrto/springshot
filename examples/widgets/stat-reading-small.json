@@ -1,0 +1,8 @@
+{
+  "title": "Reading",
+  "symbol": "book",
+  "tint": "purple",
+  "value": 15,
+  "goal": 30,
+  "buttons": [{ "type": "stepper", "label": "+20" }]
+}

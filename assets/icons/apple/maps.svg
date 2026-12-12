@@ -25,5 +25,5 @@
 <circle cx="386" cy="624" r="292" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="12"/>
 <circle cx="386" cy="624" r="232" fill="url(#maps-pin)" filter="url(#maps-s)"/>
 <circle cx="386" cy="624" r="226" fill="none" stroke="#5CB8FF" stroke-opacity="0.7" stroke-width="8"/>
-<path d="M386,478 L488,724 L386,672 L284,724 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"/>
+<path d="M386,476 L496,722 L386,646 L276,722 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="34" stroke-linejoin="round"/>
 </svg>

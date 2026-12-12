@@ -2,7 +2,7 @@
 <defs>
 <linearGradient id="files-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7E7EA"/></linearGradient>
 <linearGradient id="files-bk" x1="0" y1="200" x2="0" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22B4FF"/><stop offset="1" stop-color="#0A8EF8"/></linearGradient>
-<linearGradient id="files-fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1FB9FF"/><stop offset="0.45" stop-color="#0C97FA"/><stop offset="1" stop-color="#0A6CF0"/></linearGradient>
+<linearGradient id="files-fr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1DBBFF"/><stop offset="0.4" stop-color="#0A9DFB"/><stop offset="1" stop-color="#0A74F3"/></linearGradient>
 <linearGradient id="files-pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4F1FF"/></linearGradient>
 <filter id="files-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="24" flood-color="#0A6CF0" flood-opacity="0.32"/></filter>
 <filter id="files-fs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="10" flood-color="#003E9C" flood-opacity="0.22"/></filter>

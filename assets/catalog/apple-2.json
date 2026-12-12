@@ -1,0 +1,10 @@
+[
+  { "id": "app-store", "name": "App Store", "aliases": ["appstore", "app store"], "icon": "apple/app-store.svg" },
+  { "id": "maps", "name": "Maps", "aliases": ["apple-maps", "apple maps"], "bundleId": "com.apple.Maps", "appStoreId": 915056765, "icon": "apple/maps.svg" },
+  { "id": "weather", "name": "Weather", "aliases": ["apple-weather"], "bundleId": "com.apple.weather", "appStoreId": 1069513131, "icon": "apple/weather.svg" },
+  { "id": "notes", "name": "Notes", "aliases": ["apple-notes"], "bundleId": "com.apple.mobilenotes", "appStoreId": 1110145109, "icon": "apple/notes.svg" },
+  { "id": "reminders", "name": "Reminders", "aliases": ["apple-reminders"], "bundleId": "com.apple.reminders", "appStoreId": 1108187841, "icon": "apple/reminders.svg" },
+  { "id": "wallet", "name": "Wallet", "aliases": ["apple-wallet", "passbook", "apple-pay"], "bundleId": "com.apple.Passbook", "appStoreId": 1160481993, "icon": "apple/wallet.svg" },
+  { "id": "health", "name": "Health", "aliases": ["apple-health"], "bundleId": "com.apple.Health", "appStoreId": 1242545199, "icon": "apple/health.svg" },
+  { "id": "files", "name": "Files", "aliases": ["apple-files"], "bundleId": "com.apple.DocumentsApp", "appStoreId": 1232058109, "icon": "apple/files.svg" }
+]

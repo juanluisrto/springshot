@@ -1,0 +1,26 @@
+{
+  "title": "Workouts",
+  "symbol": "dumbbell",
+  "tint": "red",
+  "value": 3,
+  "goal": 5,
+  "caption": "2 to go this week",
+  "segments": ["dark", "base", "light"],
+  "chart": {
+    "type": "squares",
+    "days": [["base", "light"], [], [], ["dark"], ["base"], ["dark"], ["base", "light"]]
+  },
+  "history": [
+    { "label": "Running", "detail": "Today", "value": "5.2 km", "dot": "light" },
+    { "label": "Boxing", "detail": "Today", "value": "45 min", "dot": "dark" },
+    { "label": "Jiu-jitsu", "detail": "Monday", "value": "60 min", "dot": "base" },
+    { "label": "Boxing", "detail": "Sunday", "value": "50 min", "dot": "dark" },
+    { "label": "Jiu-jitsu", "detail": "Saturday", "value": "75 min", "dot": "base" }
+  ],
+  "buttons": [
+    "<",
+    { "label": "Boxing", "dot": "dark" },
+    { "label": "Jiu-jitsu", "dot": "base" },
+    { "label": "Running", "dot": "light" }
+  ]
+}

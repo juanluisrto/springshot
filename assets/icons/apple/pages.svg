@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="pages-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#CC4C00"/>
+      <stop offset="0.5" stop-color="#B02600"/>
+      <stop offset="1" stop-color="#8C0400"/>
+    </linearGradient>
+    <linearGradient id="pages-pen" x1="0" y1="0" x2="950" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFEE3C"/>
+      <stop offset="0.22" stop-color="#FFC232"/>
+      <stop offset="0.6" stop-color="#FF9A24"/>
+      <stop offset="1" stop-color="#FF8A20"/>
+    </linearGradient>
+    <linearGradient id="pages-edge" x1="0" y1="-78" x2="0" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE9A8" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#FFD08A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E05A00" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="pages-line" x1="262" y1="0" x2="812" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB02A"/>
+      <stop offset="1" stop-color="#FF7A1C"/>
+    </linearGradient>
+    <filter id="pages-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#4A0000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#pages-bg)"/>
+  <g filter="url(#pages-sh)">
+    <path d="M 266 876 C 330 842 420 826 520 826 L 784 826 A 28 28 0 0 1 784 882 L 288 882 Q 262 882 266 876 Z" fill="url(#pages-line)"/>
+    <g transform="translate(172 856) rotate(-45)">
+      <path d="M 0 0 C 70 -22 180 -76 262 -76 L 858 -76 A 76 76 0 0 1 858 76 L 262 76 C 180 76 70 22 0 0 Z" fill="url(#pages-pen)" stroke="url(#pages-edge)" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

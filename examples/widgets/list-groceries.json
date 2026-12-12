@@ -1,0 +1,13 @@
+{
+  "title": "Groceries",
+  "tint": "green",
+  "count": 4,
+  "rows": [
+    { "text": "Oat milk", "value": "2" },
+    { "text": "Sourdough", "done": true },
+    { "text": "Tomatoes", "value": "6" },
+    { "text": "Olive oil" },
+    { "text": "Coffee beans", "value": "250 g" },
+    { "text": "Eggs", "done": true, "value": "12" }
+  ]
+}

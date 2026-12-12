@@ -1,11 +1,142 @@
+//! Brand-neutral widgets for mocking up a third-party app's widget from
+//! plain JSON: `stat`, `list`, `text`, `countdown`, `ring`.
+//!
+//! Every renderer is a pure function of (`params`, `ctx`), lays out from
+//! `ctx.width` / `ctx.height`, and falls back to a believable demo for `{}`.
+
+mod countdown;
+mod list;
+mod ring;
+mod stat;
+pub mod symbols;
+mod text;
+mod util;
+
 use springshot_kit::{WidgetCtx, WidgetSvg};
 
 /// `None` when `kind` is not one of this module's kinds.
 pub fn render(kind: &str, params: &serde_json::Value, ctx: &WidgetCtx) -> Option<Result<WidgetSvg, String>> {
-    let _ = (kind, params, ctx);
-    None
+    Some(match kind {
+        "stat" => stat::render(params, ctx),
+        "list" => list::render(params, ctx),
+        "text" => text::render(params, ctx),
+        "countdown" => countdown::render(params, ctx),
+        "ring" => ring::render(params, ctx),
+        _ => return None,
+    })
 }
 
 pub fn kinds() -> Vec<&'static str> {
-    vec![]
+    vec!["stat", "list", "text", "countdown", "ring"]
+}
+
+/// Names accepted by `params.symbol`.
+pub fn symbol_names() -> &'static [&'static str] {
+    symbols::NAMES
+}
+
+/// Names accepted by `params.tint` (any `#RRGGBB` works too).
+pub fn tint_names() -> &'static [&'static str] {
+    util::TINT_NAMES
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{json, Value};
+    use springshot_kit::{render_png, widget, Appearance, Fonts, Moment, WidgetFamily};
+
+    fn ctx(family: WidgetFamily, appearance: Appearance) -> WidgetCtx {
+        let (width, height) = match family {
+            WidgetFamily::Small => (158.0, 158.0),
+            WidgetFamily::Medium => (338.0, 158.0),
+            WidgetFamily::Large => (338.0, 354.0),
+        };
+        WidgetCtx { width, height, family, appearance, now: Moment::default(), id_prefix: "t7".into(), corner_radius: 24.0 }
+    }
+
+    fn check(kind: &str, params: &Value) {
+        let fonts = Fonts::default();
+        for family in [WidgetFamily::Small, WidgetFamily::Medium, WidgetFamily::Large] {
+            for appearance in [Appearance::Light, Appearance::Dark] {
+                let c = ctx(family, appearance);
+                let svg = render(kind, params, &c)
+                    .unwrap_or_else(|| panic!("{kind} not handled"))
+                    .unwrap_or_else(|e| panic!("{kind} {family:?}: {e}"));
+                assert!(svg.body.contains("<rect"), "{kind}: no background");
+                for part in [&svg.defs, &svg.body] {
+                    for (i, _) in part.match_indices(" id=\"") {
+                        assert!(part[i + 5..].starts_with("t7-"), "{kind}: id without prefix");
+                    }
+                    assert!(!part.contains("NaN") && !part.contains("inf"), "{kind} {family:?}: non-finite number");
+                }
+                let doc = widget::standalone(&svg, &c);
+                let png = render_png(&doc, 1.0, &fonts).unwrap_or_else(|e| panic!("{kind} {family:?} {appearance:?}: {e}"));
+                assert!(png.len() > 500, "{kind}: empty render");
+            }
+        }
+    }
+
+    #[test]
+    fn every_kind_renders_with_defaults() {
+        for kind in kinds() {
+            check(kind, &json!({}));
+            check(kind, &Value::Null);
+        }
+    }
+
+    #[test]
+    fn unknown_kind_is_none() {
+        assert!(render("nope", &json!({}), &ctx(WidgetFamily::Small, Appearance::Light)).is_none());
+    }
+
+    #[test]
+    fn stat_variants_render() {
+        check(
+            "stat",
+            &json!({
+                "title": "Workouts", "symbol": "dumbbell", "tint": "red", "value": 3, "goal": 5,
+                "caption": "2 to go this week", "segments": ["dark", "base", "light"],
+                "chart": {"type": "squares", "days": [["base", "light"], [], [], ["dark"], ["base"], ["dark"], ["base", "light"]]},
+                "buttons": ["<", {"label": "Boxing", "dot": "dark"}, {"label": "Jiu-jitsu", "dot": "base"}, {"label": "Running", "dot": "light"}],
+                "history": [{"label": "Boxing", "detail": "Mon", "value": "45 min"}, "Running"],
+                "heatmap": [0, 1, 0.5, null, 0.2, 1, 0, 1, 1, 0]
+            }),
+        );
+        check("stat", &json!({"value": "1,204", "unit": "steps", "tint": "#FF2D55", "symbolPath": "M2 2h20v20H2Z"}));
+        check("stat", &json!({"title": "Empty"}));
+        check("stat", &json!({"value": 5, "goal": 0, "chart": {"days": []}, "buttons": [{"symbol": "plus"}, 3]}));
+    }
+
+    #[test]
+    fn other_variants_render() {
+        check("list", &json!({"title": "Groceries", "style": "dot", "rows": ["Milk", {"text": "Eggs", "value": 12, "color": "red"}]}));
+        check("list", &json!({"rows": []}));
+        check("text", &json!({"text": "42", "unit": "km", "eyebrow": "This week", "background": ["#FF9500", "#FF2D55"]}));
+        check("text", &json!({"text": "A very long quote that needs to wrap over several lines to fit in the card at all.", "background": "tint", "align": "center"}));
+        check("countdown", &json!({"title": "Launch", "date": "2026-07-01", "start": "2026-05-01", "style": "ring"}));
+        check("countdown", &json!({"date": "2020-01-01"}));
+        check("ring", &json!({"value": 6, "goal": 8, "label": "Glasses", "tint": "blue", "center": {"value": "6", "label": "of 8"}}));
+    }
+
+    #[test]
+    fn bad_params_are_errors() {
+        let c = ctx(WidgetFamily::Small, Appearance::Light);
+        assert!(render("countdown", &json!({"date": "soon"}), &c).unwrap().is_err());
+        assert!(render("stat", &json!([1, 2]), &c).unwrap().is_err());
+    }
+
+    #[test]
+    fn every_symbol_draws() {
+        for name in symbol_names() {
+            assert!(symbols::draw(name, 0.0, 0.0, 24.0, "#000").is_some(), "{name}");
+        }
+        assert!(symbols::draw("no-such-symbol", 0.0, 0.0, 24.0, "#000").is_none());
+    }
+
+    #[test]
+    fn dates() {
+        assert_eq!(util::day_number(1970, 1, 1), 0);
+        assert_eq!(util::day_number(2026, 12, 25) - util::day_number(2026, 6, 9), 199);
+    }
 }

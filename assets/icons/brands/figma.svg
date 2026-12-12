@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="figma-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#FBFBFB"/><stop offset="1" stop-color="#E6E6E6"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#figma-bg)"/><path d="M512 152 H392 a120 120 0 0 0 0 240 H512 Z" fill="#F24E1E"/><path d="M512 152 H632 a120 120 0 0 1 0 240 H512 Z" fill="#FF7262"/><path d="M512 392 H392 a120 120 0 0 0 0 240 H512 Z" fill="#A259FF"/><circle cx="632" cy="512" r="120" fill="#1ABCFE"/><path d="M512 632 H392 a120 120 0 1 0 120 120 Z" fill="#0ACF83"/>
+</svg>

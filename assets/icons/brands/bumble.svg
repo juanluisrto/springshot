@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="bumble-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDC62"/><stop offset="1" stop-color="#FFD452"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bumble-bg)"/>
+<polygon points="189.3,514.0 349.0,230.0 675.0,230.0 834.7,514.0 675.0,798.0 349.0,798.0" fill="#1D1D1B" stroke="#1D1D1B" stroke-width="108" stroke-linejoin="round"/>
+<rect x="388" y="308" width="248" height="96" rx="48" fill="#FFD95A"/><rect x="280" y="466" width="464" height="96" rx="48" fill="#FFD95A"/><rect x="412" y="624" width="200" height="96" rx="48" fill="#FFD95A"/>
+</svg>

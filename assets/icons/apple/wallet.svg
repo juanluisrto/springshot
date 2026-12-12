@@ -18,6 +18,7 @@
 <rect x="176" y="272" width="672" height="520" rx="44" fill="url(#wallet-c1)"/>
 <rect x="176" y="346" width="672" height="460" rx="44" fill="url(#wallet-c2)" filter="url(#wallet-cs)"/>
 <rect x="176" y="426" width="672" height="400" rx="44" fill="url(#wallet-c3)" filter="url(#wallet-cs)"/>
+<g fill="none" stroke-width="6" stroke-opacity="0.55"><rect x="179" y="275" width="666" height="520" rx="41" stroke="#9BE4FF"/><rect x="179" y="349" width="666" height="460" rx="41" stroke="#FFF1A0"/><rect x="179" y="429" width="666" height="400" rx="41" stroke="#FFB199"/></g>
 </g>
 <path d="M136,516 H344 C424,516 432,622 512,622 C592,622 600,516 680,516 H888 V734 a62,62 0 0 1 -62,62 H198 a62,62 0 0 1 -62,-62 Z" fill="url(#wallet-pk)" filter="url(#wallet-ps)"/>
 <path d="M140,520 H344 C424,520 432,626 512,626 C592,626 600,520 680,520 H884" fill="none" stroke="#FBF7F1" stroke-width="7" stroke-linecap="round"/>

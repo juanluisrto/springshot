@@ -1,0 +1,135 @@
+[
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "aliases": [
+      "chat gpt",
+      "openai",
+      "gpt"
+    ],
+    "bundleId": "com.openai.chat",
+    "appStoreId": 6448311069,
+    "icon": "brands/chatgpt.svg"
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "aliases": [
+      "claude ai",
+      "anthropic",
+      "claude by anthropic"
+    ],
+    "bundleId": "com.anthropic.claude",
+    "appStoreId": 6473753684,
+    "icon": "brands/claude.svg"
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "aliases": [
+      "notion notes"
+    ],
+    "bundleId": "notion.id",
+    "appStoreId": 1232780281,
+    "icon": "brands/notion.svg"
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "aliases": [
+      "slack chat"
+    ],
+    "bundleId": "com.tinyspeck.chatlyio",
+    "appStoreId": 618783545,
+    "icon": "brands/slack.svg"
+  },
+  {
+    "id": "zoom",
+    "name": "Zoom",
+    "aliases": [
+      "zoom workplace",
+      "zoom meetings",
+      "zoom.us"
+    ],
+    "bundleId": "us.zoom.videomeetings",
+    "appStoreId": 546505307,
+    "icon": "brands/zoom.svg"
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "aliases": [
+      "amazon shopping",
+      "amzn"
+    ],
+    "bundleId": "com.amazon.Amazon",
+    "appStoreId": 297606951,
+    "icon": "brands/amazon.svg"
+  },
+  {
+    "id": "airbnb",
+    "name": "Airbnb",
+    "aliases": [
+      "air bnb",
+      "abnb"
+    ],
+    "bundleId": "com.airbnb.app",
+    "appStoreId": 401626263,
+    "icon": "brands/airbnb.svg"
+  },
+  {
+    "id": "duolingo",
+    "name": "Duolingo",
+    "aliases": [
+      "duo",
+      "duo lingo"
+    ],
+    "bundleId": "com.duolingo.DuolingoMobile",
+    "appStoreId": 570060128,
+    "icon": "brands/duolingo.svg"
+  },
+  {
+    "id": "paypal",
+    "name": "PayPal",
+    "aliases": [
+      "pay pal",
+      "pp"
+    ],
+    "bundleId": "com.yourcompany.PPClient",
+    "appStoreId": 283646709,
+    "icon": "brands/paypal.svg"
+  },
+  {
+    "id": "revolut",
+    "name": "Revolut",
+    "aliases": [
+      "revolut bank"
+    ],
+    "bundleId": "com.revolut.revolut",
+    "appStoreId": 932493382,
+    "icon": "brands/revolut.svg"
+  },
+  {
+    "id": "strava",
+    "name": "Strava",
+    "aliases": [
+      "strava running",
+      "strava cycling"
+    ],
+    "bundleId": "com.strava.stravaride",
+    "appStoreId": 426826309,
+    "icon": "brands/strava.svg"
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "aliases": [
+      "gh",
+      "git hub",
+      "github mobile"
+    ],
+    "bundleId": "com.github.stormbreaker.prod",
+    "appStoreId": 1477376905,
+    "icon": "brands/github.svg"
+  }
+]

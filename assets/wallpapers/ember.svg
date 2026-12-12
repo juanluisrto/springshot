@@ -5,40 +5,151 @@
       <stop offset="0.45" stop-color="#1e0508"/>
       <stop offset="1" stop-color="#4a0c0a"/>
     </linearGradient>
-    <filter id="ember-blur" x="-320" y="-320" width="1080" height="1596" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="60"/>
-    </filter>
+    <radialGradient id="ember-b1">
+      <stop offset="0" stop-color="#6a0d1c" stop-opacity="0.8"/>
+      <stop offset="0.0625" stop-color="#6a0d1c" stop-opacity="0.792"/>
+      <stop offset="0.125" stop-color="#6a0d1c" stop-opacity="0.767"/>
+      <stop offset="0.1875" stop-color="#6a0d1c" stop-opacity="0.726"/>
+      <stop offset="0.25" stop-color="#6a0d1c" stop-opacity="0.672"/>
+      <stop offset="0.3125" stop-color="#6a0d1c" stop-opacity="0.607"/>
+      <stop offset="0.375" stop-color="#6a0d1c" stop-opacity="0.533"/>
+      <stop offset="0.4375" stop-color="#6a0d1c" stop-opacity="0.454"/>
+      <stop offset="0.5" stop-color="#6a0d1c" stop-opacity="0.373"/>
+      <stop offset="0.5625" stop-color="#6a0d1c" stop-opacity="0.294"/>
+      <stop offset="0.625" stop-color="#6a0d1c" stop-opacity="0.22"/>
+      <stop offset="0.6875" stop-color="#6a0d1c" stop-opacity="0.153"/>
+      <stop offset="0.75" stop-color="#6a0d1c" stop-opacity="0.0967"/>
+      <stop offset="0.8125" stop-color="#6a0d1c" stop-opacity="0.0526"/>
+      <stop offset="0.875" stop-color="#6a0d1c" stop-opacity="0.022"/>
+      <stop offset="0.9375" stop-color="#6a0d1c" stop-opacity="0.00483"/>
+      <stop offset="1" stop-color="#6a0d1c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ember-b2">
+      <stop offset="0" stop-color="#a3161a" stop-opacity="0.75"/>
+      <stop offset="0.0625" stop-color="#a3161a" stop-opacity="0.742"/>
+      <stop offset="0.125" stop-color="#a3161a" stop-opacity="0.719"/>
+      <stop offset="0.1875" stop-color="#a3161a" stop-opacity="0.681"/>
+      <stop offset="0.25" stop-color="#a3161a" stop-opacity="0.63"/>
+      <stop offset="0.3125" stop-color="#a3161a" stop-opacity="0.569"/>
+      <stop offset="0.375" stop-color="#a3161a" stop-opacity="0.5"/>
+      <stop offset="0.4375" stop-color="#a3161a" stop-opacity="0.426"/>
+      <stop offset="0.5" stop-color="#a3161a" stop-opacity="0.35"/>
+      <stop offset="0.5625" stop-color="#a3161a" stop-opacity="0.276"/>
+      <stop offset="0.625" stop-color="#a3161a" stop-opacity="0.206"/>
+      <stop offset="0.6875" stop-color="#a3161a" stop-opacity="0.143"/>
+      <stop offset="0.75" stop-color="#a3161a" stop-opacity="0.0906"/>
+      <stop offset="0.8125" stop-color="#a3161a" stop-opacity="0.0493"/>
+      <stop offset="0.875" stop-color="#a3161a" stop-opacity="0.0206"/>
+      <stop offset="0.9375" stop-color="#a3161a" stop-opacity="0.00453"/>
+      <stop offset="1" stop-color="#a3161a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ember-b3">
+      <stop offset="0" stop-color="#d8321a" stop-opacity="0.8"/>
+      <stop offset="0.0625" stop-color="#d8321a" stop-opacity="0.792"/>
+      <stop offset="0.125" stop-color="#d8321a" stop-opacity="0.767"/>
+      <stop offset="0.1875" stop-color="#d8321a" stop-opacity="0.726"/>
+      <stop offset="0.25" stop-color="#d8321a" stop-opacity="0.672"/>
+      <stop offset="0.3125" stop-color="#d8321a" stop-opacity="0.607"/>
+      <stop offset="0.375" stop-color="#d8321a" stop-opacity="0.533"/>
+      <stop offset="0.4375" stop-color="#d8321a" stop-opacity="0.454"/>
+      <stop offset="0.5" stop-color="#d8321a" stop-opacity="0.373"/>
+      <stop offset="0.5625" stop-color="#d8321a" stop-opacity="0.294"/>
+      <stop offset="0.625" stop-color="#d8321a" stop-opacity="0.22"/>
+      <stop offset="0.6875" stop-color="#d8321a" stop-opacity="0.153"/>
+      <stop offset="0.75" stop-color="#d8321a" stop-opacity="0.0967"/>
+      <stop offset="0.8125" stop-color="#d8321a" stop-opacity="0.0526"/>
+      <stop offset="0.875" stop-color="#d8321a" stop-opacity="0.022"/>
+      <stop offset="0.9375" stop-color="#d8321a" stop-opacity="0.00483"/>
+      <stop offset="1" stop-color="#d8321a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ember-b4">
+      <stop offset="0" stop-color="#ff7a1f" stop-opacity="0.85"/>
+      <stop offset="0.0625" stop-color="#ff7a1f" stop-opacity="0.841"/>
+      <stop offset="0.125" stop-color="#ff7a1f" stop-opacity="0.814"/>
+      <stop offset="0.1875" stop-color="#ff7a1f" stop-opacity="0.772"/>
+      <stop offset="0.25" stop-color="#ff7a1f" stop-opacity="0.714"/>
+      <stop offset="0.3125" stop-color="#ff7a1f" stop-opacity="0.645"/>
+      <stop offset="0.375" stop-color="#ff7a1f" stop-opacity="0.566"/>
+      <stop offset="0.4375" stop-color="#ff7a1f" stop-opacity="0.482"/>
+      <stop offset="0.5" stop-color="#ff7a1f" stop-opacity="0.397"/>
+      <stop offset="0.5625" stop-color="#ff7a1f" stop-opacity="0.312"/>
+      <stop offset="0.625" stop-color="#ff7a1f" stop-opacity="0.233"/>
+      <stop offset="0.6875" stop-color="#ff7a1f" stop-opacity="0.163"/>
+      <stop offset="0.75" stop-color="#ff7a1f" stop-opacity="0.103"/>
+      <stop offset="0.8125" stop-color="#ff7a1f" stop-opacity="0.0559"/>
+      <stop offset="0.875" stop-color="#ff7a1f" stop-opacity="0.0233"/>
+      <stop offset="0.9375" stop-color="#ff7a1f" stop-opacity="0.00513"/>
+      <stop offset="1" stop-color="#ff7a1f" stop-opacity="0"/>
+    </radialGradient>
     <filter id="ember-soft" x="-300" y="-300" width="1040" height="1556" filterUnits="userSpaceOnUse">
       <feGaussianBlur stdDeviation="2"/>
     </filter>
     <linearGradient id="ember-f1" gradientUnits="userSpaceOnUse" x1="150" y1="430" x2="300" y2="520">
       <stop offset="0" stop-color="#ff5a3c" stop-opacity="0.42"/>
-      <stop offset="0.5" stop-color="#c4201c" stop-opacity="0.16"/>
+      <stop offset="0.08333" stop-color="#f64d35" stop-opacity="0.395"/>
+      <stop offset="0.1667" stop-color="#ed422f" stop-opacity="0.352"/>
+      <stop offset="0.25" stop-color="#e33829" stop-opacity="0.301"/>
+      <stop offset="0.3333" stop-color="#d92f24" stop-opacity="0.246"/>
+      <stop offset="0.4167" stop-color="#cf2720" stop-opacity="0.192"/>
+      <stop offset="0.5" stop-color="#c4201c" stop-opacity="0.141"/>
+      <stop offset="0.5833" stop-color="#b91a19" stop-opacity="0.0961"/>
+      <stop offset="0.6667" stop-color="#ad1616" stop-opacity="0.0589"/>
+      <stop offset="0.75" stop-color="#a11214" stop-opacity="0.0305"/>
+      <stop offset="0.8333" stop-color="#941013" stop-opacity="0.0118"/>
+      <stop offset="0.9167" stop-color="#870f12" stop-opacity="0.0022"/>
       <stop offset="1" stop-color="#7a0f12" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="ember-f2" gradientUnits="userSpaceOnUse" x1="330" y1="560" x2="190" y2="680">
-      <stop offset="0" stop-color="#ff7a2e" stop-opacity="0.50"/>
-      <stop offset="0.5" stop-color="#e03a1c" stop-opacity="0.18"/>
+      <stop offset="0" stop-color="#ff7a2e" stop-opacity="0.5"/>
+      <stop offset="0.08333" stop-color="#fe6e2b" stop-opacity="0.47"/>
+      <stop offset="0.1667" stop-color="#fb6227" stop-opacity="0.419"/>
+      <stop offset="0.25" stop-color="#f65724" stop-opacity="0.358"/>
+      <stop offset="0.3333" stop-color="#f04c21" stop-opacity="0.293"/>
+      <stop offset="0.4167" stop-color="#e9431f" stop-opacity="0.228"/>
+      <stop offset="0.5" stop-color="#e03a1c" stop-opacity="0.168"/>
+      <stop offset="0.5833" stop-color="#d5321a" stop-opacity="0.114"/>
+      <stop offset="0.6667" stop-color="#c92a17" stop-opacity="0.0701"/>
+      <stop offset="0.75" stop-color="#bc2415" stop-opacity="0.0364"/>
+      <stop offset="0.8333" stop-color="#ad1e13" stop-opacity="0.014"/>
+      <stop offset="0.9167" stop-color="#9c1912" stop-opacity="0.00262"/>
       <stop offset="1" stop-color="#8a1410" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="ember-f3" gradientUnits="userSpaceOnUse" x1="110" y1="720" x2="250" y2="850">
       <stop offset="0" stop-color="#ffb347" stop-opacity="0.62"/>
-      <stop offset="0.5" stop-color="#ff6a24" stop-opacity="0.24"/>
+      <stop offset="0.08333" stop-color="#ffa640" stop-opacity="0.583"/>
+      <stop offset="0.1667" stop-color="#ff9a39" stop-opacity="0.52"/>
+      <stop offset="0.25" stop-color="#ff8d33" stop-opacity="0.444"/>
+      <stop offset="0.3333" stop-color="#ff812e" stop-opacity="0.363"/>
+      <stop offset="0.4167" stop-color="#ff7629" stop-opacity="0.283"/>
+      <stop offset="0.5" stop-color="#ff6a24" stop-opacity="0.208"/>
+      <stop offset="0.5833" stop-color="#f95f20" stop-opacity="0.142"/>
+      <stop offset="0.6667" stop-color="#f1541d" stop-opacity="0.0869"/>
+      <stop offset="0.75" stop-color="#e8491a" stop-opacity="0.0451"/>
+      <stop offset="0.8333" stop-color="#dd3e17" stop-opacity="0.0174"/>
+      <stop offset="0.9167" stop-color="#d03415" stop-opacity="0.00325"/>
       <stop offset="1" stop-color="#c22a14" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="ember-f4" gradientUnits="userSpaceOnUse" x1="370" y1="800" x2="270" y2="930">
       <stop offset="0" stop-color="#ffd98a" stop-opacity="0.66"/>
-      <stop offset="0.5" stop-color="#ff8a34" stop-opacity="0.26"/>
+      <stop offset="0.08333" stop-color="#ffcc78" stop-opacity="0.621"/>
+      <stop offset="0.1667" stop-color="#ffbf67" stop-opacity="0.553"/>
+      <stop offset="0.25" stop-color="#ffb258" stop-opacity="0.473"/>
+      <stop offset="0.3333" stop-color="#ffa44a" stop-opacity="0.387"/>
+      <stop offset="0.4167" stop-color="#ff973e" stop-opacity="0.302"/>
+      <stop offset="0.5" stop-color="#ff8a34" stop-opacity="0.222"/>
+      <stop offset="0.5833" stop-color="#fb7d2b" stop-opacity="0.151"/>
+      <stop offset="0.6667" stop-color="#f56f24" stop-opacity="0.0925"/>
+      <stop offset="0.75" stop-color="#ef621f" stop-opacity="0.048"/>
+      <stop offset="0.8333" stop-color="#e7551b" stop-opacity="0.0185"/>
+      <stop offset="0.9167" stop-color="#de4719" stop-opacity="0.00346"/>
       <stop offset="1" stop-color="#d43a18" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="440" height="956" fill="url(#ember-bg)"/>
-  <g filter="url(#ember-blur)">
-    <ellipse cx="400" cy="330" rx="170" ry="170" fill="#6a0d1c" opacity="0.8"/>
-    <ellipse cx="50" cy="560" rx="190" ry="170" fill="#a3161a" opacity="0.75"/>
-    <ellipse cx="370" cy="760" rx="210" ry="170" fill="#d8321a" opacity="0.8"/>
-    <ellipse cx="130" cy="960" rx="260" ry="130" fill="#ff7a1f" opacity="0.85"/>
-  </g>
+  <ellipse cx="400" cy="330" rx="272" ry="272" fill="url(#ember-b1)"/>
+  <ellipse cx="50" cy="560" rx="292" ry="272" fill="url(#ember-b2)"/>
+  <ellipse cx="370" cy="760" rx="312" ry="272" fill="url(#ember-b3)"/>
+  <ellipse cx="130" cy="960" rx="362" ry="232" fill="url(#ember-b4)"/>
   <g filter="url(#ember-soft)">
     <path d="M -80 760 C -30 600 60 470 180 380 C 270 314 380 280 540 270 L 540 600 C 400 610 290 660 200 750 C 130 820 80 900 60 1010 L -80 1010 Z" fill="url(#ember-f1)"/>
     <path d="M 540 470 C 430 490 340 550 270 640 C 200 730 170 840 180 1010 L 540 1010 Z" fill="url(#ember-f2)"/>

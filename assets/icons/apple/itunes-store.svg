@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="itunes-store-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C25CF2"/>
+      <stop offset="1" stop-color="#B02EEC"/>
+    </linearGradient>
+    <linearGradient id="itunes-store-star" x1="300" y1="120" x2="700" y2="862" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#F0C4FB" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="itunes-store-in" x1="512" y1="380" x2="512" y2="730" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FCE9FF" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="itunes-store-sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#6A0FA8" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#itunes-store-bg)"/>
+  <g filter="url(#itunes-store-sh)">
+    <path d="M 512 120 L 629.6 368.2 L 901.9 403.3 L 702.2 591.8 L 753 861.7 L 512 730 L 271 861.7 L 321.8 591.8 L 122.1 403.3 L 394.4 368.2 Z" fill="url(#itunes-store-star)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="20" stroke-linejoin="round"/>
+  </g>
+  <path d="M 512 120 L 629.6 368.2 L 702.2 591.8 L 512 730 L 321.8 591.8 L 394.4 368.2 Z" fill="url(#itunes-store-in)"/>
+</svg>

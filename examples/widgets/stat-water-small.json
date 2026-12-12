@@ -1,0 +1,8 @@
+{
+  "title": "Water",
+  "symbol": "drop",
+  "tint": "blue",
+  "value": 5,
+  "goal": 8,
+  "buttons": [{ "type": "stepper", "label": "+1", "minusDisabled": true }]
+}

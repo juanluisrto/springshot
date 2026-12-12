@@ -1,0 +1,7 @@
+{
+  "title": "Sleep",
+  "symbol": "moon",
+  "tint": "indigo",
+  "rings": [{ "label": "Asleep", "value": 6.5, "goal": 8, "unit": "hr" }],
+  "center": { "value": "6h 30", "label": "of 8 h" }
+}

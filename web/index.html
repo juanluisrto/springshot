@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>springshot</title>
+<meta name="description" content="iOS Home Screens rendered to PNG in WebAssembly. No simulator, no browser engine.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23000'/%3E%3Cg fill='%23fff'%3E%3Crect x='24' y='24' width='22' height='22' rx='6'/%3E%3Crect x='54' y='24' width='22' height='22' rx='6'/%3E%3Crect x='24' y='54' width='22' height='22' rx='6'/%3E%3Crect x='54' y='54' width='22' height='22' rx='6' opacity='.45'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="examples.js">
+</head>
+<body>
+
+<header class="top">
+  <h1>springshot</h1>
+  <p class="tagline">iOS Home Screens rendered to PNG in WebAssembly. No simulator, no browser engine.</p>
+  <nav>
+    <span class="version" id="version"></span>
+    <a href="https://github.com/juanluisrto/springshot" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="pane left" aria-label="Scene">
+
+    <div class="block">
+      <div class="row">
+        <label class="field grow">
+          <span class="label">Example</span>
+          <select id="example"></select>
+        </label>
+        <button type="button" id="reset" class="btn" title="Reload the selected example">Reset</button>
+      </div>
+    </div>
+
+    <fieldset class="block controls" id="controls">
+      <legend class="sr">Quick controls</legend>
+      <label class="field">
+        <span class="label">Device</span>
+        <select id="device"></select>
+      </label>
+      <label class="field">
+        <span class="label">Wallpaper</span>
+        <select id="wallpaper"></select>
+      </label>
+      <div class="field">
+        <span class="label" id="appearance-label">Appearance</span>
+        <div class="seg" role="radiogroup" aria-labelledby="appearance-label">
+          <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+          <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" id="style-label">Style</span>
+        <div class="seg" role="radiogroup" aria-labelledby="style-label">
+          <label><input type="radio" name="style" value="ios26"><span>iOS 26</span></label>
+          <label><input type="radio" name="style" value="ios18"><span>iOS 18</span></label>
+        </div>
+      </div>
+      <label class="field">
+        <span class="label">Time and date</span>
+        <input type="datetime-local" id="now" step="60">
+      </label>
+      <div class="field">
+        <span class="label">Frame</span>
+        <label class="switch">
+          <input type="checkbox" id="frame">
+          <span class="track" aria-hidden="true"></span>
+          <span class="switch-text">Device bezel</span>
+        </label>
+      </div>
+      <div class="field wide">
+        <span class="label">Dock</span>
+        <div class="dock" id="dock">
+          <ul class="chips" id="dock-chips" aria-label="Dock apps"></ul>
+          <input type="text" id="dock-add" list="apps" placeholder="Add app" autocomplete="off" spellcheck="false" aria-label="Add an app to the dock">
+          <datalist id="apps"></datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="block assets">
+      <div class="row head">
+        <span class="label">Assets</span>
+        <span class="hint">Reference by name: wallpaper image, widget <code>src</code>, app <code>icon</code></span>
+      </div>
+      <label class="drop" id="drop">
+        <input type="file" id="file" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg,.otf,.ttf,.ttc,.json">
+        <span>Drop images here, or <u>choose files</u></span>
+      </label>
+      <ul class="asset-list" id="asset-list"></ul>
+    </div>
+
+    <div class="block editor">
+      <div class="row head">
+        <label class="label" for="scene">Scene JSON</label>
+        <span class="status" id="status" role="status">Loading</span>
+        <button type="button" id="format" class="btn small" title="Re-indent the JSON">Format</button>
+      </div>
+      <textarea id="scene" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="problem"></textarea>
+      <button type="button" class="problem" id="problem" hidden title="Go to the error"></button>
+    </div>
+
+  </section>
+
+  <section class="pane right" aria-label="Render">
+    <div class="bar">
+      <output class="readout" id="readout" for="scene">Loading renderer</output>
+      <div class="actions">
+        <button type="button" class="btn primary" id="download-png" disabled>Download PNG</button>
+        <button type="button" class="btn" id="copy-svg" disabled>Copy SVG</button>
+        <button type="button" class="btn" id="download-svg" disabled>Download SVG</button>
+        <label class="check" title="Convert text to outlines so the SVG looks the same without the fonts installed">
+          <input type="checkbox" id="flatten" checked>
+          <span>Text as paths</span>
+        </label>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="fit">
+        <img id="shot" alt="Rendered Home Screen" hidden>
+        <p class="placeholder" id="placeholder">Loading renderer</p>
+      </div>
+    </div>
+    <ul class="warnings" id="warnings" hidden></ul>
+  </section>
+</main>
+
+<div class="dropveil" id="dropveil" hidden><span>Drop to add as assets</span></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

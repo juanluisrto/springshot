@@ -39,7 +39,7 @@ impl Http {
     }
 
     /// GET `url` and return the body. Any non-2xx status is an error.
-    pub fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    pub fn get(&self, url: &str) -> Result<Vec<u8>, HttpError> {
         let mut res = self.agent.get(url).call().map_err(|e| explain(url, &e))?;
         res.body_mut()
             .with_config()
@@ -47,13 +47,41 @@ impl Http {
             .read_to_vec()
             .map_err(|e| explain(url, &e))
     }
+
+    /// Like [`Http::get`], but waits and retries when the server says it is
+    /// busy (429 / 503), which the iTunes API does under bursts.
+    pub fn get_patiently(&self, url: &str) -> Result<Vec<u8>, HttpError> {
+        let mut waits = [3u64, 10].into_iter();
+        loop {
+            match self.get(url) {
+                Err(e) if matches!(e.status, Some(429 | 503)) => match waits.next() {
+                    Some(secs) => std::thread::sleep(Duration::from_secs(secs)),
+                    None => return Err(e),
+                },
+                other => return other,
+            }
+        }
+    }
 }
 
-fn explain(url: &str, e: &ureq::Error) -> String {
+#[derive(Debug)]
+pub struct HttpError {
+    /// The HTTP status, when the server answered with one.
+    pub status: Option<u16>,
+    pub message: String,
+}
+
+impl std::fmt::Display for HttpError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+fn explain(url: &str, e: &ureq::Error) -> HttpError {
     let host = url.split("://").nth(1).unwrap_or(url).split(['/', '?']).next().unwrap_or(url);
     match e {
-        ureq::Error::StatusCode(code) => format!("HTTP {code} from {host}"),
-        other => format!("{host}: {other}"),
+        ureq::Error::StatusCode(code) => HttpError { status: Some(*code), message: format!("HTTP {code} from {host}") },
+        other => HttpError { status: None, message: format!("{host}: {other}") },
     }
 }
 

@@ -2,17 +2,17 @@
 <defs>
 <linearGradient id="app-store-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22B8FF"/><stop offset="0.5" stop-color="#1590FB"/><stop offset="1" stop-color="#0B63EE"/></linearGradient>
 <linearGradient id="app-store-g" x1="0" y1="200" x2="0" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF4FF"/></linearGradient>
-<clipPath id="app-store-c"><rect x="0" y="713.0" width="1024" height="400"/></clipPath>
+<clipPath id="app-store-c"><rect x="0" y="717.0" width="1024" height="400"/></clipPath>
 <filter id="app-store-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#003A9E" flood-opacity="0.28"/></filter>
 </defs>
 <rect width="1024" height="1024" fill="url(#app-store-bg)"/>
 <g transform="translate(512 520) scale(0.9) translate(-512 -490)" filter="url(#app-store-s)">
-<g fill="none" stroke="url(#app-store-g)" stroke-width="78" stroke-linecap="round">
+<g fill="none" stroke="url(#app-store-g)" stroke-width="86" stroke-linecap="round">
 <path d="M548.0,227.6 L305.3,648.0"/>
 <path d="M512.0,290.0 L778.7,752.0"/>
 <path d="M718.7,648.0 H828"/>
-<path d="M290.9,673.0 L245.3,752.0" clip-path="url(#app-store-c)"/>
+<path d="M288.6,677.0 L245.3,752.0" clip-path="url(#app-store-c)"/>
 </g>
-<path d="M196.0,609.0 H621.1 L666.2,687.0 H196.0 A39.0,39.0 0 0 1 196.0,609.0 Z" fill="url(#app-store-g)"/>
+<path d="M196.0,605.0 H614.2 L663.9,691.0 H196.0 A43.0,43.0 0 0 1 196.0,605.0 Z" fill="url(#app-store-g)"/>
 </g>
 </svg>
