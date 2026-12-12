@@ -17,7 +17,8 @@ fonts inside the core. Hosts (the CLI, WASM) do the I/O and hand bytes in.
 | `crates/springshot-kit` | FROZEN shared primitives: embedded fonts, `render_png`, `flatten_text`, `shapes::continuous_rect` / `icon_mask` / `esc` / `num`, widget contract (`WidgetCtx`, `WidgetSvg`, `WidgetProvider`, `Moment`, `Appearance`, `WidgetFamily`, `widget::standalone`), font-family constants `UI_TEXT`, `UI_DISPLAY`, `UI_ROUNDED`. Read `src/lib.rs`, `src/shapes.rs`, `src/widget.rs`. | orchestrator only |
 | `crates/springshot-core` | The engine: scene model, devices, layout, chrome (status bar, dock, labels, page dots), wallpaper, composition, icon resolution. Depends on kit only. | engine |
 | `crates/springshot-widgets` | Built-in widgets (`WidgetProvider` impl). Depends on kit only. | widgets |
-| `crates/springshot-cli` | `springshot` binary. Wires core + widgets, file I/O, icon fetching. | cli (later stage) |
+| `crates/springshot-cli` | `springshot` binary. Wires core + widgets, file I/O, icon fetching. | cli |
+| `crates/springshot-wasm`, `web/` | WebAssembly bindings and the static playground page. | wasm |
 | `assets/icons/apple/<id>.svg` | Hand-drawn Apple app icons | icon agents |
 | `assets/icons/brands/<id>.svg` | Hand-drawn third-party app icons | brand agents |
 | `assets/catalog/<batch>.json` | App catalog fragments | icon/brand agents |
@@ -43,6 +44,8 @@ Preview tools (prebuilt, rasterize with the embedded fonts):
 
     tools/bin/svg2png <in.svg> <out.png> [scale]
     tools/bin/icon_sheet <out.png> [--dark] <icon.svg|png>...   # icons masked at 120pt and 60pt on a wallpaper
+    tools/bin/text2path "<text>" [weight] [size] [text|display]  # text outlines as SVG paths (for lettering inside icons)
+    cargo run -q -p springshot-widgets --example preview -- <kind> <small|medium|large> <light|dark> <params.json|-> <out.png> [w h]
 
 ## Units, fonts, text
 

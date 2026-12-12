@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/springshot-kit", "crates/springshot-widgets", "crates/springshot-core", "crates/springshot-cli"]
+members = ["crates/springshot-kit", "crates/springshot-widgets", "crates/springshot-core", "crates/springshot-cli", "crates/springshot-wasm"]
 
 [workspace.package]
 version = "0.1.0"
