@@ -37,6 +37,8 @@ npm, so `--ignore-scripts` and offline caches work. Node 18 or later.
     npx springshot render scene.json -o home.png
 
 `home.png` is 1206 x 2622 pixels, the screen of the default iPhone at 3x.
+`my-icon.png` stands for your own icon, a file next to `scene.json`; until it
+is there, that tile is drawn as a placeholder and reported as a warning.
 Every field is optional; image paths are relative to the scene file.
 `springshot list apps|devices|wallpapers|widgets` prints what it knows,
 `springshot --help` the rest.

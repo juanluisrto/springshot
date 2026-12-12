@@ -590,6 +590,69 @@ fn scene_errors_name_the_line_in_the_file() {
     assert!(!png.exists());
 }
 
+/// What Windows PowerShell 5 writes is read: `echo '{...}' > scene.json` is
+/// UTF-16 with a byte order mark and a CRLF, `Out-File -Encoding utf8` is
+/// UTF-8 with a mark. Same picture as the plain file, for a scene and for
+/// widget parameters, from a file and from stdin; an error still names the
+/// line of the file.
+#[test]
+fn reads_scenes_saved_by_windows_powershell() {
+    use std::io::Write;
+    use std::process::Stdio;
+    let dir = out_dir().join("encodings");
+    std::fs::create_dir_all(&dir).unwrap();
+    let utf16le = |text: &str| [0xFF, 0xFE].into_iter().chain(text.encode_utf16().flat_map(u16::to_le_bytes)).collect::<Vec<u8>>();
+    let utf8_bom = |text: &str| [&[0xEF, 0xBB, 0xBF][..], text.as_bytes()].concat();
+
+    let scene = "{\"items\":[\"phone\",{\"app\":\"mail\",\"label\":\"Caf\u{e9}\"}],\"dock\":[\"safari\"]}\r\n";
+    let plain = dir.join("plain.png");
+    let out = render_stdin(scene, &[], &plain);
+    assert!(out.status.success() && stderr(&out).is_empty(), "{}", stderr(&out));
+    let want = std::fs::read(&plain).unwrap();
+    for (name, bytes) in [("utf16le", utf16le(scene)), ("utf8-bom", utf8_bom(scene))] {
+        let file = dir.join(format!("{name}.json"));
+        std::fs::write(&file, &bytes).unwrap();
+        let png = dir.join(format!("{name}.png"));
+        let out = bin().arg("render").arg(&file).arg("-o").arg(&png).output().unwrap();
+        assert!(out.status.success() && stderr(&out).is_empty(), "{name}: {}", stderr(&out));
+        assert!(std::fs::read(&png).unwrap() == want, "{name}: the picture differs from the plain UTF-8 scene");
+
+        let piped = dir.join(format!("{name}-stdin.png"));
+        let mut child = bin().args(["render", "-", "-o"]).arg(&piped).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(&bytes).unwrap();
+        let out = child.wait_with_output().unwrap();
+        assert!(out.status.success() && stderr(&out).is_empty(), "{name} on stdin: {}", stderr(&out));
+        assert!(std::fs::read(&piped).unwrap() == want, "{name} on stdin: the picture differs");
+    }
+
+    // An error is still an invalid scene (exit 3) at the line an editor shows.
+    let bad = dir.join("bad.json");
+    std::fs::write(&bad, utf16le("{\r\n  \"items\": [\"phone\",]\r\n}\r\n")).unwrap();
+    let out = bin().arg("render").arg(&bad).arg("-o").arg(dir.join("never.png")).output().unwrap();
+    assert_eq!(out.status.code(), Some(3), "{}", stderr(&out));
+    assert!(stderr(&out).contains("invalid JSON") && stderr(&out).contains(" at line 2 column "), "{}", stderr(&out));
+
+    // Bytes that are no text at all: an input error (exit 5) that names the file.
+    let junk = dir.join("junk.json");
+    std::fs::write(&junk, [b'{', 0xE9, b'}']).unwrap();
+    let out = bin().arg("render").arg(&junk).arg("-o").arg(dir.join("never.png")).output().unwrap();
+    assert_eq!(out.status.code(), Some(5), "{}", stderr(&out));
+    assert!(stderr(&out).contains("junk.json") && stderr(&out).contains("UTF-8"), "{}", stderr(&out));
+    assert!(!dir.join("never.png").exists());
+
+    // Widget parameters go through the same reader.
+    let params = "{\"value\":\"8,412\",\"label\":\"Steps\"}";
+    let a = dir.join("stat.png");
+    let b = dir.join("stat-utf16.png");
+    let file = dir.join("stat-utf16.json");
+    std::fs::write(&file, utf16le(params)).unwrap();
+    let out = bin().args(["widget", "stat", "--params", params, "-o"]).arg(&a).output().unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+    let out = bin().args(["widget", "stat", "--params"]).arg(&file).arg("-o").arg(&b).output().unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert!(std::fs::read(&a).unwrap() == std::fs::read(&b).unwrap(), "the widget differs for UTF-16 parameters");
+}
+
 /// `--device <id>` for every listed device, old and new: a full page in both
 /// icon sizes and both styles, at the pixel size of the screen. The iPhone 18
 /// family sizes are the published ones (docs/METRICS.md).

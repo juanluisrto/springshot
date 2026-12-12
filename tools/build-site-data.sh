@@ -604,14 +604,21 @@ emit("llms-full.txt", full)
 #   the fonts and the first pictures one level too high (seven 404s per load
 #   of the landing page in Chromium); a page with a CSP <meta> gets no
 #   speculative request until the parser has passed that tag, and by then the
-#   URL is right. tools/check-site.sh checks both lines.
+#   URL is right (Chromium; WebKit sends none either way; Firefox is not held
+#   back and wastes those requests, see web/README.md). tools/check-site.sh
+#   checks both lines.
 # * A client that runs no JavaScript (an agent, a crawler) gets an absolute
 #   URL for everything meant for it: the canonical and social URLs, the
-#   <link rel="alternate"> hints, and every link of the section with
-#   id="agents". The links people navigate with stay relative.
+#   <link rel="alternate"> hints, every link of the section with id="agents",
+#   and every other <a> that leads to a text file of the site (a scene of the
+#   gallery, a reference, llms.txt: TEXT_FILE). The page's own script makes
+#   those relative again (web/site.js, web/playground/app.js), so a copy of
+#   the site served elsewhere links to its own files. The links people
+#   navigate with (the other page, the pictures) stay relative.
 SLASH_SCRIPT = ('<script>try{!function(l,p){/(\\/|\\.html)$/.test(p)||history.replaceState(null,"",p+"/"+l.search+l.hash)}'
                 '(location,location.pathname)}catch(e){}</script>')
 SCANNER_STOP = """<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">"""
+TEXT_FILE = re.compile(r"\.(?:json|md|txt)(?:[?#]|$)")
 
 
 def site_url(rel):
@@ -690,6 +697,7 @@ def index_page(rel_dir):
         lambda m: m.group(1) + re.sub(r'(\shref=")([^"]*)(")', agent_link, m.group(2)) + m.group(3),
         doc, flags=re.S,
     )
+    doc = re.sub(r'(<a\b[^>]*?\shref=")([^"]*)(")', lambda m: agent_link(m) if TEXT_FILE.search(m.group(2)) else m.group(0), doc)
     # The two places that spell the address of llms.txt out as text.
     doc = re.sub(r"(<!-- For agents:[^>]*?\bStart with )\S+?(\. -->)", lambda m: m.group(1) + f"{SITE}/llms.txt" + m.group(2), doc)
     doc = re.sub(r"(curl -fsSL )https?://[^\s<]+?(/llms\.txt)", lambda m: m.group(1) + SITE + m.group(2), doc)

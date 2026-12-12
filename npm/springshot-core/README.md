@@ -114,7 +114,7 @@ synchronous methods. It loads once; later calls return the same instance.
 
 ### Where the `.wasm` comes from
 
-`springshot_core_bg.wasm` (about 5.7 MB, 2.5 MB gzipped: most of it is fonts
+`springshot_core_bg.wasm` (about 5.5 MB, 2.5 MB gzipped: most of it is fonts
 and icons) is a separate file next to the JavaScript. Node reads it from
 disk; browsers fetch it from next to the script.
 
@@ -144,4 +144,5 @@ TypeScript types are included.
 
 Apache-2.0. The embedded Inter fonts are under the SIL Open Font License.
 The app icons are hand-drawn approximations of their owners' trademarks, for
-mock-ups; see NOTICE.
+mock-ups; see NOTICE. THIRD-PARTY-LICENSES.txt lists the Rust crates compiled
+into the `.wasm` and their licences.

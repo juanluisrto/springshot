@@ -16,15 +16,19 @@
 #
 # Needs: cargo with the wasm32-unknown-unknown target, wasm-bindgen-cli 0.2.130
 # (the version pinned in crates/springshot-wasm/Cargo.toml), python3, node.
-# wasm-opt (binaryen) is used when it is on PATH: -O3 makes the module about
-# 3% smaller and rendering about 9% faster (docs/SIZE.md), so install it
-# (npm install -g binaryen) before building what gets committed. --check needs
+# wasm-opt (binaryen) is used when it is on PATH: -O3 makes the module a few
+# percent smaller (docs/SIZE.md), so install it (npm install -g binaryen)
+# before building what gets committed. --check needs
 # only python3 and the CLI (SPRINGSHOT_BIN, or cargo to build it).
 # SPRINGSHOT_WASM_SIMD=0 turns WebAssembly SIMD off (on by default).
 # CARGO_TARGET_DIR is honoured.
 #
-# The build differs from a plain `cargo build --release` in two ways, both set
-# through the environment so that the profile in Cargo.toml stays as it is:
+# The build is `cargo rustc --lib --crate-type cdylib`, not `cargo build`: the
+# crate is also an rlib (for its tests), and cargo skips the profile's link-time
+# optimisation for a package that has an rlib among its crate types, which
+# leaves the module about a megabyte larger. It differs from a plain release
+# build in two more ways, both set through the environment so that the profile
+# in Cargo.toml stays as it is:
 #   * strip = "debuginfo" instead of the profile's strip = true, which would
 #     also drop the module's target_features section; wasm-bindgen reads it
 #     (and warns when it is missing) and removes the name section itself;
@@ -71,9 +75,9 @@ if [ "$check" = 0 ]; then
   flags="${CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS:-}"
   if [ "${SPRINGSHOT_WASM_SIMD:-1}" != "0" ]; then
     flags="$flags -C target-feature=+simd128"
-    echo "==> cargo build (wasm32-unknown-unknown, release, simd128, local paths remapped)"
+    echo "==> cargo rustc --crate-type cdylib (wasm32-unknown-unknown, release, simd128, local paths remapped)"
   else
-    echo "==> cargo build (wasm32-unknown-unknown, release, no SIMD, local paths remapped)"
+    echo "==> cargo rustc --crate-type cdylib (wasm32-unknown-unknown, release, no SIMD, local paths remapped)"
   fi
   # rustc writes the source path of every dependency into panic messages:
   # unmapped, the committed file would carry the home directory of whoever
@@ -85,7 +89,7 @@ if [ "$check" = 0 ]; then
   export CARGO_PROFILE_RELEASE_STRIP="${CARGO_PROFILE_RELEASE_STRIP:-debuginfo}"
   # cargo writes into CARGO_TARGET_DIR when it is set: read the module from there.
   wasm="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/springshot_wasm.wasm"
-  cargo build -p springshot-wasm --target wasm32-unknown-unknown --release
+  cargo rustc -p springshot-wasm --lib --crate-type cdylib --target wasm32-unknown-unknown --release
   if [ ! -f "$wasm" ]; then
     echo "error: cargo did not write $wasm" >&2
     exit 1

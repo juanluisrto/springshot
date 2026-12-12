@@ -53,7 +53,7 @@ with exit 0.
 
 | Option | |
 |---|---|
-| `<scene>` | Scene file, or `-` to read the scene from stdin. |
+| `<scene>` | Scene file, or `-` to read the scene from stdin. UTF-8; a byte order mark is accepted, and so is UTF-16 with one, which is what `echo '{...}' > scene.json` writes in Windows PowerShell 5. |
 | `-o, --output <out.png>` | PNG to write, at the device's pixel size (3x). `-` writes to stdout. Missing parent directories are created. |
 | `--svg <out.svg>` | Also write the single SVG document the PNG is rasterized from. `-o` may be left out when `--svg` is given. |
 | `--flatten-text` | With `--svg`: convert all text to paths, so the SVG looks the same in any viewer without the fonts. The file is rewritten in a normalized form: embedded SVG images (icons, wallpaper, widget art) are inlined with their own id prefix (`n0-`, `n1-`, ...), so ids differ from the plain `--svg` output; the picture is the same. |
@@ -243,15 +243,15 @@ A `skip` is not a failure. The last line is the summary; `fetched` counts
 downloads only.
 
     $ springshot icons fetch whatsapp instagram spotify
-    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
-    ok    instagram          Instagram (com.burbn.instagram)  1024x1024  -> /home/me/.cache/springshot/icons/instagram.png
-    ok    spotify            Spotify: Music and Podcasts (com.spotify.client)  1024x1024  -> /home/me/.cache/springshot/icons/spotify.png
-    3 fetched, 0 failed, 0 skipped; icon cache: /home/me/.cache/springshot/icons
+    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> ~/.cache/springshot/icons/whatsapp.png
+    ok    instagram          Instagram (com.burbn.instagram)  1024x1024  -> ~/.cache/springshot/icons/instagram.png
+    ok    spotify            Spotify: Music and Podcasts (com.spotify.client)  1024x1024  -> ~/.cache/springshot/icons/spotify.png
+    3 fetched, 0 failed, 0 skipped; icon cache: ~/.cache/springshot/icons
 
     # Apps that are missing from the US storefront are found in another one
     $ springshot icons fetch wallapop binance
-    ok    wallapop           Wallapop - Vende y compra (com.secondhanding.WallaPop)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/wallapop.png
-    ok    binance            Binance: Compra Bitcoin Crypto (com.czzhao.binance)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/binance.png
+    ok    wallapop           Wallapop - Vende y compra (com.secondhanding.WallaPop)  1024x1024  [storefront es]  -> ~/.cache/springshot/icons/wallapop.png
+    ok    binance            Binance: Compra Bitcoin Crypto (com.czzhao.binance)  1024x1024  [storefront es]  -> ~/.cache/springshot/icons/binance.png
 
     # The apps of a scene, Apple's own included: those are skipped, not failed
     $ springshot icons fetch whatsapp calendar clock mail music
@@ -259,8 +259,8 @@ downloads only.
     skip  clock              Apple app, not on the App Store: the drawn icon is used
     skip  mail               Apple app: the drawn icon is used (--include-apple fetches it; render then takes it only from --icons-dir)
     skip  music              Apple app, not on the App Store: the drawn icon is used
-    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
-    1 fetched, 0 failed, 4 skipped; icon cache: /home/me/.cache/springshot/icons
+    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> ~/.cache/springshot/icons/whatsapp.png
+    1 fetched, 0 failed, 4 skipped; icon cache: ~/.cache/springshot/icons
 
     # Everything the catalog knows, skipping what is already cached
     springshot icons fetch --all --skip-existing
@@ -287,7 +287,7 @@ Prints the directories searched for real icons, in order (without
 
     $ springshot icons dirs
     .springshot-cache/icons
-    /home/me/.cache/springshot/icons
+    ~/.cache/springshot/icons
 
 ## `springshot list`
 

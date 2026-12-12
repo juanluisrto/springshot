@@ -68,6 +68,7 @@ release.
        tools/check-recipes.sh
        tools/site-images.sh --check
        tools/build-wasm.sh --check
+       tools/third-party-licenses.sh --check   # THIRD-PARTY-LICENSES.txt against Cargo.lock (the CI workflow runs it too)
        node web/playground/test/smoke.mjs                       # needs playwright
        cargo test --workspace --locked
        cargo run -q --locked -p springshot-cli -- --version     # springshot 0.2.0
@@ -133,7 +134,8 @@ release.
    summary page, more than 1 pixel in 10000 off by more than 8 of 255 fails
    the job and keeps the render as the artifact `failed-render-<target>`;
 5. packages `springshot-<version>-<target>.tar.gz` (`.zip` on Windows) with
-   the binary, `LICENSE`, `NOTICE` and `README.md`, and writes
+   the binary, `LICENSE`, `NOTICE`, `THIRD-PARTY-LICENSES.txt` and
+   `README.md`, and writes
    `<archive>.sha256`;
 6. uploads both as a workflow artifact.
 
@@ -187,7 +189,7 @@ Windows jobs run for the first time:
 * the `Strip and sign` step of the two macOS jobs ends with
   `valid on disk` from `codesign --verify`;
 * the sizes printed by the `Package` step: a few MB per archive (the Linux
-  x86-64 one is about 3.7 MB).
+  x86-64 one is about 4.1 MB).
 
 ## Pre-releases
 

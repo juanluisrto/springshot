@@ -1,0 +1,5 @@
+# Every file is stored and checked out byte for byte: no line-ending conversion.
+# The icons, wallpapers and fonts are embedded in the binary (include_str!,
+# include_bytes!), so a Windows checkout with CRLF would build a different
+# binary that writes different SVG.
+* -text

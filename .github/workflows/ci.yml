@@ -13,3 +13,5 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace
+      # The list of crates and licences that ships with every binary follows Cargo.lock.
+      - run: tools/third-party-licenses.sh --check

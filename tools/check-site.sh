@@ -15,13 +15,18 @@
 #   * the canonical, og:url and JSON-LD URLs are the page's address, without
 #     a trailing slash;
 #   * no link meant for agents is relative: the <link rel="alternate"> and
-#     rel="describedby" hints of every page, and every link of the section
-#     with id="agents", are absolute, and the ones into the site lead to a
-#     file under web/;
+#     rel="describedby" hints of every page, every link of the section with
+#     id="agents", and every other <a> to a .json, .md or .txt file are
+#     absolute, and the ones into the site lead to a file under web/;
 #   * every relative link (href, src, srcset) leads to a file under web/, or
-#     to a directory with an index.html;
-#   * no file under web/ is empty, and no picture, font or .wasm is cut off
-#     (a commit made while a generator was writing leaves one like that);
+#     to a directory with an index.html; so does every url() of a stylesheet
+#     and every relative import of a script;
+#   * no file under web/ is empty, and no picture, font, .wasm, stylesheet
+#     or script is cut off (a commit made while a generator was writing
+#     leaves one like that);
+#   * the site is named by its one address everywhere under web/: not with
+#     http://, not without or with another host prefix, and not by the
+#     address of its origin;
 #   * llms.txt, robots.txt and sitemap.xml name the same site, and the
 #     sitemap lists every index page, without a trailing slash.
 #
@@ -39,7 +44,7 @@ cd "$root"
 
 for arg in "$@"; do
   case "$arg" in
-    -h|--help) sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,39p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "error: unknown argument $arg (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -146,6 +151,7 @@ class Page(HTMLParser):
 
 
 ABSOLUTE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+TEXT_FILE = re.compile(r"\.(?:json|md|txt)(?:[?#]|$)")
 first_lines = {}
 scripts = {}
 agent_links = 0
@@ -207,7 +213,8 @@ for rel_dir in pages:
                 continue
             urls = [part.strip().split()[0] for part in value.split(",") if part.strip()] if attr == "srcset" else [value]
             for url in urls:
-                for_agents = (tag == "link" and a.get("rel") in ("alternate", "describedby")) or (in_agents and attr == "href")
+                for_agents = ((tag == "link" and a.get("rel") in ("alternate", "describedby")) or (in_agents and attr == "href")
+                              or (tag == "a" and attr == "href" and TEXT_FILE.search(url) is not None))
                 if url.startswith("#") or url.startswith("data:"):
                     continue
                 if for_agents:
@@ -274,12 +281,40 @@ console.log(JSON.stringify(out));
 
 # ---- no empty or cut-off file: what a commit made while a generator was
 # still writing looks like
+def wasm_length(b):
+    """The length the sections of a WebAssembly module add up to; 0 when it is
+    not one or when the code or the data that its header announces is missing."""
+    if b[:8] != b"\0asm\x01\0\0\0":
+        return 0
+    seen = set()
+    i = 8
+    while i < len(b):
+        seen.add(b[i])
+        i += 1
+        size = shift = 0
+        while True:
+            if i >= len(b):
+                return len(b) + 1  # cut inside a section header
+            byte = b[i]
+            i += 1
+            size |= (byte & 0x7F) << shift
+            shift += 7
+            if not byte & 0x80:
+                break
+        i += size
+    # function section without code, data count without data: cut between two sections
+    if (3 in seen and 10 not in seen) or (12 in seen and 11 not in seen):
+        return 0
+    return i
+
+
 SIGNATURES = {
     ".webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP" and int.from_bytes(b[4:8], "little") + 8,
     ".png": lambda b: b[:8] == b"\x89PNG\r\n\x1a\n" and b[-8:] == b"IEND\xaeB`\x82" and len(b),
     ".woff2": lambda b: b[:4] == b"wOF2" and int.from_bytes(b[8:12], "big"),
-    ".wasm": lambda b: b[:4] == b"\0asm" and len(b),
+    ".wasm": wasm_length,
 }
+scripts_to_parse = []
 for dirpath, dirnames, files in os.walk(WEB):
     dirnames[:] = sorted(d for d in dirnames if d != "node_modules")
     for fname in sorted(files):
@@ -291,13 +326,70 @@ for dirpath, dirnames, files in os.walk(WEB):
         if not data:
             problems.append(f"{full} is empty")
             continue
-        check = SIGNATURES.get(os.path.splitext(fname)[1].lower())
+        ext = os.path.splitext(fname)[1].lower()
+        check = SIGNATURES.get(ext)
         if check:
             length = check(data)
             if not length:
-                problems.append(f"{full} is not a {os.path.splitext(fname)[1][1:]} file, or it is cut off")
+                problems.append(f"{full} is not a {ext[1:]} file, or it is cut off")
             elif length != len(data):
                 problems.append(f"{full} is {len(data)} bytes but says it is {length}: it is cut off")
+        here = posixpath.relpath(dirpath.replace(os.sep, "/"), WEB)
+
+        def leads_somewhere(url, what):
+            if ABSOLUTE.match(url) or url.startswith("#") or url.startswith("//"):
+                return
+            rel = posixpath.normpath(posixpath.join(here, url.split("#")[0].split("?")[0]))
+            if rel.startswith("..") or not os.path.isfile(os.path.join(WEB, rel)):
+                problems.append(f"{full}: {what} {url!r} leads to no file under web/")
+
+        if ext == ".css":
+            text = re.sub(r"/\*.*?\*/", "", data.decode("utf-8", "replace"), flags=re.S)
+            if text.count("{") != text.count("}") or not text.rstrip().endswith("}"):
+                problems.append(f"{full} does not end where a stylesheet ends: it is cut off")
+            for url in re.findall(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)", text):
+                leads_somewhere(url, "url()")
+        elif ext in (".js", ".mjs") and "test" not in dirpath.replace(os.sep, "/").split("/"):
+            text = data.decode("utf-8", "replace")
+            scripts_to_parse.append(full)
+            for url in re.findall(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|new (?:URL|Worker)\(\s*)["'](\.{1,2}/[^"']+)["']""", text):
+                leads_somewhere(url, "the import")
+
+# A script that is cut off does not parse. Each is read as a module, which is
+# how the pages load them (a classic script in strict mode parses the same).
+parser = """
+const fs = require("fs"), vm = require("vm");
+const bad = [];
+for (const file of JSON.parse(fs.readFileSync(0, "utf8"))) {
+  try { new vm.SourceTextModule(fs.readFileSync(file, "utf8"), { identifier: file }); }
+  catch (e) { bad.push([file, String(e.message).split("\\n")[0]]); }
+}
+console.log(JSON.stringify(bad));
+"""
+r = subprocess.run(["node", "--experimental-vm-modules", "--no-warnings", "-e", parser], input=json.dumps(scripts_to_parse), capture_output=True, text=True)
+if r.returncode != 0:
+    problems.append("the scripts under web/ could not be parsed: " + (r.stderr.strip().split("\n") or [""])[-1])
+else:
+    for file, why in json.loads(r.stdout):
+        problems.append(f"{file} does not parse ({why}): it is cut off or broken")
+
+# ---- one address for the site. Any other spelling of it (http://, without
+# "www." or with another prefix) is a redirect at best.
+host, _, site_path_ = SITE[len("https://"):].partition("/")
+bare = host[4:] if host.startswith("www.") else host
+other_spelling = re.compile(r"https?://(?:[\w-]+\.)*" + re.escape(bare) + r"(?::\d+)?" + (re.escape("/" + site_path_) if site_path_ else "")
+                            + r"(?![\w.-])[^\s)\"'`<>]*")
+for dirpath, dirnames, files in os.walk(WEB):
+    dirnames[:] = sorted(d for d in dirnames if d not in ("node_modules", "test"))
+    for fname in sorted(files):
+        if os.path.splitext(fname)[1].lower() not in (".html", ".txt", ".md", ".json", ".xml", ".js", ".css", ".sh", ".ps1", ".svg"):
+            continue
+        full = os.path.join(dirpath, fname)
+        with open(full, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        for u in sorted(set(other_spelling.findall(text))):
+            if not (u == SITE or u.startswith(SITE + "/") or u.startswith(SITE + "#") or u.startswith(SITE + "?")):
+                problems.append(f"{full}: {u.rstrip('.,;:')} is not how the site is named: its address is {SITE}")
 
 # ---- llms.txt, robots.txt, sitemap.xml
 site_link = re.compile(re.escape(SITE) + r"(?![\w.-])(?:/[^\s)\"'`<>]*)?")

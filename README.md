@@ -288,7 +288,7 @@ To work on one widget without a whole scene:
 
 ```sh
 springshot widget stat --size small --params examples/widgets/stat-steps-small.json -o steps.png
-springshot widget image --size medium --params '{"src":"my-widget.png"}' -o mine.png
+springshot widget image --size medium --params '{"src":"examples/assets/fernway-widget-medium.svg"}' -o mine.png
 ```
 
 ## Icons
@@ -487,7 +487,8 @@ scene JSON  ->  layout  ->  one SVG document  ->  resvg  ->  PNG
    `--svg` you get the document itself.
 
 The core is a pure function: the same scene and the same input files give
-the same bytes. It reads no clock (the time is the scene's `now`), opens no
+the same bytes (from one build: another platform, or the WebAssembly module,
+may round a handful of pixels differently). It reads no clock (the time is the scene's `now`), opens no
 files and makes no network requests; the host hands it bytes. The CLI is one
 host (files, the icon cache, `icons fetch`), the WebAssembly module is
 another. Widgets are drawn by providers behind a small trait, so a host can
@@ -508,7 +509,7 @@ add its own kinds. No crate uses `unsafe`.
 | `assets/wallpapers/`, `assets/fonts/` | Wallpaper presets; Inter. |
 | `examples/` | Example scenes, widget parameter sets and the files they use. |
 | `docs/` | [SCENE.md](docs/SCENE.md), [CLI.md](docs/CLI.md), [INSTALL.md](docs/INSTALL.md), [METRICS.md](docs/METRICS.md), [DESIGN.md](docs/DESIGN.md), [SIZE.md](docs/SIZE.md) (what is in the binary), [RELEASING.md](docs/RELEASING.md), [NPM.md](docs/NPM.md), the gallery. |
-| `tools/` | `gallery.sh` (re-render the gallery), `site-images.sh` (the landing page's pictures and generated blocks), `build-site-data.sh` (the files for agents), `build-wasm.sh` (rebuild the playground), the `check-*.sh` scripts, `ship/` (the npm packages). |
+| `tools/` | `gallery.sh` (re-render the gallery), `site-images.sh` (the landing page's pictures and generated blocks), `build-site-data.sh` (the files for agents), `build-wasm.sh` (rebuild the playground), `third-party-licenses.sh` (the crates in the binary and their licences), the `check-*.sh` scripts, `ship/` (the npm packages). |
 
 ## Roadmap
 
@@ -527,7 +528,10 @@ The source code is licensed under the [Apache License 2.0](LICENSE).
 [NOTICE](NOTICE) lists what is not: Inter is embedded under the SIL Open
 Font License 1.1, and the brand glyph geometry of many third-party icons
 comes from [Simple Icons](https://github.com/simple-icons/simple-icons)
-(CC0).
+(CC0). [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) lists the Rust
+crates that are compiled into the binary and the WebAssembly module, with
+their licences; it ships in every release archive and npm package that
+holds one of the two.
 
 The app icons in this repository are hand-drawn approximations of logos
 that are trademarks of their respective companies and of Apple. They are

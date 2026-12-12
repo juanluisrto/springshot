@@ -1,6 +1,5 @@
 //! `springshot widget <kind>`: one widget on a neutral backdrop.
 
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use base64::Engine as _;
@@ -11,7 +10,7 @@ use springshot_widgets::BuiltinWidgets;
 
 use crate::assets::FsAssets;
 use crate::list::ENGINE_WIDGETS;
-use crate::render::{check_device, check_now, load_fonts, write_out};
+use crate::render::{check_device, check_now, load_fonts, read_stdin_text, read_text_file, write_out};
 use crate::{AppearanceArg, Failure, SizeArg, WidgetArgs};
 
 /// Space around the widget on the backdrop, in points.
@@ -72,14 +71,10 @@ fn read_params(arg: Option<&str>) -> Result<(serde_json::Value, PathBuf), Failur
     let here = PathBuf::from(".");
     let (text, name, base) = match arg {
         None => return Ok((serde_json::json!({}), here)),
-        Some("-") => {
-            let mut s = String::new();
-            std::io::stdin().read_to_string(&mut s).map_err(|e| Failure::io(format!("<stdin>: {e}")))?;
-            (s, "<stdin>".to_string(), here)
-        }
+        Some("-") => (read_stdin_text()?, "<stdin>".to_string(), here),
         Some(inline) if inline.trim_start().starts_with('{') => (inline.to_string(), "--params".to_string(), here),
         Some(file) => {
-            let text = std::fs::read_to_string(file).map_err(|e| Failure::io(format!("{file}: {e}")))?;
+            let text = read_text_file(file)?;
             let base = Path::new(file).parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or(here);
             (text, file.to_string(), base)
         }

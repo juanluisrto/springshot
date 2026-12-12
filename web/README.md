@@ -106,7 +106,7 @@ honoured. The `wasm-bindgen` CLI version must match the crate's
 Re-run it after changing the engine, the widgets, an icon, a wallpaper or
 anything under `examples/`, and commit the result.
 
-The `.wasm` is about 6.6 MB (about 3.1 MB gzipped, less with brotli):
+The `.wasm` is about 5.5 MB (about 2.5 MB gzipped, less with brotli):
 most of it is the embedded Inter subsets and the icon set. The script prints
 the exact size.
 
@@ -237,8 +237,16 @@ by `tools/build-site-data.sh` and checked by `tools/check-site.sh`:
    high before line 1 has run (seven requests that end in 404 per load of
    the landing page, three for the playground; the page then loads them
    again from the right place). With a CSP `<meta>` in the page it sends no
-   speculative request until the parser has passed that tag. Measured in
-   Chromium 158 only.
+   speculative request until the parser has passed that tag.
+
+Measured through an emulation of that host, in cold loads of both pages:
+Chromium 158 and WebKit 26.6 send no request to the wrong place. Firefox 155
+is not held back by the `<meta>`: when the whole `<head>` arrives in one
+piece, its speculative loader asks for those seven files (three for the
+playground) one level too high, gets a 404 for each and logs the two scripts
+of the playground as errors in the console; the parser then loads everything
+from the right place, and the pages are styled and work in every load. Those
+requests are wasted, nothing more.
 
 Do not replace this with `<base href>`: it turns the in-page `#anchors` into
 navigations, which that host then redirects.
@@ -246,18 +254,29 @@ navigations, which that host then redirects.
 A client that runs no JavaScript (an agent, a crawler) and fetches
 `https://www.juanluis.me/springshot` gets an absolute URL for everything
 meant for it: the canonical and social URLs, the `<link rel="alternate">`
-hints, and every link of the "For agents" section. `llms.txt`,
-`llms-full.txt`, `robots.txt` and `sitemap.xml` contain absolute URLs only.
-Without JavaScript the other relative links of the pages (the stylesheet,
-the pictures, the gallery's scenes) do not resolve at the slash-less URL.
+hints, every link of the "For agents" section, and every other `<a>` that
+leads to a `.json`, `.md` or `.txt` file of the site (the gallery's scenes,
+the references, `llms.txt` in the footer). `llms.txt`, `llms-full.txt`,
+`robots.txt` and `sitemap.xml` contain absolute URLs only. In a browser,
+`site.js` and `playground/app.js` turn those `<a>` links back into relative
+ones, so a copy served from a local server or from the origin links to its
+own files and not to the published site.
+
+What stays relative, and so does not resolve at the slash-less URL without
+JavaScript: the stylesheet, the pictures, the scripts and the links between
+the two pages. Such a client reads the text and can follow every link to a
+file, but sees no styling and no pictures; at
+`https://www.juanluis.me/springshot/index.html` it gets all of it. Only the
+host can change that, by serving the two index pages without stripping the
+slash.
 
 To serve it somewhere else, upload the contents of `web/` to any static host
 (GitHub Pages, Vercel, Netlify, Cloudflare Pages, S3, nginx) and run
 `SITE_URL=https://example.org/springshot tools/build-site-data.sh` once, so
 that the absolute URLs name that address. Nothing runs on the server.
 
-* The links people follow are relative, so it works from a sub-path and
-  from a domain root.
+* The links people navigate with are relative, so it works from a sub-path
+  and from a domain root.
 * Serve `.wasm` as `application/wasm` (every common host does) so the browser
   can compile it while it downloads. The page falls back to a slower path if
   the type is wrong.

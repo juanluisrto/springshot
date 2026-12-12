@@ -72,7 +72,8 @@
     "springshot_core_bg.wasm",
     "README.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "THIRD-PARTY-LICENSES.txt"
   ],
   "sideEffects": false,
   "engines": {

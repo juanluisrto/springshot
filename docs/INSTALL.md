@@ -69,7 +69,8 @@ these files, built by GitHub Actions from the tagged commit
 plus `SHA256SUMS` (the SHA-256 of every file of the release), one
 `<archive>.sha256` per archive, and the two install scripts. An archive holds
 one directory with `springshot` (`springshot.exe` on Windows), `LICENSE`,
-`NOTICE` and `README.md`.
+`NOTICE`, `THIRD-PARTY-LICENSES.txt` (the Rust crates compiled into the
+binary) and `README.md`.
 
 The Linux binaries are statically linked (musl): the same file runs on any
 distribution, glibc or musl (Alpine), in a container built `FROM scratch`,

@@ -26,8 +26,13 @@ opt-level = 3
 # Release builds are tuned for a small binary that renders as fast as plain
 # opt-level 3 (measurements and the reasoning are in docs/SIZE.md).
 # * fat LTO + one codegen unit: -22% on its own, and it merges the font data
-#   that kit and core both embed.
-# * panic = "abort": nothing catches a panic; drops the unwind tables.
+#   that kit and core both embed. cargo applies `lto` only to targets whose
+#   crate types are all linked ones (bin, cdylib): springshot-wasm also lists
+#   "rlib", so a plain `cargo build -p springshot-wasm` gets NO LTO. Build
+#   the module with `cargo rustc -p springshot-wasm --lib --crate-type cdylib
+#   --target wasm32-unknown-unknown --release` (docs/SIZE.md, WebAssembly).
+# * panic = "abort": nothing catches a panic; drops the landing pads. A
+#   panic ends the process with SIGABRT instead of exit status 101.
 # * The pixel work (rasterizer, filters, image decoders, PNG encoder) is the
 #   whole render time, so those crates stay at opt-level 3. Everything else
 #   (argument parsing, HTTPS, JSON, SVG parsing, text shaping, the widgets)

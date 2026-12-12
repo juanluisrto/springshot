@@ -15,7 +15,7 @@
 //
 // Output, one directory per package:
 //   out/npm/springshot-<platform>-<arch>/   package.json (os, cpu, libc), bin/springshot[.exe],
-//                                           README.md, LICENSE, NOTICE
+//                                           README.md, LICENSE, NOTICE, THIRD-PARTY-LICENSES.txt
 //   out/npm/springshot/                     a copy of npm/springshot with the version and
 //                                           the optionalDependencies stamped
 //
@@ -307,8 +307,11 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 }
 
-function copyLegal(dir) {
-  for (const name of ['LICENSE', 'NOTICE']) fs.copyFileSync(path.join(root, name), path.join(dir, name));
+// THIRD-PARTY-LICENSES.txt goes with compiled code (the crates in the binary),
+// so the launcher, which is JavaScript only, does not carry it.
+function copyLegal(dir, { withBinary = false } = {}) {
+  const names = ['LICENSE', 'NOTICE', ...(withBinary ? ['THIRD-PARTY-LICENSES.txt'] : [])];
+  for (const name of names) fs.copyFileSync(path.join(root, name), path.join(dir, name));
 }
 
 function writePlatformPackage({ out, version, target, data, meta, source }) {
@@ -335,7 +338,7 @@ function writePlatformPackage({ out, version, target, data, meta, source }) {
     os: [os],
     cpu: [cpu],
     ...(libc ? { libc } : {}),
-    files: [`bin/${exe}`, 'README.md', 'LICENSE', 'NOTICE'],
+    files: [`bin/${exe}`, 'README.md', 'LICENSE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt'],
     preferUnplugged: true,
     springshot: { target, sha256: sha256(data) },
   };
@@ -351,10 +354,11 @@ function writePlatformPackage({ out, version, target, data, meta, source }) {
     '',
     '    npm install -g springshot',
     '',
-    `Source and licence: <${meta.repository}> (Apache-2.0; see NOTICE for the embedded fonts and the icons).`,
+    `Source and licence: <${meta.repository}> (Apache-2.0; see NOTICE for the embedded fonts and the icons,`,
+    'THIRD-PARTY-LICENSES.txt for the Rust crates compiled into the binary).',
     '',
   ].join('\n'));
-  copyLegal(dir);
+  copyLegal(dir, { withBinary: true });
 
   // A binary built on this machine carries this machine's paths (rustc puts
   // the source path of every dependency into panic messages). The release

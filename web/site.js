@@ -3,6 +3,23 @@
 
 "use strict";
 
+// ----------------------------------------------------------- links ----
+
+// The links to the site's text files (the scenes, the references, llms.txt)
+// are absolute in the HTML: a client that runs no script may have this page
+// at the address without the trailing slash, where a relative link leads
+// nowhere. Here the address has its slash (the script in <head> put it
+// back), so they become relative again and a copy of the site served
+// somewhere else, a local server or the mirror, links to its own files.
+const canonical = document.querySelector('link[rel="canonical"]');
+if (canonical && /(\/|\.html)$/.test(location.pathname)) {
+  const site = `${canonical.getAttribute("href")}/`;
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (href.startsWith(site)) a.setAttribute("href", href.slice(site.length));
+  }
+}
+
 // ------------------------------------------------------------ copy ----
 
 function copyText(text) {

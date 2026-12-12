@@ -407,6 +407,11 @@ if not page.exists():
     print("  web/index.html not found: nothing to fill in", file=sys.stderr)
     sys.exit(1 if CHECK else 0)
 doc = page.read_text(encoding="utf-8")
+# The site's address, as tools/build-site-data.sh wrote it into the page.
+canonical = re.search(r'<link rel="canonical" href="([^"]+)"', doc)
+if not canonical:
+    sys.exit("error: web/index.html has no <link rel=\"canonical\">: run tools/build-site-data.sh")
+site = canonical.group(1).rstrip("/")
 
 
 def fill_in(text, where, name, body):
@@ -510,8 +515,10 @@ for name in names:
         srcset = f' srcset="{small} {sw}w, gallery/{name}.webp {w}w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw"'
     # The scene's copy on the site. tools/build-site-data.sh publishes every
     # examples/home-*.json there, so the link is the same whichever of the two
-    # scripts ran first; --check fails while the copy is missing.
-    scene_url = f"examples/{name}.json"
+    # scripts ran first; --check fails while the copy is missing. The link is
+    # absolute, like every link of the page to a text file (an agent follows
+    # it without running the page's script: tools/build-site-data.sh).
+    scene_url = f"{site}/examples/{name}.json"
     if not (root / "examples" / f"{name}.json").exists():
         stale.append(f"web/gallery/{name}.webp has no examples/{name}.json: remove the picture or restore the scene")
     elif not (root / "web" / "examples" / f"{name}.json").exists():
@@ -597,7 +604,7 @@ except (OSError, ValueError):
 fill(
     "hero-caption",
     (f"In front: {esc(front)}, rendered from " if front else "In front: ")
-    + f'<a href="examples/{hero_scene.name}">{hero_scene.name}</a>',
+    + f'<a href="{site}/examples/{hero_scene.name}">{hero_scene.name}</a>',
 )
 
 # width/height of every hand-written <img src="img/<name>.webp"> follow the files.

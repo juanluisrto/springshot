@@ -7,15 +7,15 @@
 //   --version X.Y.Z   default: the workspace version in Cargo.toml
 //   --out <dir>       default: out/npm
 //   --wasm <file>     use this cargo-built springshot_wasm.wasm instead of building
-//   --no-opt          do not run wasm-opt even when it is on PATH
+//   --no-opt          do not run wasm-opt (without the flag, a missing wasm-opt is an error)
 //   --allow-local-paths   do not fail when the .wasm contains a path of this
 //                     machine (for a build that will not be published)
 //
-// Steps: cargo build -p springshot-wasm (wasm32-unknown-unknown, release, with
+// Steps: cargo rustc -p springshot-wasm --lib --crate-type cdylib (wasm32-unknown-unknown, release, with
 // WebAssembly SIMD unless SPRINGSHOT_WASM_SIMD=0, as tools/build-wasm.sh does,
 // and with the cargo home and the repository path remapped so that no local
-// path ends up in the file), wasm-bindgen --target web, wasm-opt -O3 when
-// binaryen is on PATH, then the hand-written files of npm/springshot-core
+// path ends up in the file), wasm-bindgen --target web, wasm-opt -O3
+// (binaryen), then the hand-written files of npm/springshot-core
 // (the typed wrapper, the entry points, the README) with the version stamped.
 // Derived files: index.d.cts from index.d.ts, and the CommonJS twins api.cjs
 // and springshot_core.cjs from api.js and springshot_core.js. The result is
@@ -246,8 +246,10 @@ if (have.split(/\s+/)[1] !== pinned[1]) die(`wasm-bindgen ${have.split(/\s+/)[1]
 let wasm = args.wasm ? path.resolve(args.wasm) : null;
 if (!wasm) {
   const simd = process.env.SPRINGSHOT_WASM_SIMD !== '0';
-  console.log(`==> cargo build (wasm32-unknown-unknown, release, ${simd ? 'simd128' : 'no SIMD'}, local paths remapped)`);
-  run('cargo', ['build', '-p', 'springshot-wasm', '--target', 'wasm32-unknown-unknown', '--release'], { env: cargoEnv(simd) });
+  console.log(`==> cargo rustc --crate-type cdylib (wasm32-unknown-unknown, release, ${simd ? 'simd128' : 'no SIMD'}, local paths remapped)`);
+  // `cargo rustc --crate-type cdylib`, as tools/build-wasm.sh does and for the
+  // same reason: with the crate's rlib built too, cargo skips link-time optimisation.
+  run('cargo', ['rustc', '-p', 'springshot-wasm', '--lib', '--crate-type', 'cdylib', '--target', 'wasm32-unknown-unknown', '--release'], { env: cargoEnv(simd) });
   const targetDir = path.resolve(root, process.env.CARGO_TARGET_DIR || 'target');
   wasm = path.join(targetDir, 'wasm32-unknown-unknown', 'release', 'springshot_wasm.wasm');
 }
@@ -268,8 +270,12 @@ if (args.opt && onPath('wasm-opt')) {
   run('wasm-opt', ['-O3', '--enable-simd', '--enable-bulk-memory', '--enable-nontrapping-float-to-int', '--enable-sign-ext',
     '--enable-mutable-globals', '-o', `${module}.opt`, module]);
   fs.renameSync(`${module}.opt`, module);
+} else if (args.opt) {
+  // What is published is what was tested: a module that skipped wasm-opt is
+  // larger and is not the one the playground and the tests ran.
+  die('wasm-opt (binaryen) is not on PATH. A package for publishing needs it; pass --no-opt to build without it.');
 } else {
-  console.log(`==> wasm-opt ${args.opt ? 'not found, skipped' : 'skipped (--no-opt)'}`);
+  console.log('==> wasm-opt skipped (--no-opt)');
 }
 
 // What is published cannot be taken back: no path of this machine may be in it.
@@ -312,7 +318,7 @@ fs.writeFileSync(path.join(dir, 'README.md'), readme);
 fs.writeFileSync(path.join(dir, 'index.d.cts'), commonJsTypes(source('index.d.ts')));
 fs.writeFileSync(path.join(dir, 'api.cjs'), commonJs(source('api.js'), 'api.js'));
 fs.writeFileSync(path.join(dir, 'springshot_core.cjs'), commonJs(fs.readFileSync(path.join(dir, 'springshot_core.js'), 'utf8'), 'springshot_core.js'));
-for (const name of ['LICENSE', 'NOTICE']) fs.copyFileSync(path.join(root, name), path.join(dir, name));
+for (const name of ['LICENSE', 'NOTICE', 'THIRD-PARTY-LICENSES.txt']) fs.copyFileSync(path.join(root, name), path.join(dir, name));
 
 const missing = manifest.files.filter((f) => !fs.existsSync(path.join(dir, f)));
 if (missing.length) die(`listed in "files" but not built: ${missing.join(', ')}`);

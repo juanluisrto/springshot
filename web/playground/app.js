@@ -3,6 +3,19 @@
 
 import { examples as repoExamples } from "./examples.js";
 
+// The links to the site's text files are absolute in the HTML, for clients
+// that run no script (see ../site.js). Here they become relative again, so
+// that a copy of the site served somewhere else links to its own files. The
+// site is one level above this page.
+const canonical = document.querySelector('link[rel="canonical"]');
+if (canonical && /(\/|\.html)$/.test(location.pathname)) {
+  const site = canonical.getAttribute("href").replace(/[^/]*$/, "");
+  for (const a of document.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (href.startsWith(site)) a.setAttribute("href", `../${href.slice(site.length)}`);
+  }
+}
+
 const STARTER = {
   name: "starter",
   title: "Starter",

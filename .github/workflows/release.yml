@@ -319,7 +319,7 @@ jobs:
           NAME: ${{ steps.version.outputs.name }}
         run: |
           mkdir -p "dist/$NAME"
-          cp "$BIN" LICENSE NOTICE README.md "dist/$NAME/"
+          cp "$BIN" LICENSE NOTICE THIRD-PARTY-LICENSES.txt README.md "dist/$NAME/"
           cd dist
           if [ "$RUNNER_OS" = Windows ]; then
             archive="$NAME.zip"

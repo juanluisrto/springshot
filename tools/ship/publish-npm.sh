@@ -139,6 +139,13 @@ for name in "${packages[@]}"; do
         want="$(field "$manifest" 'p.springshot && p.springshot.sha256')"
         have="$(tar -xzOf "$tarball" "package/$exe" | node -e 'const h = require("crypto").createHash("sha256"); process.stdin.on("data", (d) => h.update(d)).on("end", () => console.log(h.digest("hex")));')"
         [ "$want" = "$have" ] || problem "$name: the binary in the tarball is not the one package-npm.mjs recorded (sha256 $have, expected $want)"
+        # What is published comes from the release archives. A binary built
+        # here has this machine's paths in it (the cargo home, in panic messages).
+        while IFS= read -r home; do
+          [ -n "$home" ] || continue
+          hits="$(tar -xzOf "$tarball" "package/$exe" | grep -a -c -F "$home/" || true)"
+          [ "$hits" = "0" ] || problem "$name: the binary contains paths under $home: it was built on this machine. Package the release archives (tools/ship/package-npm.mjs --archives)."
+        done <<<"$(node -e 'const os = require("os"); console.log([...new Set([os.homedir(), os.userInfo().homedir])].filter((h) => h && h.length > 3).join("\n"));')"
         case "$name" in
           *-win32-*) ;;
           *)

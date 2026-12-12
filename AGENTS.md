@@ -75,8 +75,9 @@ instead of the site).
 
 | You changed | Run | It rewrites |
 |---|---|---|
-| a device, an app or icon, a widget kind, a wallpaper, an example, `docs/SCENE.md`, `docs/CLI.md`, `web/docs/recipes.md`, the `<head>` or the "For agents" section of an index page | `tools/build-site-data.sh` | `web/data/*.json`, `web/docs/{scene,cli}.md`, `web/examples/`, the enums in `web/schema/scene.schema.json`, `web/llms.txt`, `web/llms-full.txt`, `web/robots.txt`, `web/sitemap.xml`, and in every `web/**/index.html` the first two lines of `<head>` and the absolute URLs |
+| a device, an app or icon, a widget kind, a wallpaper, an example, `docs/SCENE.md`, `docs/CLI.md`, `web/docs/recipes.md`, the `<head>`, the "For agents" section or a link to a `.json`, `.md` or `.txt` file of an index page | `tools/build-site-data.sh` | `web/data/*.json`, `web/docs/{scene,cli}.md`, `web/examples/`, the enums in `web/schema/scene.schema.json`, `web/llms.txt`, `web/llms-full.txt`, `web/robots.txt`, `web/sitemap.xml`, and in every `web/**/index.html` the first two lines of `<head>` and the absolute URLs |
 | anything that changes how a scene looks, a device, an example, `tools/gallery-captions.json` | `tools/gallery.sh` then `tools/site-images.sh` (after `tools/build-site-data.sh`) | `docs/gallery/`, `web/gallery/`, `web/img/`, the `gen:` blocks of `web/index.html`, the device ids in `README.md` |
+| `Cargo.lock` (a dependency added, removed or updated) | `tools/third-party-licenses.sh` | `THIRD-PARTY-LICENSES.txt`: the crates compiled into the binaries, their licences and licence texts. It ships in every release archive and in the npm packages that hold a binary or the `.wasm`; `--check` runs in `ci.yml` |
 | the engine (a device too), the widgets, an icon, a wallpaper, an example, `tools/gallery-captions.json` | `tools/build-wasm.sh` | `web/playground/pkg/`, `web/playground/examples.js` (needs the `wasm32-unknown-unknown` target, the pinned `wasm-bindgen-cli` and node; uses `wasm-opt` when it is on `PATH`; see [`web/README.md`](web/README.md)) |
 
 The checks. None writes anything; each exits 1 when what is committed is
@@ -85,7 +86,8 @@ behind. `.github/workflows/pages.yml` runs all of them on every push to
 
 ```sh
 tools/build-site-data.sh --check   # the files of the first row
-tools/check-site.sh                # the index pages: the trailing-slash script first in <head>, absolute URLs for agents, no dead relative link
+tools/check-site.sh                # the index pages: the trailing-slash script first in <head>, absolute URLs for agents, no dead relative link;
+                                   # no empty or cut-off file under web/; the site named by its one address
 tools/check-schema.sh              # the JSON Schema against every example, the shorthands, a set of invalid scenes, and where its errors point
 tools/check-recipes.sh             # runs every scene and command of web/docs/recipes.md (no warnings allowed), checks that every
                                    # widget parameter it shows or tabulates changes the picture, and that web/examples/ is complete
@@ -157,8 +159,13 @@ exist.
   or widget kind is a warning with a placeholder, not an error. Keep it that
   way: a render should not fail for something a placeholder can show.
 * **Site.** `web/` is static and is served from a sub-path. Links people
-  follow are relative; what an agent reads without running JavaScript (the
-  `<link rel="alternate">` hints, the "For agents" section, `llms.txt`, the
-  sitemap) is an absolute URL made from `SITE_URL`. Do not add a build step
+  navigate with (the other page, the pictures, the stylesheet) are relative;
+  what an agent reads without running JavaScript is an absolute URL made
+  from `SITE_URL`: the `<link rel="alternate">` hints, the "For agents"
+  section, every `<a>` to a `.json`, `.md` or `.txt` file of the site,
+  `llms.txt`, the sitemap. Write such a link either way:
+  `tools/build-site-data.sh` makes it absolute, and the page's script
+  (`web/site.js`, `web/playground/app.js`) makes it relative again in a
+  browser, so a local copy links to its own files. Do not add a build step
   or a framework, and no `<base href>`.
 * Do not `git commit`, `push` or rewrite history unless you were asked to.

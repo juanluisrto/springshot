@@ -100,17 +100,50 @@ fn scene_name(arg: &str) -> &str {
 /// The scene text and the directory its relative paths resolve against.
 fn read_scene(arg: &str) -> Result<(String, PathBuf), Failure> {
     if arg == "-" {
-        let mut s = String::new();
-        std::io::stdin().read_to_string(&mut s).map_err(|e| Failure::io(format!("<stdin>: {e}")))?;
-        return Ok((s, PathBuf::from(".")));
+        return Ok((read_stdin_text()?, PathBuf::from(".")));
     }
     let path = Path::new(arg);
-    let text = std::fs::read_to_string(path).map_err(|e| Failure::io(format!("{arg}: {e}")))?;
+    let text = read_text_file(arg)?;
     let base = match path.parent() {
         Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
         _ => PathBuf::from("."),
     };
     Ok((text, base))
+}
+
+/// A JSON file as text. See [`decode_text`] for the encodings it takes.
+pub fn read_text_file(file: &str) -> Result<String, Failure> {
+    let bytes = std::fs::read(file).map_err(|e| Failure::io(format!("{file}: {e}")))?;
+    decode_text(bytes).map_err(|e| Failure::io(format!("{file}: {e}")))
+}
+
+/// Standard input as text, like [`read_text_file`].
+pub fn read_stdin_text() -> Result<String, Failure> {
+    let mut bytes = Vec::new();
+    std::io::stdin().read_to_end(&mut bytes).map_err(|e| Failure::io(format!("<stdin>: {e}")))?;
+    decode_text(bytes).map_err(|e| Failure::io(format!("<stdin>: {e}")))
+}
+
+/// UTF-8 with or without a byte order mark, or UTF-16 with one.
+///
+/// Windows PowerShell 5 writes UTF-16 with a mark for `echo '{...}' > scene.json`
+/// and UTF-8 with a mark for `Out-File -Encoding utf8`; a JSON parser takes
+/// neither as it is. The mark is dropped, so the line and column of a JSON
+/// error are the ones an editor shows.
+pub fn decode_text(bytes: Vec<u8>) -> Result<String, String> {
+    let utf16 = |rest: &[u8], unit: fn([u8; 2]) -> u16| {
+        if rest.len() % 2 != 0 {
+            return Err("UTF-16 text with an odd number of bytes".to_string());
+        }
+        let units: Vec<u16> = rest.chunks_exact(2).map(|c| unit([c[0], c[1]])).collect();
+        String::from_utf16(&units).map_err(|_| "not valid UTF-16 text".to_string())
+    };
+    match bytes.as_slice() {
+        [0xEF, 0xBB, 0xBF, rest @ ..] => String::from_utf8(rest.to_vec()).map_err(|_| "not valid UTF-8 text".to_string()),
+        [0xFF, 0xFE, rest @ ..] => utf16(rest, u16::from_le_bytes),
+        [0xFE, 0xFF, rest @ ..] => utf16(rest, u16::from_be_bytes),
+        _ => String::from_utf8(bytes).map_err(|_| "not valid UTF-8 text (save the file as UTF-8)".to_string()),
+    }
 }
 
 /// `-` is stdout; parent directories are created.
@@ -214,5 +247,20 @@ mod tests {
         assert!(message.contains("sepia") && !message.contains(" at line "), "{message}");
         let message = scene_error(&err, "{\n \"appearance\": \"sepia\"\n}\n");
         assert!(message.contains("icons mode") && !message.contains(" at line "), "{message}");
+    }
+
+    #[test]
+    fn text_is_decoded_with_or_without_a_byte_order_mark() {
+        let text = "{\"label\":\"Caf\u{e9} \u{1F600}\"}";
+        let utf16 = |unit: fn(u16) -> [u8; 2], mark: [u8; 2]| mark.into_iter().chain(text.encode_utf16().flat_map(unit)).collect::<Vec<u8>>();
+        assert_eq!(decode_text(text.as_bytes().to_vec()).unwrap(), text);
+        assert_eq!(decode_text([&[0xEF, 0xBB, 0xBF][..], text.as_bytes()].concat()).unwrap(), text);
+        assert_eq!(decode_text(utf16(u16::to_le_bytes, [0xFF, 0xFE])).unwrap(), text);
+        assert_eq!(decode_text(utf16(u16::to_be_bytes, [0xFE, 0xFF])).unwrap(), text);
+        assert_eq!(decode_text(Vec::new()).unwrap(), "");
+
+        assert!(decode_text(vec![b'{', 0xE9, b'}']).unwrap_err().contains("UTF-8"));
+        assert!(decode_text(vec![0xFF, 0xFE, b'{']).unwrap_err().contains("odd number"));
+        assert!(decode_text(vec![0xFF, 0xFE, 0x00, 0xD8]).unwrap_err().contains("UTF-16"));
     }
 }

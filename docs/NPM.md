@@ -58,7 +58,7 @@ modules for browsers and bundlers, as CommonJS for Node.
 
 | File | |
 |---|---|
-| `springshot_core_bg.wasm` | the engine (about 6.3 MiB, 3.0 MiB gzipped) |
+| `springshot_core_bg.wasm` | the engine (about 5.5 MB, 2.5 MB gzipped) |
 | `springshot_core.js`, `springshot_core.d.ts` | wasm-bindgen's output, `--target web`, untouched. Exported as `springshot-core/raw`. |
 | `api.js` | the hand-written API on top of it (`renderPng`, `render`, `renderSvg`, `check`, `info`, fonts, parked assets) |
 | `browser.js` | entry for browsers, workers, bundlers and everything else: fetches `new URL("./springshot_core_bg.wasm", import.meta.url)` |
@@ -104,9 +104,13 @@ check.
 ## Generating the packages
 
 Needs Node 18+ and npm. For `springshot-core` also cargo with the
-`wasm32-unknown-unknown` target and `wasm-bindgen-cli` at the version pinned
-in `crates/springshot-wasm/Cargo.toml` (`wasm-opt` is used when it is on
-`PATH`). Run on Linux or macOS: on Windows the binaries would lose their
+`wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version pinned
+in `crates/springshot-wasm/Cargo.toml`, and `wasm-opt` on `PATH`
+([binaryen](https://github.com/WebAssembly/binaryen); `npm install binaryen`
+in a scratch directory brings one in `node_modules/binaryen/bin`).
+`build-core.mjs` stops without it, because the module that is published must
+be the optimized one the tests ran; `--no-opt` builds without it, for a
+trial. Run on Linux or macOS: on Windows the binaries would lose their
 executable bit when packed.
 
 ```sh
@@ -205,6 +209,10 @@ ones, for example:
 for v in 18 20 22 24; do nvm exec "$v" node tools/ship/test-npm.mjs --no-browser || break; done
 ```
 
+`nvm` is only one way to do it: anything that puts that `node` first on
+`PATH` works. The browser part of the tests needs the `playwright` package
+and its Chromium; `--no-browser` leaves it out.
+
 If the oldest version cannot load the module (the `.wasm` uses SIMD, bulk
 memory and reference types), raise `engines` in both `package.json` files to
 the lowest version that passes, and say so in the READMEs.
@@ -247,7 +255,8 @@ anything is sent it refuses to run when:
 every `http(s)` link in the manifests, READMEs, type declarations and scripts
 inside the tarballs and fetches each with `curl`. All must answer 200. The
 packages' own pages on npm and jsDelivr are left out (they appear with the
-first publish), and so are `LICENSE` and `NOTICE`. A real run publishes
+first publish), and so are `LICENSE`, `NOTICE` and
+`THIRD-PARTY-LICENSES.txt`. A real run publishes
 nothing while one is dead; a dry run lists them, goes on and exits 1 at the
 end. The two usual causes: the documentation the launcher points to
 (`docs/INSTALL.md` on `main`) is not pushed yet, or the site is not where the
