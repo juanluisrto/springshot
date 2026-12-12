@@ -40,6 +40,6 @@
     "springshot-darwin-x64": "0.1.0",
     "springshot-linux-arm64": "0.1.0",
     "springshot-linux-x64": "0.1.0",
-    "springshot-win32-x64": "0.1.0"
+    "springshot-windows-x64": "0.1.0"
   }
 }

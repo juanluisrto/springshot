@@ -47,19 +47,21 @@ const TARGETS = {
   'x86_64-unknown-linux-gnu': { os: 'linux', cpu: 'x64', label: 'Linux x64' },
   'aarch64-unknown-linux-musl': { os: 'linux', cpu: 'arm64', label: 'Linux arm64' },
   'aarch64-unknown-linux-gnu': { os: 'linux', cpu: 'arm64', label: 'Linux arm64' },
-  'x86_64-pc-windows-msvc': { os: 'win32', cpu: 'x64', label: 'Windows x64' },
+  // The registry refuses the name "springshot-win32-x64" (its spam filter), so
+  // the Windows package is named "windows"; its "os" field is still win32.
+  'x86_64-pc-windows-msvc': { os: 'win32', cpu: 'x64', label: 'Windows x64', name: 'springshot-windows-x64' },
 };
 const PACKAGES = [
   'springshot-darwin-arm64',
   'springshot-darwin-x64',
   'springshot-linux-arm64',
   'springshot-linux-x64',
-  'springshot-win32-x64',
+  'springshot-windows-x64',
 ];
 
 const DEFAULT_SITE = 'https://www.juanluis.me/springshot';
 
-const packageName = (target) => `springshot-${TARGETS[target].os}-${TARGETS[target].cpu}`;
+const packageName = (target) => TARGETS[target].name || `springshot-${TARGETS[target].os}-${TARGETS[target].cpu}`;
 const exeName = (target) => (TARGETS[target].os === 'win32' ? 'springshot.exe' : 'springshot');
 
 function die(message) {

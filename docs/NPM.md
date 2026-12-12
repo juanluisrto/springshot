@@ -6,7 +6,7 @@ Seven packages, all at the workspace version (`[workspace.package]` in
 | Package | What it is | Made from |
 |---|---|---|
 | `springshot` | The CLI: `npm i -g springshot`, `npx springshot render scene.json -o home.png`. A 7 kB launcher (`bin/springshot.js`), no binary of its own. | `npm/springshot/` |
-| `springshot-darwin-arm64`, `springshot-darwin-x64`, `springshot-linux-x64`, `springshot-linux-arm64`, `springshot-win32-x64` | The native binary for one platform (`bin/springshot`, `bin/springshot.exe` on Windows). Optional dependencies of `springshot`; nobody installs them by hand. | the release archives |
+| `springshot-darwin-arm64`, `springshot-darwin-x64`, `springshot-linux-x64`, `springshot-linux-arm64`, `springshot-windows-x64` | The native binary for one platform (`bin/springshot`, `bin/springshot.exe` on Windows). Optional dependencies of `springshot`; nobody installs them by hand. | the release archives |
 | `springshot-core` | The engine as WebAssembly, for Node 18+ and browsers: `const s = await springshot(); s.renderPng(scene)`. Independent of the other six. | `crates/springshot-wasm` + `npm/springshot-core/` |
 
 Only `npm/springshot/` and `npm/springshot-core/` are in the repository. The
@@ -148,7 +148,7 @@ there and not by the release workflow: such a binary is for testing only. It wri
 | `x86_64-apple-darwin` | `springshot-darwin-x64` |
 | `x86_64-unknown-linux-musl`, `x86_64-unknown-linux-gnu` | `springshot-linux-x64` |
 | `aarch64-unknown-linux-musl`, `aarch64-unknown-linux-gnu` | `springshot-linux-arm64` |
-| `x86_64-pc-windows-msvc` | `springshot-win32-x64` |
+| `x86_64-pc-windows-msvc` | `springshot-windows-x64` |
 
 For a local test with one binary you built yourself:
 

@@ -23,7 +23,8 @@ const PACKAGES = {
   'darwin x64': 'springshot-darwin-x64',
   'linux arm64': 'springshot-linux-arm64',
   'linux x64': 'springshot-linux-x64',
-  'win32 x64': 'springshot-win32-x64',
+  // Not "win32-x64": npm's registry refuses that package name.
+  'win32 x64': 'springshot-windows-x64',
 };
 
 // Exit codes of the launcher itself (the CLI's own codes are 0 to 5).

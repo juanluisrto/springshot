@@ -77,7 +77,7 @@ done
 dir="$(cd "$dir" && pwd)"
 tarballs="$dir/tarballs"
 
-platforms=(springshot-darwin-arm64 springshot-darwin-x64 springshot-linux-arm64 springshot-linux-x64 springshot-win32-x64)
+platforms=(springshot-darwin-arm64 springshot-darwin-x64 springshot-linux-arm64 springshot-linux-x64 springshot-windows-x64)
 packages=()
 case "$only" in
   all) packages=("${platforms[@]}" springshot springshot-core) ;;
@@ -132,7 +132,7 @@ for name in "${packages[@]}"; do
       has bin/springshot.js || problem "$name: the tarball has no bin/springshot.js" ;;
     *)
       exe="bin/springshot"
-      case "$name" in *-win32-*) exe="bin/springshot.exe" ;; esac
+      case "$name" in *-windows-*) exe="bin/springshot.exe" ;; esac
       if ! has "$exe"; then
         problem "$name: the tarball has no $exe"
       else
@@ -147,7 +147,7 @@ for name in "${packages[@]}"; do
           [ "$hits" = "0" ] || problem "$name: the binary contains paths under $home: it was built on this machine. Package the release archives (tools/ship/package-npm.mjs --archives)."
         done <<<"$(node -e 'const os = require("os"); console.log([...new Set([os.homedir(), os.userInfo().homedir])].filter((h) => h && h.length > 3).join("\n"));')"
         case "$name" in
-          *-win32-*) ;;
+          *-windows-*) ;;
           *)
             mode="$(tar -tvzf "$tarball" "package/$exe")"
             case "$mode" in -rwx*) ;; *) problem "$name: $exe is not executable in the tarball (pack on Linux or macOS)" ;; esac ;;

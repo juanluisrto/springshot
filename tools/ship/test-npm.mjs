@@ -268,7 +268,7 @@ async function testCli() {
       `require(${JSON.stringify(launcher)});`,
     ].join('\n'));
     const r = spawnSync(process.execPath, [wrapper, '--version'], { encoding: 'utf8' });
-    const want = `springshot-${platformValue}-${archValue}`;
+    const want = platformValue === 'win32' ? `springshot-windows-${archValue}` : `springshot-${platformValue}-${archValue}`;
     expect(`${key} looks for ${want}`, r.status === 127 && r.stderr.includes(`"${want}"`) && r.stderr.includes(`npm install ${want}@${version}`), '', `exit ${r.status}: ${r.stderr}`);
   }
 }

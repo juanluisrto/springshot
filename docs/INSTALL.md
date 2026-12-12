@@ -36,7 +36,7 @@ or, without installing anything for good:
 The package `springshot` is a small launcher. The binary comes with it, as
 the one of five optional dependencies that matches your machine
 (`springshot-darwin-arm64`, `springshot-darwin-x64`, `springshot-linux-x64`,
-`springshot-linux-arm64`, `springshot-win32-x64`): the same binaries as in
+`springshot-linux-arm64`, `springshot-windows-x64`): the same binaries as in
 the [release archives](#prebuilt-binaries). There is no install script and
 nothing is downloaded outside npm, so `--ignore-scripts`, a registry mirror
 and an offline cache all work. Node 18 or later. As a development dependency
