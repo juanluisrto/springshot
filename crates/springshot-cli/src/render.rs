@@ -32,10 +32,10 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
     let host = Host { assets: &assets, widgets: &providers, fonts: fonts.clone() };
 
     let (png, rendered) = if args.output.is_some() {
-        let (png, r) = springshot_core::render_png(&scene, &host).map_err(|e| Failure::render(e.to_string()))?;
+        let (png, r) = springshot_core::render_png(&scene, &host).map_err(engine_failure)?;
         (Some(png), r)
     } else {
-        (None, springshot_core::render_svg(&scene, &host).map_err(|e| Failure::render(e.to_string()))?)
+        (None, springshot_core::render_svg(&scene, &host).map_err(engine_failure)?)
     };
 
     for w in rendered.warnings.iter().chain(assets.take_notes().iter()) {
@@ -55,6 +55,15 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
         write_out(path, &png)?;
     }
     Ok(())
+}
+
+/// A scene the engine rejects is exit 3; anything that goes wrong while
+/// laying out or drawing a valid one is exit 4.
+fn engine_failure(e: springshot_core::Error) -> Failure {
+    match e {
+        springshot_core::Error::Json(_) | springshot_core::Error::UnknownDevice(_) => Failure::scene(e.to_string()),
+        _ => Failure::render(e.to_string()),
+    }
 }
 
 fn scene_name(arg: &str) -> &str {

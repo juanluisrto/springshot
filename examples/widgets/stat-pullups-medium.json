@@ -1,6 +1,6 @@
 {
   "title": "Pull-ups",
-  "symbol": "figure",
+  "symbol": "pullup",
   "tint": "green",
   "value": 27,
   "goal": 50,

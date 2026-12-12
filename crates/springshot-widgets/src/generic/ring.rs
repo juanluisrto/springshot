@@ -154,8 +154,10 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         }
         Some((v, tail))
     };
-    let value_text = |x: f32, y: f32, fs: f32, anchor: &str, r: &Ring| -> String {
+    let value_text = |x: f32, y: f32, fs: f32, max_w: f32, anchor: &str, r: &Ring| -> String {
         let Some((v, tail)) = legend_value(r) else { return String::new() };
+        let est = tw(&v, fs, 600) + tw(&tail, fs * 0.68, 600) * 1.06;
+        let fs = if est > max_w { fs * max_w / est } else { fs };
         let a = if anchor == "start" { String::new() } else { format!(r#" text-anchor="{anchor}""#) };
         format!(
             r#"<text x="{}" y="{}" font-family="{}" font-size="{}" font-weight="600" fill="{}" letter-spacing="-0.2"{}>{}<tspan font-size="{}" letter-spacing="0.2">{}</tspan></text>"#,
@@ -193,10 +195,10 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                     let cy = y + row_h / 2.0;
                     o.push_str(&format!(r#"<circle cx="{}" cy="{}" r="4" fill="{}"/>"#, num(lx + 4.0), num(cy), r.tint.fill));
                     o.push_str(&text(lx + 15.0, cy + 4.5, 13.0, 500, th.primary, "start", -0.1, &r.label));
-                    o.push_str(&value_text(w - m, cy + 5.0, 15.0, "end", r));
+                    o.push_str(&value_text(w - m, cy + 5.0, 15.0, w - m - lx - 70.0, "end", r));
                 } else {
                     o.push_str(&text(lx, y + row_h / 2.0 - 4.5, 11.0, 500, th.secondary, "start", 0.1, &r.label));
-                    o.push_str(&value_text(lx, y + row_h / 2.0 + 12.5, 17.0, "start", r));
+                    o.push_str(&value_text(lx, y + row_h / 2.0 + 12.5, 17.0, w - m - lx, "start", r));
                 }
             }
         }
@@ -212,7 +214,7 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                 let x = m + i as f32 * col_w;
                 o.push_str(&format!(r#"<circle cx="{}" cy="{}" r="4" fill="{}"/>"#, num(x + 4.0), num(ly + 8.0), r.tint.fill));
                 o.push_str(&text(x + 13.0, ly + 12.0, 12.0, 500, th.secondary, "start", 0.1, &r.label));
-                o.push_str(&value_text(x, ly + 38.0, 20.0, "start", r));
+                o.push_str(&value_text(x, ly + 38.0, 20.0, col_w - 12.0, "start", r));
             }
         }
     }

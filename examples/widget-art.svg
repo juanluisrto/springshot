@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="wa-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b6cf0"/>
+      <stop offset="1" stop-color="#8fd1ff"/>
+    </linearGradient>
+    <radialGradient id="wa-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c2"/>
+      <stop offset="0.6" stop-color="#ffd84a"/>
+      <stop offset="1" stop-color="#ffd84a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#wa-sky)"/>
+  <circle cx="290" cy="120" r="110" fill="url(#wa-sun)"/>
+  <path d="M0 300C70 240 130 250 190 290C250 230 330 240 400 290V400H0Z" fill="#1f9d63"/>
+  <path d="M0 340C90 290 170 310 240 340C300 310 360 315 400 335V400H0Z" fill="#16794b"/>
+</svg>

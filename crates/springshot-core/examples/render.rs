@@ -29,6 +29,18 @@ fn main() {
     let assets = Dir(scene_path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
     let host = Host { assets: &assets, widgets: &[], fonts: Default::default() };
     let t = std::time::Instant::now();
+    let t = std::time::Instant::now();
+    let svg_ms = springshot_core::render_svg(&scene, &host).map(|_| t.elapsed().as_millis()).unwrap_or(0);
+    if args.iter().any(|a| a == "--profile") {
+        let r = springshot_core::render_svg(&scene, &host).unwrap();
+        let t = std::time::Instant::now();
+        let pm = springshot_kit::render_pixmap(&r.svg, r.scale, &host.fonts).unwrap();
+        eprintln!("raster {} ms", t.elapsed().as_millis());
+        let t = std::time::Instant::now();
+        let _ = pm.encode_png();
+        eprintln!("encode {} ms", t.elapsed().as_millis());
+    }
+    let t = std::time::Instant::now();
     let (png, rendered) = render_png(&scene, &host).unwrap_or_else(|e| fail(&e.to_string()));
     for w in &rendered.warnings {
         eprintln!("warning: {w}");
@@ -38,7 +50,7 @@ fn main() {
         std::fs::write(p, &rendered.svg).unwrap_or_else(|e| fail(&format!("{p}: {e}")));
     }
     eprintln!(
-        "{} ({}x{} pt @{}x, {} ms)",
+        "{} ({}x{} pt @{}x, {} ms total, svg {svg_ms} ms)",
         args[1],
         rendered.width,
         rendered.height,

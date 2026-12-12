@@ -19,7 +19,7 @@
     "bundleId": "com.linear.ios", "appStoreId": 1645587184, "icon": "brands/linear.svg" },
   { "id": "canva", "name": "Canva", "aliases": ["canva design"],
     "bundleId": "com.canva.canvaeditor", "appStoreId": 897446215, "icon": "brands/canva.svg" },
-  { "id": "google-meet", "name": "Meet", "aliases": ["meet", "google meet", "gmeet", "hangouts meet", "duo"],
+  { "id": "google-meet", "name": "Meet", "aliases": ["meet", "google meet", "gmeet", "hangouts meet", "google duo"],
     "bundleId": "com.google.Tachyon", "appStoreId": 1096918571, "icon": "brands/google-meet.svg" },
   { "id": "google-docs", "name": "Docs", "aliases": ["docs", "google docs", "gdocs"],
     "bundleId": "com.google.Docs", "appStoreId": 842842640, "icon": "brands/google-docs.svg" },

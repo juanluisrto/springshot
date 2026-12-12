@@ -10,7 +10,7 @@ struct Track {
     colors: (String, String),
 }
 
-const ART: [(&str, &str); 8] = [
+const ART: [(&str, &str); 9] = [
     ("#FF7A59", "#B5179E"),
     ("#4CC9F0", "#3A0CA3"),
     ("#FFD166", "#EF476F"),
@@ -19,9 +19,10 @@ const ART: [(&str, &str); 8] = [
     ("#90E0EF", "#0077B6"),
     ("#FFBE0B", "#FB5607"),
     ("#B8F2E6", "#5E60CE"),
+    ("#C1F0C8", "#2A9D8F"),
 ];
 
-const DEFAULT_TRACKS: [(&str, &str); 8] = [
+const DEFAULT_TRACKS: [(&str, &str); 9] = [
     ("Golden Hour", "The Daydreams"),
     ("Night Drive", "Neon Harbor"),
     ("Paper Planes", "Lola & the Kites"),
@@ -30,6 +31,7 @@ const DEFAULT_TRACKS: [(&str, &str); 8] = [
     ("Blue Hours", "Ari Lune"),
     ("Daily Mix", "Apple Music"),
     ("Chill Mix", "Apple Music"),
+    ("Lo-Fi Sundays", "Paper Cranes"),
 ];
 
 fn track(v: &Value, i: usize, dark: bool) -> Track {
@@ -150,8 +152,8 @@ pub fn render(params: &Value, ctx: &WidgetCtx) -> WidgetSvg {
             for k in 0..8 {
                 let (tx, ty) = (m + (k % 4) as f32 * step, y0 + (k / 4) as f32 * row_h);
                 tile(&mut b, &mut defs, &id(k + 1), &others[k], tx, ty, ts);
-                b.push_str(&text(tx, ty + ts + 13.0, 11.0, 500, label(ctx), &fit(&others[k].title, 11.0, 500, ts), ""));
-                b.push_str(&text(tx, ty + ts + 25.5, 10.5, 400, secondary(ctx), &fit(&others[k].artist, 10.5, 400, ts), ""));
+                b.push_str(&text(tx, ty + ts + 13.0, 11.0, 500, label(ctx), &fit(&others[k].title, 11.0, 500, ts - 3.0), ""));
+                b.push_str(&text(tx, ty + ts + 25.5, 10.5, 400, secondary(ctx), &fit(&others[k].artist, 10.5, 400, ts - 3.0), ""));
             }
         }
     }

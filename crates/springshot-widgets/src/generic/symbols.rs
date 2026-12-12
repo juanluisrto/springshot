@@ -19,6 +19,11 @@ const FIGURE: &[Part] = &[
     Both("M9.9 12h4.2v4.6H9.9Z", 1.4),
     Stroke("M10.5 16.8l-.6 4.6M13.5 16.8l.6 4.6", 2.1),
 ];
+const STAND: &[Part] = &[
+    Fill("M9.6 4.2a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0Z"),
+    Stroke("M5.2 7.6L12 10.4l6.8-2.8", 2.2),
+    Stroke("M12 10.4v5.4M12 15.6l-3.4 6M12 15.6l3.4 6", 2.2),
+];
 const PERSON: &[Part] = &[
     Fill("M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z"),
     Fill("M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5Z"),
@@ -81,13 +86,14 @@ const CALENDAR: &[Part] = &[
 ];
 
 pub const NAMES: &[&str] = &[
-    "figure", "person", "drop", "book", "dumbbell", "flame", "star", "heart", "check", "moon", "cup", "bolt", "leaf", "coin",
+    "figure", "pullup", "person", "drop", "book", "dumbbell", "flame", "star", "heart", "check", "moon", "cup", "bolt", "leaf", "coin",
     "pencil", "run", "bed", "plus", "minus", "chevron-left", "chevron-right", "circle", "clock", "calendar",
 ];
 
 pub fn glyph(name: &str) -> Option<&'static [Part]> {
     Some(match name.to_ascii_lowercase().as_str() {
-        "figure" | "pullup" | "pull-up" => FIGURE,
+        "figure" => STAND,
+        "pullup" | "pull-up" => FIGURE,
         "person" => PERSON,
         "drop" | "water" => DROP,
         "book" => BOOK,

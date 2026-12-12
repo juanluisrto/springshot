@@ -1,0 +1,17 @@
+{
+  "device": "iphone-17-pro",
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": { "preset": "sunrise" },
+  "statusBar": { "battery": 0.76, "showPercentage": true },
+  "items": [
+    { "widget": { "kind": "image", "src": "widget-art.svg" }, "size": "small", "label": "Photos" },
+    { "widget": { "kind": "color", "color": "#1c1c1e" }, "size": "small", "label": "Fitness" },
+    { "widget": { "kind": "image", "src": "widget-art.svg", "fit": "cover" }, "size": "medium", "label": "Weather" },
+    "photos", "camera", "maps", { "app": "mail", "badge": 12 },
+    { "app": "my-app", "label": "My App" }, "notes", "settings", "clock"
+  ],
+  "dock": ["phone", "safari", "messages", "music"],
+  "pageIndicator": "dots",
+  "pages": 3,
+  "currentPage": 1
+}

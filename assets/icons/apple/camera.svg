@@ -1,45 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
 <linearGradient id="camera-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DEDEE0"/><stop offset="0.5" stop-color="#CBCBCD"/><stop offset="1" stop-color="#B9B9BC"/></linearGradient>
-<linearGradient id="camera-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9A9AC"/><stop offset="1" stop-color="#6C6C70"/></linearGradient>
-<linearGradient id="camera-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34343A"/><stop offset="0.5" stop-color="#1A1A1E"/><stop offset="1" stop-color="#0B0B0D"/></linearGradient>
-<linearGradient id="camera-bezel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050507"/><stop offset="1" stop-color="#26262C"/></linearGradient>
-<radialGradient id="camera-glass" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0A0B14"/><stop offset="0.55" stop-color="#171A2E"/><stop offset="0.85" stop-color="#262B4E"/><stop offset="1" stop-color="#0D0E1A"/></radialGradient>
-<radialGradient id="camera-core" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#04050A"/><stop offset="0.7" stop-color="#0D1020"/><stop offset="1" stop-color="#1C2140"/></radialGradient>
-<radialGradient id="camera-top" cx="0.5" cy="0.35" r="0.65"><stop offset="0" stop-color="#F2F8FF"/><stop offset="0.45" stop-color="#9CC4FF" stop-opacity="0.85"/><stop offset="1" stop-color="#4E7FE0" stop-opacity="0"/></radialGradient>
-<radialGradient id="camera-bot" cx="0.5" cy="0.6" r="0.6"><stop offset="0" stop-color="#A9D0FF" stop-opacity="0.95"/><stop offset="0.5" stop-color="#4C8DF5" stop-opacity="0.7"/><stop offset="1" stop-color="#2B5FD0" stop-opacity="0"/></radialGradient>
+<linearGradient id="camera-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A4A4A7"/><stop offset="1" stop-color="#5E5E62"/></linearGradient>
+<linearGradient id="camera-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252527"/><stop offset="1" stop-color="#1A1A1E"/></linearGradient>
+<radialGradient id="camera-glass" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#191B28"/><stop offset="0.55" stop-color="#191B2A"/><stop offset="0.9" stop-color="#1D2031"/><stop offset="1" stop-color="#15161F"/></radialGradient>
+<radialGradient id="camera-core" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#191B28"/><stop offset="0.8" stop-color="#141521"/><stop offset="1" stop-color="#191B2A"/></radialGradient>
+<linearGradient id="camera-top" x1="0" y1="290" x2="0" y2="545" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9FB7FD"/><stop offset="0.45" stop-color="#8798D0" stop-opacity="0.85"/><stop offset="1" stop-color="#5E6FB0" stop-opacity="0"/></linearGradient>
+<linearGradient id="camera-bot" x1="0" y1="610" x2="0" y2="724" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6471A6"/><stop offset="0.75" stop-color="#C2DAFF"/><stop offset="1" stop-color="#8FB4FF"/></linearGradient>
 <filter id="camera-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
-<filter id="camera-blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="camera-blur2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="camera-blur3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
 <filter id="camera-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.3"/></filter>
-<clipPath id="camera-cg"><circle cx="512" cy="512" r="292"/></clipPath>
-<clipPath id="camera-cc"><circle cx="512" cy="512" r="206"/></clipPath>
+<clipPath id="camera-cg"><circle cx="512" cy="512" r="358"/></clipPath>
+<clipPath id="camera-cc"><circle cx="512" cy="512" r="222"/></clipPath>
 </defs>
 <rect width="1024" height="1024" fill="url(#camera-bg)"/>
 <circle cx="512" cy="512" r="408" fill="url(#camera-rim)" filter="url(#camera-s)"/>
-<circle cx="512" cy="512" r="390" fill="#09090B"/>
-<circle cx="512" cy="512" r="376" fill="url(#camera-bezel)"/>
-<circle cx="512" cy="512" r="306" fill="url(#camera-bezel2)"/>
-<circle cx="512" cy="512" r="292" fill="url(#camera-glass)"/>
+<circle cx="512" cy="512" r="386" fill="url(#camera-bezel)"/>
+<circle cx="512" cy="512" r="358" fill="url(#camera-glass)"/>
 <g clip-path="url(#camera-cg)">
-<g filter="url(#camera-blur)">
-<ellipse cx="512" cy="700" rx="200" ry="74" fill="url(#camera-bot)"/>
-<ellipse cx="372" cy="430" rx="46" ry="92" fill="#B8694A" opacity="0.55" transform="rotate(28 372 430)"/>
-<ellipse cx="660" cy="640" rx="40" ry="80" fill="#B8694A" opacity="0.30" transform="rotate(28 660 640)"/>
+<g filter="url(#camera-blur3)">
+<ellipse cx="512" cy="810" rx="220" ry="50" fill="#3A4C8E" opacity="0.5"/>
+<ellipse cx="512" cy="220" rx="200" ry="44" fill="#353A5C" opacity="0.5"/>
+</g>
+<circle cx="512" cy="512" r="304" fill="none" stroke="#2B2F48" stroke-opacity="0.55" stroke-width="5"/>
+<g fill="none" stroke-linecap="round" filter="url(#camera-blur2)">
+<path d="M321.8 683.3 A256 256 0 0 0 702.2 683.3" stroke="#5B7BD8" stroke-opacity="0.65" stroke-width="16"/>
+<path d="M335.7 754.7 A300 300 0 0 0 688.3 754.7" stroke="#4A63B8" stroke-opacity="0.4" stroke-width="12"/>
 </g>
 </g>
-<circle cx="512" cy="512" r="206" fill="url(#camera-core)"/>
-<circle cx="512" cy="512" r="206" fill="none" stroke="#6F86D8" stroke-opacity="0.28" stroke-width="5"/>
+<circle cx="512" cy="512" r="355" fill="none" stroke="#3B3E47" stroke-width="5"/>
+<circle cx="512" cy="512" r="222" fill="url(#camera-core)"/>
 <g clip-path="url(#camera-cc)">
 <g filter="url(#camera-blur)">
-<path d="M352 392 Q512 280 672 392 Q600 492 512 500 Q424 492 352 392Z" fill="url(#camera-top)"/>
-<ellipse cx="512" cy="668" rx="150" ry="46" fill="url(#camera-bot)"/>
+<path d="M348 376 A204 204 0 0 1 676 376 Q604 474 512 548 Q420 474 348 376Z" fill="url(#camera-top)"/>
+<ellipse cx="368" cy="408" rx="40" ry="96" fill="#B8694A" opacity="0.6" transform="rotate(34 368 408)"/>
+<ellipse cx="670" cy="606" rx="40" ry="90" fill="#B8694A" opacity="0.45" transform="rotate(34 670 606)"/>
+<ellipse cx="512" cy="372" rx="96" ry="58" fill="#F6FFFB" opacity="0.92"/>
 </g>
-<g filter="url(#camera-blur2)">
-<path d="M392 396 Q512 318 632 396 Q580 462 512 468 Q444 462 392 396Z" fill="#EAF3FF" opacity="0.8"/>
-<ellipse cx="512" cy="676" rx="104" ry="24" fill="#CFE4FF" opacity="0.7"/>
+<path d="M340 632 A210 210 0 0 0 684 632 A500 500 0 0 1 340 632Z" fill="url(#camera-bot)" opacity="0.95" filter="url(#camera-blur2)"/>
 </g>
-</g>
-<circle cx="512" cy="512" r="92" fill="#03040A" opacity="0.55" filter="url(#camera-blur)"/>
-<circle cx="512" cy="372" r="20" fill="#FFFFFF" filter="url(#camera-blur2)"/>
-<circle cx="512" cy="512" r="292" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="8"/>
+<circle cx="512" cy="376" r="24" fill="#FFFFFF" filter="url(#camera-blur2)"/>
 </svg>

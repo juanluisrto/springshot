@@ -274,7 +274,7 @@ impl<'a> Cx<'a> {
             Some(uri) => {
                 let bg = params.get("background").and_then(|v| v.as_str()).and_then(wallpaper::hex);
                 let fit = match params.get("fit").and_then(|v| v.as_str()) {
-                    Some("contain") => "xMidYMid meet",
+                    Some("contain") | Some("fit") => "xMidYMid meet",
                     Some("stretch") => "none",
                     _ => "xMidYMid slice",
                 };

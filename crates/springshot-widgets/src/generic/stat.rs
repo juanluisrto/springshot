@@ -14,13 +14,13 @@ fn demo(family: WidgetFamily) -> Value {
             "buttons": [{"type": "stepper", "label": "+1"}]
         }),
         WidgetFamily::Medium => json!({
-            "title": "Pull-ups", "symbol": "figure", "tint": "green", "value": 27, "goal": 50,
+            "title": "Pull-ups", "symbol": "pullup", "tint": "green", "value": 27, "goal": 50,
             "caption": "23 to go today",
             "chart": {"type": "bars", "days": [0, 26, 34, 50, 0, 42, 27]},
             "buttons": ["<", "+6", "+10", {"type": "stepper", "label": "+7"}]
         }),
         WidgetFamily::Large => json!({
-            "title": "Pull-ups", "symbol": "figure", "tint": "green", "value": 27, "goal": 50,
+            "title": "Pull-ups", "symbol": "pullup", "tint": "green", "value": 27, "goal": 50,
             "caption": "23 to go today",
             "chart": {"type": "bars", "days": [0, 26, 34, 50, 0, 42, 27]},
             "heatmap": true,
@@ -597,7 +597,8 @@ fn draw_buttons(o: &mut String, buttons: &[&Value], x: f32, y: f32, w: f32, h: f
             Btn::Dot(l, color) => {
                 let d = 8.0;
                 let sp = 5.0;
-                let k = ((bw - 12.0 - d - sp) / tw(l, fs, 600).max(1.0)).min(1.0);
+                let fs = 14.0f32;
+                let k = ((bw - 18.0 - d - sp) / tw(l, fs, 600).max(1.0)).min(1.0);
                 let fs = fs * k;
                 let total = d + sp + tw(l, fs, 600);
                 let sx = cx - total / 2.0;

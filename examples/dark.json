@@ -1,0 +1,15 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "dark",
+  "now": "2026-12-24T22:07:30",
+  "wallpaper": { "preset": "aurora" },
+  "statusBar": { "battery": 0.34, "charging": true, "signal": 3, "wifi": 2 },
+  "items": [
+    { "widget": { "kind": "color", "color": "#101014" }, "size": "medium", "label": "Music" },
+    "calendar", "clock", "weather", "stocks",
+    "netflix", "discord", { "app": "telegram", "badge": 128 }, "x",
+    "chatgpt", "claude", "github", "notion"
+  ],
+  "dock": ["phone", "safari", "messages", "spotify"],
+  "frame": "black"
+}

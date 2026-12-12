@@ -15,11 +15,11 @@
 <path d="M573 166.1 L577.9 138.2 M687.6 207.9 L701.8 183.2 M781 286.3 L802.8 268 M842 391.9 L868.7 382.2 M863.2 512 L891.6 512 M842 632.1 L868.7 641.8 M781 737.7 L802.8 756 M687.6 816.1 L701.8 840.8 M573 857.9 L577.9 885.8 M451 857.9 L446.1 885.8 M336.4 816.1 L322.2 840.8 M243 737.7 L221.2 756 M182 632.1 L155.3 641.8 M160.8 512 L132.4 512 M182 391.9 L155.3 382.2 M243 286.3 L221.2 268 M336.4 207.9 L322.2 183.2 M451 166.1 L446.1 138.2" stroke="url(#safari-tick)" stroke-width="11" stroke-linecap="round" fill="none"/>
 <g filter="url(#safari-s)">
 <g transform="rotate(45 512 512)">
-<path d="M464 512 L512 880 L560 512Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
-<path d="M512 512 L512 880 L560 512Z" fill="#F4F8FB"/>
-<path d="M462 512 L512 144 L562 512Z" fill="url(#safari-red)" stroke="url(#safari-red)" stroke-width="12" stroke-linejoin="round"/>
+<path d="M468 512 L512 880 L556 512Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+<path d="M512 512 L512 880 L556 512Z" fill="#F4F8FB"/>
+<path d="M467 512 L512 144 L557 512Z" fill="url(#safari-red)" stroke="url(#safari-red)" stroke-width="12" stroke-linejoin="round"/>
 </g>
-<circle cx="512" cy="512" r="56" fill="url(#safari-bulb)"/>
+<circle cx="512" cy="512" r="50" fill="url(#safari-bulb)"/>
 </g>
-<circle cx="512" cy="512" r="23" fill="url(#safari-pin)"/>
+<circle cx="512" cy="512" r="21" fill="url(#safari-pin)"/>
 </svg>

@@ -12,7 +12,7 @@ fn demo() -> Value {
         "title": "Today", "tint": "orange", "count": 5,
         "rows": [
             {"text": "Morning run", "done": true, "value": "7:00"},
-            {"text": "Call the dentist", "value": "10:30"},
+            {"text": "Call dentist", "value": "10:30"},
             {"text": "Buy oat milk"},
             {"text": "Book flights", "value": "Fri"},
             {"text": "Water the plants"},
@@ -68,9 +68,10 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
     let rows = p.get("rows").or_else(|| p.get("items")).and_then(Value::as_array).unwrap_or(&empty);
     let default_style = pstr(p, "style").unwrap_or("circle").to_ascii_lowercase();
     let large = ctx.family == WidgetFamily::Large;
-    let pitch = if large { 27.0 } else { 21.6 };
     let fs = if large { 14.0 } else { 13.0 };
-    let per_col = (((h - m + 4.0 - top) / pitch).floor() as usize).max(1);
+    let avail = h - m + 5.0 - top;
+    let per_col = ((avail / if large { 27.0 } else { 21.6 }).floor() as usize).max(1);
+    let pitch = (avail / per_col as f32).min(30.0);
     let two_col = ctx.family == WidgetFamily::Medium && rows.len() > per_col && p.get("columns").and_then(as_num) != Some(1.0);
     let cols = if two_col { 2 } else { 1 };
     let col_gap = 14.0;
@@ -98,7 +99,7 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         let style = pstr(row, "style").map(|s| s.to_ascii_lowercase()).unwrap_or_else(|| default_style.clone());
         let color = row.get("color").or_else(|| row.get("dot")).map(|c| tint.shade(c)).unwrap_or_else(|| tint.fill.clone());
         let d = if large { 16.0 } else { 14.5 };
-        let mut lx = x0 + d + 8.0;
+        let mut lx = x0 + d + 7.0;
         match style.as_str() {
             "none" => lx = x0,
             "dot" => {
@@ -126,7 +127,7 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
                 }
             }
         }
-        let vw = value.as_ref().map(|v| tw(v, fs - 1.0, 400) + 8.0).unwrap_or(0.0);
+        let vw = value.as_ref().map(|v| tw(v, fs - 1.0, 400) + 5.0).unwrap_or(0.0);
         let label = ellipsize(&label, x1 - lx - vw, fs, 400);
         o.push_str(&text(lx, cy + fs * 0.35, fs, 400, if done { th.secondary } else { th.primary }, "start", -0.1, &label));
         if let Some(v) = &value {

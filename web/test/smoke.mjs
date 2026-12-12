@@ -1,0 +1,354 @@
+// End-to-end smoke test of the playground in headless Chromium.
+//
+//   node web/test/smoke.mjs            (after tools/build-wasm.sh)
+//
+// Serves web/ with `python3 -m http.server`, drives the page with Playwright,
+// and writes screenshots to out/wasm/. Exits non-zero on the first failure.
+// Needs the `playwright` package and its Chromium (not installed by this repo).
+
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const here = dirname(fileURLToPath(import.meta.url));
+const webDir = resolve(here, "..");
+const outDir = resolve(here, "../../out/wasm");
+mkdirSync(outDir, { recursive: true });
+
+let failures = 0;
+function check(ok, what, detail = "") {
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}${detail ? `  (${detail})` : ""}`);
+  if (!ok) failures++;
+}
+
+function freePort() {
+  return new Promise((done, fail) => {
+    const s = createServer();
+    s.on("error", fail);
+    s.listen(0, "127.0.0.1", () => {
+      const { port } = s.address();
+      s.close(() => done(port));
+    });
+  });
+}
+
+async function waitForServer(url) {
+  for (let i = 0; i < 100; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return;
+    } catch {
+      // Not listening yet.
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`server at ${url} did not start`);
+}
+
+function pngSize(buf) {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (!sig.every((b, i) => buf[i] === b)) return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+// Waits until the page has painted a render newer than `after`, with no error showing.
+async function nextRender(page, after) {
+  await page.waitForFunction(
+    (n) => {
+      const img = document.getElementById("shot");
+      return window.__springshot.renders > n && img.complete && img.naturalWidth > 0 && img.src === window.__springshot.last.url;
+    },
+    after,
+    { timeout: 60_000 },
+  );
+  return page.evaluate(() => {
+    const img = document.getElementById("shot");
+    const s = window.__springshot;
+    return {
+      renders: s.renders,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
+      pixelWidth: s.last.pixelWidth,
+      pixelHeight: s.last.pixelHeight,
+      ms: s.last.ms,
+      warnings: s.last.warnings,
+      size: s.last.blob.size,
+      src: img.src,
+    };
+  });
+}
+
+const digest = (page) =>
+  page.evaluate(async () => {
+    const buf = await window.__springshot.last.blob.arrayBuffer();
+    const hash = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  });
+
+const expectedSize = (page, id) =>
+  page.evaluate((id) => {
+    const d = window.__springshot.info.devices.find((d) => d.id === id);
+    return d ? { width: Math.ceil(d.width * d.scale), height: Math.ceil(d.height * d.scale), name: d.name } : null;
+  }, id);
+
+function watch(page, errors, label) {
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(`[${label}] console: ${m.text()}`);
+  });
+  page.on("pageerror", (e) => errors.push(`[${label}] pageerror: ${e.message}`));
+  page.on("requestfailed", (r) => errors.push(`[${label}] request failed: ${r.url()} ${r.failure()?.errorText || ""}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(`[${label}] HTTP ${r.status()}: ${r.url()}`);
+  });
+}
+
+const port = await freePort();
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", webDir], {
+  stdio: "ignore",
+});
+const base = `http://127.0.0.1:${port}/`;
+let browser;
+const errors = [];
+
+try {
+  await waitForServer(base);
+  browser = await chromium.launch();
+
+  // ---------------------------------------------------------- desktop ----
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const page = await desktop.newPage();
+  watch(page, errors, "desktop");
+  const t0 = Date.now();
+  await page.goto(base);
+  let r = await nextRender(page, 0);
+  check(true, "first render appears", `${Date.now() - t0} ms after navigation, render ${Math.round(r.ms)} ms`);
+  check((await page.title()) === "springshot", "page title is springshot");
+  check((await page.locator('a[href="https://github.com/juanluisrto/springshot"]').count()) === 1, "links to the repository");
+
+  const info = await page.evaluate(() => {
+    const i = window.__springshot.info;
+    return {
+      version: i.version,
+      devices: i.devices.length,
+      wallpapers: i.wallpapers.length,
+      apps: i.apps.length,
+      widgetKinds: i.widgetKinds.length,
+      examples: i.examples.length,
+    };
+  });
+  check(
+    info.devices > 0 && info.wallpapers > 0 && info.apps > 0 && info.widgetKinds > 3,
+    "info() lists devices, wallpapers, apps, widget kinds",
+    JSON.stringify(info),
+  );
+  const exampleCount = await page.locator("#example option").count();
+  check(exampleCount >= 1, "example picker is populated", `${exampleCount} entries`);
+
+  // Every example renders without an error.
+  const names = await page.locator("#example option").evaluateAll((os) => os.map((o) => o.value));
+  for (const name of names) {
+    await page.selectOption("#example", name);
+    try {
+      r = await nextRender(page, r.renders);
+      const problem = await page.evaluate(() => window.__springshot.problem);
+      check(!problem, `example "${name}" renders`, problem ? problem.message : `${r.pixelWidth}x${r.pixelHeight}, ${Math.round(r.ms)} ms, ${r.warnings.length} warning(s)`);
+      if (r.warnings.length) console.log(`     warnings: ${r.warnings.join(" | ")}`);
+    } catch {
+      const problem = await page.evaluate(() => window.__springshot.problem);
+      check(false, `example "${name}" renders`, problem ? problem.message : "timed out");
+    }
+  }
+
+  // Known scene, known size.
+  await page.selectOption("#example", "starter");
+  r = await nextRender(page, r.renders);
+  let want = await expectedSize(page, "iphone-17-pro");
+  check(
+    want && r.naturalWidth === want.width && r.naturalHeight === want.height,
+    "starter scene has the device's pixel size",
+    `${r.naturalWidth}x${r.naturalHeight}, expected ${want?.width}x${want?.height}`,
+  );
+  check(r.warnings.length === 0, "starter scene renders without warnings", r.warnings.join(" | "));
+  const lightHash = await digest(page);
+  await page.screenshot({ path: join(outDir, "desktop.png") });
+
+  // A quick control edits the JSON and re-renders.
+  await page.locator('input[name="appearance"][value="dark"]').check({ force: true });
+  r = await nextRender(page, r.renders);
+  const darkHash = await digest(page);
+  const sceneText = await page.inputValue("#scene");
+  check(/"appearance": "dark"/.test(sceneText), "appearance control writes the scene JSON");
+  check(darkHash !== lightHash, "appearance control re-renders different pixels");
+
+  // Another device changes the output size.
+  const other = await page.evaluate(() => {
+    const cur = window.__springshot.info.devices.find((d) => d.id === "iphone-17-pro");
+    const o = window.__springshot.info.devices.find((d) => d.width !== cur.width);
+    return o ? o.id : null;
+  });
+  if (other) {
+    await page.selectOption("#device", other);
+    r = await nextRender(page, r.renders);
+    want = await expectedSize(page, other);
+    check(
+      r.naturalWidth === want.width && r.naturalHeight === want.height,
+      `device control re-renders at the new size (${other})`,
+      `${r.naturalWidth}x${r.naturalHeight}, expected ${want.width}x${want.height}`,
+    );
+    await page.selectOption("#device", "iphone-17-pro");
+    r = await nextRender(page, r.renders);
+  } else {
+    check(true, "device control (skipped: only one device size)");
+  }
+
+  // Wallpaper, style, time, frame and dock controls all reach the scene.
+  const preset = await page.evaluate(() => window.__springshot.info.wallpapers.find((w) => w !== "aurora"));
+  await page.selectOption("#wallpaper", `preset:${preset}`);
+  r = await nextRender(page, r.renders);
+  check((await page.inputValue("#scene")).includes(`"preset": "${preset}"`), "wallpaper control writes the scene JSON");
+
+  await page.locator('input[name="style"][value="ios18"]').check({ force: true });
+  r = await nextRender(page, r.renders);
+  check(/"style": "ios18"/.test(await page.inputValue("#scene")), "style control writes the scene JSON");
+
+  await page.fill("#now", "2026-12-24T18:30");
+  r = await nextRender(page, r.renders);
+  check(/"now": "2026-12-24T18:30:00"/.test(await page.inputValue("#scene")), "time control writes the scene JSON");
+
+  const unframed = { w: r.naturalWidth, h: r.naturalHeight };
+  await page.locator("#frame").check({ force: true });
+  r = await nextRender(page, r.renders);
+  check(/"frame": true/.test(await page.inputValue("#scene")), "frame toggle writes the scene JSON");
+  check(r.naturalWidth > unframed.w && r.naturalHeight > unframed.h, "frame toggle enlarges the image", `${r.naturalWidth}x${r.naturalHeight}`);
+  await page.screenshot({ path: join(outDir, "desktop-frame-dark-scene.png") });
+  await page.locator("#frame").uncheck({ force: true });
+  r = await nextRender(page, r.renders);
+
+  await page.locator("#dock-chips li button").first().click();
+  r = await nextRender(page, r.renders);
+  check((await page.locator("#dock-chips li").count()) === 3, "dock chip removes an app");
+  await page.fill("#dock-add", "notes");
+  await page.press("#dock-add", "Enter");
+  r = await nextRender(page, r.renders);
+  check(/"dock": \[.*"notes"\]/.test(await page.inputValue("#scene")), "dock input adds an app");
+
+  // Live validation: broken JSON is reported with a position and nothing is rendered.
+  const good = await page.inputValue("#scene");
+  await page.fill("#scene", good.replace('"device":', '"device" '));
+  await page.waitForSelector("#problem:not([hidden])");
+  let problem = await page.evaluate(() => window.__springshot.problem);
+  check(problem.source === "JSON" && problem.line === 2, "broken JSON is reported with its line", `${problem.message} @ ${problem.line}:${problem.col}`);
+  check(await page.locator("#controls").isDisabled(), "quick controls are disabled while the JSON is broken");
+
+  // An error from the engine is shown too.
+  await page.fill("#scene", good.replace('"iphone-17-pro"', '"iphone-0"'));
+  await page.waitForFunction(() => window.__springshot.problem && window.__springshot.problem.source === "Scene");
+  problem = await page.evaluate(() => window.__springshot.problem);
+  check(/unknown device/i.test(problem.message), "engine errors are readable", problem.message.slice(0, 80));
+  await page.screenshot({ path: join(outDir, "desktop-error.png") });
+
+  await page.fill("#scene", good);
+  r = await nextRender(page, r.renders);
+  check(await page.locator("#problem").isHidden(), "the error clears when the scene is valid again");
+
+  // Exports.
+  const [pngDownload] = await Promise.all([page.waitForEvent("download"), page.click("#download-png")]);
+  const pngPath = join(outDir, "download.png");
+  await pngDownload.saveAs(pngPath);
+  const png = readFileSync(pngPath);
+  const size = pngSize(png);
+  check(size && size.width === r.naturalWidth && size.height === r.naturalHeight, "Download PNG saves the rendered image", `${pngDownload.suggestedFilename()}, ${size?.width}x${size?.height}, ${png.length} bytes`);
+
+  const [svgDownload] = await Promise.all([page.waitForEvent("download"), page.click("#download-svg")]);
+  const svgPath = join(outDir, "download-flat.svg");
+  await svgDownload.saveAs(svgPath);
+  const flat = readFileSync(svgPath, "utf8");
+  check(flat.trimStart().startsWith("<svg") && !/<text[\s>]/.test(flat), "Download SVG (text as paths) has no <text>", `${flat.length} chars`);
+
+  await page.locator("#flatten").uncheck();
+  const [svgDownload2] = await Promise.all([page.waitForEvent("download"), page.click("#download-svg")]);
+  const svgPath2 = join(outDir, "download.svg");
+  await svgDownload2.saveAs(svgPath2);
+  const live = readFileSync(svgPath2, "utf8");
+  check(live.includes("<svg") && /<text[\s>]/.test(live), "Download SVG (live text) keeps <text>", `${live.length} chars`);
+
+  await desktop.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.click("#copy-svg");
+  await page.waitForFunction(() => document.getElementById("copy-svg").textContent !== "Copy SVG", null, { timeout: 30_000 });
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  check(copied.includes("<svg"), "Copy SVG puts the SVG on the clipboard", `${copied.length} chars`);
+
+  // Assets: add the downloaded PNG, use it as the wallpaper.
+  await page.setInputFiles("#file", pngPath);
+  await page.waitForSelector("#asset-list li");
+  check((await page.locator("#asset-list .asset-name").first().textContent()) === "download.png", "picked files are listed as assets");
+  r = await nextRender(page, r.renders);
+  const before = await digest(page);
+  await page.selectOption("#wallpaper", "image:download.png");
+  r = await nextRender(page, r.renders);
+  check(/"image": "download.png"/.test(await page.inputValue("#scene")), "an asset can be picked as the wallpaper");
+  check((await digest(page)) !== before && r.warnings.length === 0, "the asset is used by the render", r.warnings.join(" | "));
+
+  // Drag and drop goes through the same path.
+  const dt = await page.evaluateHandle(() => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#111"/><circle cx="512" cy="512" r="300" fill="#fff"/></svg>';
+    const d = new DataTransfer();
+    d.items.add(new File([svg], "icon.svg", { type: "image/svg+xml" }));
+    return d;
+  });
+  await page.dispatchEvent("body", "drop", { dataTransfer: dt });
+  await page.waitForFunction(() => document.querySelectorAll("#asset-list li").length === 2);
+  r = await nextRender(page, r.renders);
+  const withIcon = (await page.inputValue("#scene")).replace('{ "app": "photos" }', '{ "app": "custom", "label": "Mine", "icon": "icon.svg" }');
+  await page.fill("#scene", withIcon);
+  r = await nextRender(page, r.renders);
+  check(withIcon.includes("icon.svg") && r.warnings.length === 0, "a dropped file works as a custom app icon", r.warnings.join(" | "));
+  await page.screenshot({ path: join(outDir, "desktop-assets.png") });
+  await desktop.close();
+
+  // -------------------------------------------------- dark colour scheme ----
+  const dark = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  const darkPage = await dark.newPage();
+  watch(darkPage, errors, "dark");
+  await darkPage.goto(base);
+  await nextRender(darkPage, 0);
+  const bg = await darkPage.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check(bg === "rgb(10, 10, 10)", "dark colour scheme is applied", bg);
+  await darkPage.screenshot({ path: join(outDir, "desktop-dark.png") });
+  await dark.close();
+
+  // ------------------------------------------------------ phone width ----
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const mobile = await phone.newPage();
+  watch(mobile, errors, "mobile");
+  await mobile.goto(base);
+  r = await nextRender(mobile, 0);
+  const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check(overflow <= 0, "no horizontal scrolling at 390 px", `overflow ${overflow}px`);
+  const box = await mobile.locator("#shot").boundingBox();
+  check(box && box.width > 150 && box.x >= 0 && box.x + box.width <= 390, "the phone fits a 390 px viewport", `${Math.round(box.width)}x${Math.round(box.height)} css px`);
+  await mobile.screenshot({ path: join(outDir, "mobile.png") });
+  await mobile.screenshot({ path: join(outDir, "mobile-full.png"), fullPage: true });
+  await mobile.locator('input[name="appearance"][value="dark"]').check({ force: true });
+  r = await nextRender(mobile, r.renders);
+  check(true, "controls re-render at phone width", `${Math.round(r.ms)} ms`);
+  await phone.close();
+
+  check(errors.length === 0, "no console errors, page errors or failed requests", errors.join("\n     "));
+} catch (e) {
+  failures++;
+  console.log(`FAIL ${e.stack || e}`);
+  if (errors.length) console.log(`     browser errors:\n     ${errors.join("\n     ")}`);
+} finally {
+  if (browser) await browser.close();
+  server.kill();
+}
+
+console.log(failures ? `\n${failures} check(s) failed` : `\nall checks passed, screenshots in ${outDir}`);
+process.exit(failures ? 1 : 0);
