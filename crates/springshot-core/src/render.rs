@@ -4,9 +4,9 @@
 use springshot_kit::shapes::{continuous_rect, esc, icon_mask, num};
 use springshot_kit::{Appearance, Moment, WidgetCtx, WidgetFamily, WidgetSvg, UI_TEXT};
 
-use crate::device::{find_device, Device, Rect};
+use crate::device::{find_device_for, Device, Rect};
 use crate::layout::{self, Placement};
-use crate::scene::{Foreground, Frame, Item, PageIndicator, Scene, Style};
+use crate::scene::{Foreground, Frame, IconAppearance, Item, PageIndicator, Scene, Style, DEFAULT_TINT};
 use crate::wallpaper::{self, data_uri, Backdrop};
 use crate::{embedded, icons, text, Error, Host, Rendered};
 
@@ -28,6 +28,10 @@ struct Cx<'a> {
     warnings: Vec<String>,
     uid: u32,
     label_fg: &'static str,
+    /// `icons.tint`, normalised.
+    tint: String,
+    /// Tile-luma buckets (in 1/20) whose tint filter is already defined.
+    tint_filters: Vec<i32>,
 }
 
 impl<'a> Cx<'a> {
@@ -125,20 +129,53 @@ impl<'a> Cx<'a> {
         out
     }
 
+    /// The filter that turns an icon whose tile has luma `tile_luma` into
+    /// tint-coloured glyph coverage: alpha grows with the distance (in luma)
+    /// from the tile, so the tile itself becomes transparent and whatever
+    /// stands out from it becomes shades of the tint.
+    fn tint_filter(&mut self, tile_luma: f32) -> String {
+        let q = (tile_luma.clamp(0.0, 1.0) * 20.0).round() as i32;
+        let id = format!("icon-tint-{q}");
+        if !self.tint_filters.contains(&q) {
+            self.tint_filters.push(q);
+            let b = q as f32 / 20.0;
+            let table: Vec<String> = (0..=20)
+                .map(|i| {
+                    // Coverage: none near the tile, full once clearly apart from
+                    // it; then shaded so that what differs most from the tile
+                    // is the strongest tint (keeps detail inside the glyph).
+                    let d = (i as f32 / 20.0 - b).abs();
+                    let t = ((d - 0.06) / 0.22).clamp(0.0, 1.0);
+                    let shade = 0.76 + 0.24 * (d / b.max(1.0 - b)).min(1.0);
+                    num(t * t * (3.0 - 2.0 * t) * shade)
+                })
+                .collect();
+            let ch = |i: usize| num(u8::from_str_radix(&self.tint[i..i + 2], 16).unwrap_or(128) as f32 / 255.0);
+            self.defs.push_str(&format!(
+                r#"<filter id="{id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 {} 0 0 0 0 {} 0 0 0 0 {} 0.3 0.45 0.25 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="{}"/></feComponentTransfer></filter>"#,
+                ch(1),
+                ch(3),
+                ch(5),
+                table.join(" ")
+            ));
+        }
+        id
+    }
+
     /// A single-line label centred on `cx` with its baseline at `y`.
     fn label(&mut self, label: &str, cx: f32, y: f32, max: f32) -> String {
-        if label.trim().is_empty() || !self.scene.labels {
+        // Large icons mode has no labels at all.
+        if label.trim().is_empty() || !self.scene.labels || self.dev.large_icons {
             return String::new();
         }
-        let size = self.dev.label_size;
-        let spacing = -0.1;
-        let shown = text::truncate(label.trim(), size, 500, spacing, max);
+        let (shown, size, spacing) = text::fit_label(label.trim(), self.dev.label_size, 500, max);
         let filter = if self.label_fg == WHITE && self.photo { r#" filter="url(#label-shadow)""# } else { "" };
         format!(
-            r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{}" font-weight="500" letter-spacing="{spacing}" fill="{}"{filter}>{}</text>"#,
+            r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{}" font-weight="500" letter-spacing="{}" fill="{}"{filter}>{}</text>"#,
             num(cx),
             num(y),
             num(size),
+            num(spacing),
             self.label_fg,
             esc(&shown)
         )
@@ -147,8 +184,22 @@ impl<'a> Cx<'a> {
     /// One app icon at (`x`, `y`): shadow, clipped art, glass edge, badge.
     fn icon(&mut self, item: &Item, x: f32, y: f32, with_label: bool) -> String {
         let s = self.dev.icon_size;
-        let appearance = self.scene.appearance;
-        let res = icons::resolve(item, s, &self.now, appearance, self.host, &mut self.warnings);
+        let mode = item.icon_appearance.unwrap_or(self.scene.icons.appearance).resolved(self.scene.appearance);
+        let uid = self.next_id("i");
+        let mut res = icons::resolve(item, s, &self.now, mode, &uid, self.host, &mut self.warnings);
+        if mode == IconAppearance::Tinted {
+            let luma = if res.dark_tile {
+                icons::DARK_TILE_LUMA
+            } else {
+                icons::edge_luma(&res.art, s, self.host).unwrap_or(0.5)
+            };
+            let filter = self.tint_filter(luma);
+            res.art = format!(
+                r##"<rect width="{s}" height="{s}" fill="url(#icon-tint-tile)"/><g filter="url(#{filter})">{}</g>"##,
+                res.art,
+                s = num(s)
+            );
+        }
         let mut out = format!(r#"<g transform="translate({} {})">"#, num(x), num(y));
         if self.ios26 {
             out.push_str(r##"<use xlink:href="#icon-shape" fill="#000" fill-opacity="0.2" transform="translate(0 2.5)" filter="url(#icon-shadow)"/>"##);
@@ -184,7 +235,7 @@ impl<'a> Cx<'a> {
         }
         out.push_str("</g>");
         if with_label {
-            let max = self.dev.col_pitch - 6.0;
+            let max = self.dev.col_pitch - 4.0;
             out.push_str(&self.label(&res.label, x + s / 2.0, y + s + 17.0, max));
         }
         out
@@ -218,7 +269,13 @@ impl<'a> Cx<'a> {
             _ => (bx0 + bx1 - w) / 2.0,
         };
         let y = by0 + ((by1 - by0 - h) / 2.0).min(0.0);
-        let r = if self.ios26 { dev.widget_radius } else { 22.0 };
+        let r = if self.ios26 {
+            dev.widget_radius
+        } else if dev.large_icons {
+            24.0
+        } else {
+            22.0
+        };
         let ctx = WidgetCtx {
             width: w,
             height: h,
@@ -572,10 +629,16 @@ fn battery(x: f32, cy: f32, fg: &str, level: f32, charging: bool, percentage: bo
         fg
     };
     if percentage {
+        // iOS percentage battery: the whole body looks filled, brighter up to
+        // the charge level and dimmer beyond it, with the digits knocked out
+        // in the contrast colour. The dim part stays opaque enough for the
+        // digits to read at any level.
         let contrast = if fg == WHITE { "#000000" } else { "#ffffff" };
         let id = format!("batt-{}", (x * 10.0) as i32);
+        let digits = format!("{}", (level * 100.0).round() as u32);
+        let (fs, ls) = if digits.len() >= 3 { (9.6, -0.5) } else { (10.6, -0.3) };
         out.push_str(&format!(
-            r#"<clipPath id="{id}"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fg}" fill-opacity="0.42"/><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fill}" clip-path="url(#{id})"/><text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="10" font-weight="700" letter-spacing="-0.2" fill="{contrast}">{}</text>"#,
+            r#"<clipPath id="{id}"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fg}" fill-opacity="0.56"/><rect x="{}" y="{}" width="{w}" height="{h}" rx="4" fill="{fill}" clip-path="url(#{id})"/><text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{fs}" font-weight="700" letter-spacing="{ls}" fill="{contrast}">{digits}</text>"#,
             num(x),
             num(y),
             num(w * level),
@@ -584,12 +647,11 @@ fn battery(x: f32, cy: f32, fg: &str, level: f32, charging: bool, percentage: bo
             num(y),
             num(x),
             num(y),
-            num(x + w / 2.0 - if charging { 2.0 } else { 0.0 }),
-            num(cy + 3.6),
-            (level * 100.0).round() as u32,
+            num(x + w / 2.0 + ls / 2.0 - if charging { 2.6 } else { 0.0 }),
+            num(cy + fs * 0.365),
         ));
         if charging {
-            out.push_str(&bolt(x + w - 5.2, cy, 0.62, contrast));
+            out.push_str(&bolt(x + w - 4.6, cy, 0.6, contrast));
         }
     } else {
         out.push_str(&format!(
@@ -644,8 +706,16 @@ fn frame_colors(frame: &Frame) -> (String, String) {
 }
 
 pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
-    let dev = find_device(&scene.device).ok_or_else(|| Error::UnknownDevice(scene.device.clone()))?;
+    let dev = find_device_for(&scene.device, scene.icons.large())
+        .ok_or_else(|| Error::UnknownDevice(scene.device.clone()))?;
     let mut warnings: Vec<String> = embedded::catalog_warnings().to_vec();
+    let tint = match scene.icons.tint.as_deref() {
+        None => DEFAULT_TINT.to_string(),
+        Some(t) => wallpaper::hex(t).unwrap_or_else(|| {
+            warnings.push(format!("\"icons.tint\": \"{t}\" is not a #hex colour; used {DEFAULT_TINT}"));
+            DEFAULT_TINT.to_string()
+        }),
+    };
     let now = match scene.now.as_deref() {
         None => Moment::default(),
         Some(s) => Moment::parse(s).unwrap_or_else(|| {
@@ -708,6 +778,8 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         warnings,
         uid: 0,
         label_fg: WHITE,
+        tint,
+        tint_filters: Vec::new(),
     };
     let grid_area = Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y);
     cx.label_fg = cx.auto_fg(scene.label_color, grid_area, 0.86);
@@ -716,7 +788,7 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
     let s = dev.icon_size;
     cx.defs.push_str(&paint.defs);
     cx.defs.push_str(&format!(
-        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="glass-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
+        r##"<path id="icon-shape" d="{mask}"/><linearGradient id="icon-tint-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#29292b"/><stop offset="1" stop-color="#0d0d0e"/></linearGradient><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="glass-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
         mask = if ios26 { continuous_rect(0.0, 0.0, s, s, s * 0.26) } else { icon_mask(0.0, 0.0, s) }
     ));
 

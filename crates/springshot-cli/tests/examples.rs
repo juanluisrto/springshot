@@ -144,8 +144,8 @@ fn flattened_svg_matches_the_png() {
             .zip(want.data().chunks_exact(4))
             .filter(|(a, b)| a.iter().zip(b.iter()).any(|(x, y)| x.abs_diff(*y) > 24))
             .count();
-        let total = (got.width() * got.height()) as usize;
-        assert!(differing * 5000 < total, "{name}: {differing} of {total} pixels differ between the flattened SVG and the PNG");
+        // Measured: 0 or 1 pixel (path vs glyph anti-aliasing). The id collisions this guards against moved hundreds.
+        assert!(differing <= 64, "{name}: {differing} pixels differ between the flattened SVG and the PNG");
     }
 }
 
@@ -244,4 +244,192 @@ fn image_widget_honours_fit_and_background() {
     assert_eq!(render(""), (0, 0, 255), "cover fills the widget");
     assert_eq!(render(r##","fit":"stretch""##), (0, 0, 255), "stretch fills the widget");
     assert_eq!(render(r##","fit":"contain","background":"#ff0000""##), (255, 0, 0), "contain letterboxes on the background");
+}
+
+fn pixels(png: &Path) -> springshot_kit::tiny_skia::Pixmap {
+    springshot_kit::tiny_skia::Pixmap::decode_png(&std::fs::read(png).unwrap_or_else(|e| panic!("{}: {e}", png.display()))).expect("decode PNG")
+}
+
+/// Number of pixels that differ visibly between two renders of the same size.
+fn differing(a: &Path, b: &Path) -> usize {
+    let (a, b) = (pixels(a), pixels(b));
+    assert_eq!((a.width(), a.height()), (b.width(), b.height()));
+    a.data().chunks_exact(4).zip(b.data().chunks_exact(4)).filter(|(x, y)| x.iter().zip(y.iter()).any(|(p, q)| p.abs_diff(*q) > 24)).count()
+}
+
+/// The icon, wallpaper and status bar flags of `render` reach the picture.
+#[test]
+fn icon_wallpaper_and_status_bar_flags() {
+    let scene = repo().join("examples/home-classic.json");
+    let plain = out_dir().join("flags-plain.png");
+    let out = bin().arg("render").arg(&scene).arg("-o").arg(&plain).output().unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+
+    let png = out_dir().join("flags.png");
+    let svg = out_dir().join("flags.svg");
+    let out = bin()
+        .arg("render")
+        .arg(&scene)
+        .args(["--icon-size", "large", "--icons", "dark", "--battery", "35", "--network", "5G", "--wallpaper-blur", "10", "-o"])
+        .arg(&png)
+        .arg("--svg")
+        .arg(&svg)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    // The engine knows every field these flags set: nothing is reported as unknown or ignored.
+    assert!(!stderr(&out).contains("warning"), "unexpected warnings:\n{}", stderr(&out));
+    assert_eq!(png_size(&std::fs::read(&png).unwrap()), device_pixels("iphone-17-pro"));
+    let svg_text = std::fs::read_to_string(&svg).unwrap();
+    assert!(svg_text.contains(">5G<"), "--network 5G is not drawn in the status bar");
+    assert!(!svg_text.contains(">FaceTime<"), "--icon-size large still draws labels");
+    // Bigger dark icons on a blurred wallpaper: a large part of the screen changes.
+    let changed = differing(&plain, &png);
+    assert!(changed > 100_000, "only {changed} pixels changed");
+
+    // One flag at a time changes the picture too (and only a little of it for the status bar).
+    for (flags, min, max) in [
+        (&["--icons", "dark"][..], 20_000, usize::MAX),
+        (&["--icon-size", "large"], 20_000, usize::MAX),
+        (&["--tint", "ff9500"], 20_000, usize::MAX),
+        (&["--no-labels"], 1_000, 200_000),
+        (&["--wallpaper-dim", "0.5"], 100_000, usize::MAX),
+        (&["--battery", "15"], 50, 20_000),
+        (&["--battery", "62", "--charging"], 50, 20_000),
+        (&["--battery-percentage"], 50, 20_000),
+        (&["--signal", "1"], 50, 20_000),
+        (&["--wifi", "1"], 50, 20_000),
+        (&["--network", "5G"], 50, 20_000),
+        (&["--time", "18:30"], 50, 20_000),
+        (&["--now", "2026-06-09T21:41", "--hour24"], 50, 60_000),
+    ] {
+        let one = out_dir().join("flags-one.png");
+        let out = bin().arg("render").arg(&scene).args(flags).arg("-o").arg(&one).output().unwrap();
+        assert_eq!(out.status.code(), Some(0), "{flags:?}: {}", stderr(&out));
+        assert!(!stderr(&out).contains("warning"), "{flags:?}: {}", stderr(&out));
+        let changed = differing(&plain, &one);
+        assert!((min..=max).contains(&changed), "{flags:?}: {changed} pixels changed, expected {min}..={max}");
+    }
+}
+
+/// `--wallpaper-blur` replaces the blur of a photo wallpaper and keeps the photo.
+#[test]
+fn wallpaper_blur_on_a_photo() {
+    let scene = repo().join("examples/home-photo.json");
+    let render = |blur: &str| {
+        let png = out_dir().join(format!("photo-blur-{blur}.png"));
+        let out = bin().arg("render").arg(&scene).args(["--wallpaper-blur", blur, "-o"]).arg(&png).output().unwrap();
+        assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+        assert!(!stderr(&out).contains("wallpaper"), "the image must survive the merge: {}", stderr(&out));
+        png
+    };
+    let (sharp, soft) = (render("0"), render("12"));
+    let changed = differing(&sharp, &soft);
+    assert!(changed > 100_000, "blur 12 changed only {changed} pixels of the photo");
+}
+
+/// `--wallpaper-blur` / `--wallpaper-dim` on a scene whose wallpaper is the bare-string shorthand.
+#[test]
+fn wallpaper_flags_on_a_string_wallpaper() {
+    let scene = out_dir().join("string-wallpaper.json");
+    std::fs::write(&scene, r#"{"wallpaper":"aurora","items":["phone"]}"#).unwrap();
+    let plain = out_dir().join("string-wallpaper.png");
+    let blurred = out_dir().join("string-wallpaper-blur.png");
+    let out = bin().arg("render").arg(&scene).arg("-o").arg(&plain).output().unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+    let out = bin().arg("render").arg(&scene).args(["--wallpaper-blur", "20", "--wallpaper-dim", "0.4", "-o"]).arg(&blurred).output().unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert!(!stderr(&out).contains("warning"), "the preset must survive the merge: {}", stderr(&out));
+    assert!(differing(&plain, &blurred) > 100_000);
+}
+
+/// Out-of-range and malformed flag values are usage errors (exit 2) that name the flag; nothing is written.
+#[test]
+fn flag_ranges_are_checked() {
+    let scene = repo().join("examples/home-classic.json");
+    let png = out_dir().join("never-flags.png");
+    for flags in [
+        &["--battery", "101"][..],
+        &["--battery", "-1"],
+        &["--battery", "full"],
+        &["--signal", "5"],
+        &["--wifi", "4"],
+        &["--wallpaper-blur", "-3"],
+        &["--wallpaper-blur", "1000"],
+        &["--wallpaper-dim", "1.5"],
+        &["--icons", "sepia"],
+        &["--icon-size", "huge"],
+        &["--tint", "orange"],
+        &["--icons", "dark", "--tint", "ff9500"],
+        &["--time", ""],
+        &["--network", ""],
+    ] {
+        let out = bin().arg("render").arg(&scene).args(flags).arg("-o").arg(&png).output().unwrap();
+        assert_eq!(out.status.code(), Some(2), "{flags:?}: {}", stderr(&out));
+        assert!(stderr(&out).contains(flags[flags.len() - 2]), "{flags:?}: the error should name the flag:\n{}", stderr(&out));
+        assert!(!png.exists(), "{flags:?} wrote a PNG");
+    }
+}
+
+/// Cached App Store artwork never replaces the drawn icon of an Apple app
+/// (the store's Music icon is another design); `--icons-dir` still does, and
+/// third-party apps keep using the cache.
+#[test]
+fn cached_artwork_does_not_replace_apple_icons() {
+    let dir = out_dir().join("apple-artwork");
+    let cache = dir.join("cache");
+    let cached_icons = cache.join("springshot").join("icons");
+    let mine = dir.join("mine");
+    std::fs::create_dir_all(&cached_icons).unwrap();
+    std::fs::create_dir_all(&mine).unwrap();
+    // A red square stands in for downloaded artwork.
+    let red = dir.join("red.png");
+    let out = bin().args(["widget", "color", "--bare", "--params", r##"{"color":"#ff0000"}"##, "-o"]).arg(&red).output().unwrap();
+    assert!(out.status.success(), "{}", stderr(&out));
+    for id in ["music", "calendar", "mail"] {
+        std::fs::copy(&red, cached_icons.join(format!("{id}.png"))).unwrap();
+    }
+    std::fs::copy(&red, mine.join("music.png")).unwrap();
+
+    let apple = dir.join("apple.json");
+    std::fs::write(&apple, r#"{"items":["music","calendar","mail"],"dock":["music"]}"#).unwrap();
+    let brand = dir.join("brand.json");
+    std::fs::write(&brand, r#"{"items":["spotify"]}"#).unwrap();
+    let render = |scene: &Path, name: &str, cache_home: &Path, icons_dir: Option<&Path>| {
+        let png = dir.join(name);
+        let mut c = bin();
+        c.env("XDG_CACHE_HOME", cache_home).arg("render").arg(scene).arg("-o").arg(&png);
+        if let Some(d) = icons_dir {
+            c.arg("--icons-dir").arg(d);
+        }
+        let out = c.output().unwrap();
+        assert!(out.status.success(), "{name}: {}", stderr(&out));
+        png
+    };
+    let empty = dir.join("no-cache");
+
+    let drawn = render(&apple, "apple-drawn.png", &empty, None);
+    let cached = render(&apple, "apple-cached.png", &cache, None);
+    assert_eq!(differing(&drawn, &cached), 0, "cached store artwork replaced an Apple app's drawn icon");
+    let explicit = render(&apple, "apple-explicit.png", &cache, Some(&mine));
+    assert!(differing(&drawn, &explicit) > 10_000, "--icons-dir artwork for an Apple app was ignored");
+
+    std::fs::copy(&red, cached_icons.join("spotify.png")).unwrap();
+    let brand_drawn = render(&brand, "brand-drawn.png", &empty, None);
+    let brand_cached = render(&brand, "brand-cached.png", &cache, None);
+    assert!(differing(&brand_drawn, &brand_cached) > 5_000, "cached artwork for a third-party app was not used");
+}
+
+/// `icons fetch` leaves Apple's own apps alone by default, without touching the network.
+#[test]
+fn fetch_skips_apple_apps() {
+    let dir = out_dir().join("fetch-apple");
+    let out = bin().args(["icons", "fetch", "mail", "music", "--dir"]).arg(&dir).output().unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    // Mail is on the App Store and could be fetched; Music is not there at all. Neither is downloaded.
+    assert!(stdout.lines().any(|l| l.starts_with("skip") && l.contains("mail") && l.contains("--include-apple")), "{stdout}\n{}", stderr(&out));
+    assert!(stdout.lines().any(|l| l.starts_with("skip") && l.contains("music")), "{stdout}\n{}", stderr(&out));
+    assert!(!dir.join("mail.png").exists());
+    assert!(stdout.contains("0 fetched, 0 failed, 2 skipped"), "{stdout}");
 }

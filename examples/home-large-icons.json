@@ -1,0 +1,24 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "icons": { "size": "large" },
+  "wallpaper": { "preset": "ember" },
+  "pageIndicator": "dots",
+  "pages": 4,
+  "items": [
+    "facetime", "calendar", "photos", "camera",
+    {
+      "widget": {
+        "kind": "weather", "city": "Lisbon", "temp": 22, "condition": "partly-cloudy",
+        "conditionText": "Partly Cloudy", "high": 26, "low": 17, "unit": "C"
+      },
+      "size": "small", "label": "Weather"
+    },
+    { "app": "mail", "badge": 16 }, "notes",
+    "reminders", "clock",
+    "news", "tv", "podcasts", "app-store",
+    "maps", "health", "wallet", "settings"
+  ],
+  "dock": ["phone", "safari", { "app": "messages", "badge": 2 }, "music"]
+}

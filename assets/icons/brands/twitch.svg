@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs>
-<linearGradient id="twitch-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9650FF"/><stop offset="1" stop-color="#8C42FB"/></linearGradient>
+<linearGradient id="twitch-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9549FF"/><stop offset="1" stop-color="#8F44FE"/></linearGradient>
 </defs>
 <rect width="1024" height="1024" fill="url(#twitch-bg)"/>
 <path d="M333.2 180.4L205.477 308.123L205.477 767.877L358.739 767.877L358.739 895.6L486.461 767.877L588.616 767.877L818.523 538L818.523 180.4Z" fill="#000000"/>

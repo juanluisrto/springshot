@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="instagram-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<linearGradient id="instagram-dark-glyph" x1="190" y1="880" x2="840" y2="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD600"/><stop offset="0.25" stop-color="#FF7A00"/><stop offset="0.5" stop-color="#FF0069"/><stop offset="0.75" stop-color="#D300C5"/><stop offset="1" stop-color="#7638FA"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#instagram-dark-tile)"/>
+<g fill="none" stroke="url(#instagram-dark-glyph)" stroke-width="60">
+<rect x="161" y="161" width="702" height="702" rx="176"/>
+<circle cx="512" cy="512" r="161"/>
+<circle cx="714" cy="310" r="44" fill="url(#instagram-dark-glyph)" stroke="none"/>
+</g>
+</svg>

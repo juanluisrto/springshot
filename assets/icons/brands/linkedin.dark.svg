@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="linkedin-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient><linearGradient id="linkedin-dark-ink" x1="0" y1="190" x2="0" y2="834" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5AAEFA"/><stop offset="1" stop-color="#2F8DE6"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#linkedin-dark-tile)"/>
+<path d="M837.962 833.487L703.037 833.487L703.037 622.064C703.037 571.647 702.012 506.766 632.727 506.766C562.379 506.766 551.635 561.625 551.635 618.343L551.635 833.487L416.709 833.487L416.709 398.72L546.32 398.72L546.32 457.982L548.066 457.982C566.175 423.814 610.214 387.748 676.006 387.748C812.716 387.748 838 477.723 838 594.843L838 833.487ZM264.32 339.229C220.889 339.229 186 304.074 186 260.833C186 217.63 220.927 182.513 264.32 182.513C307.6 182.513 342.679 217.63 342.679 260.833C342.679 304.074 307.562 339.229 264.32 339.229ZM331.973 833.487L196.668 833.487L196.668 398.72L331.973 398.72L331.973 833.487Z" fill="url(#linkedin-dark-ink)"/>
+</svg>

@@ -8,6 +8,7 @@ mod flatten;
 mod icons;
 mod list;
 mod net;
+mod overrides;
 mod render;
 mod widget;
 
@@ -96,6 +97,48 @@ impl StyleArg {
     }
 }
 
+/// `--icons`: which variant of every app icon is drawn (`icons.appearance`).
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum IconsArg {
+    /// The normal icons
+    Light,
+    /// The dark variants
+    Dark,
+    /// Light or dark, following the appearance
+    Auto,
+    /// One-colour glyphs on dark tiles (see --tint)
+    Tinted,
+}
+
+impl IconsArg {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            IconsArg::Light => "light",
+            IconsArg::Dark => "dark",
+            IconsArg::Auto => "auto",
+            IconsArg::Tinted => "tinted",
+        }
+    }
+}
+
+/// `--icon-size`: the Home Screen icon size switch (`icons.size`).
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum IconSizeArg {
+    /// Normal icons with labels
+    Regular,
+    /// Bigger icons, no labels
+    Large,
+}
+
+impl IconSizeArg {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            IconSizeArg::Regular => "regular",
+            IconSizeArg::Large => "large",
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum SizeArg {
     Small,
@@ -129,8 +172,50 @@ pub struct RenderArgs {
     #[arg(long, value_name = "ISO")]
     pub now: Option<String>,
     /// Override the wallpaper: a preset id, a #hex colour, or an image file
-    #[arg(long, value_name = "PRESET|IMAGE")]
+    #[arg(long, value_name = "PRESET|IMAGE", help_heading = "Wallpaper")]
     pub wallpaper: Option<String>,
+    /// Blur the wallpaper by this many points (0 = sharp), like the iOS "Blur" option
+    #[arg(long, value_name = "PT", value_parser = overrides::parse_blur, allow_negative_numbers = true, help_heading = "Wallpaper")]
+    pub wallpaper_blur: Option<f64>,
+    /// Darken the wallpaper: 0 (not at all) to 1 (black)
+    #[arg(long, value_name = "0..1", value_parser = overrides::parse_dim, allow_negative_numbers = true, help_heading = "Wallpaper")]
+    pub wallpaper_dim: Option<f64>,
+    /// Icon theme: light, dark, auto (follows the appearance) or tinted
+    #[arg(long, value_enum, value_name = "THEME", hide_possible_values = true, help_heading = "Icons")]
+    pub icons: Option<IconsArg>,
+    /// Icon size: regular (with labels) or large (bigger icons, no labels)
+    #[arg(long, value_enum, value_name = "SIZE", hide_possible_values = true, help_heading = "Icons")]
+    pub icon_size: Option<IconSizeArg>,
+    /// Tint colour for tinted icons, e.g. '#ff9500' or ff9500 (implies --icons tinted)
+    #[arg(long, value_name = "#HEX", value_parser = overrides::parse_tint, help_heading = "Icons")]
+    pub tint: Option<String>,
+    /// Draw no labels under icons and widgets
+    #[arg(long, help_heading = "Icons")]
+    pub no_labels: bool,
+    /// Status bar time text, e.g. 9:41 (only the text; --now moves the clock everywhere)
+    #[arg(long, value_name = "TEXT", value_parser = overrides::parse_label, help_heading = "Status bar")]
+    pub time: Option<String>,
+    /// 24-hour status bar clock: 21:41 instead of 9:41
+    #[arg(long, help_heading = "Status bar")]
+    pub hour24: bool,
+    /// Battery level: a percentage 0-100 (35, 35%) or a fraction 0-1 (0.35). 20% or less is red
+    #[arg(long, value_name = "LEVEL", value_parser = overrides::parse_battery, allow_negative_numbers = true, help_heading = "Status bar")]
+    pub battery: Option<f64>,
+    /// Show the battery as charging (green, with a bolt)
+    #[arg(long, help_heading = "Status bar")]
+    pub charging: bool,
+    /// Show the percentage inside the battery
+    #[arg(long, help_heading = "Status bar")]
+    pub battery_percentage: bool,
+    /// Cellular signal bars, 0-4
+    #[arg(long, value_name = "0..4", value_parser = clap::value_parser!(u8).range(0..=4), allow_negative_numbers = true, help_heading = "Status bar")]
+    pub signal: Option<u8>,
+    /// Wi-Fi strength, 0-3 (0 hides the Wi-Fi symbol)
+    #[arg(long, value_name = "0..3", value_parser = clap::value_parser!(u8).range(0..=3), allow_negative_numbers = true, help_heading = "Status bar")]
+    pub wifi: Option<u8>,
+    /// Cellular network name shown instead of Wi-Fi, e.g. 5G or LTE (sets Wi-Fi to 0 unless --wifi is given)
+    #[arg(long, value_name = "TEXT", value_parser = overrides::parse_label, help_heading = "Status bar")]
+    pub network: Option<String>,
     /// Draw the device frame (optionally a colour: --frame=silver)
     #[arg(long, value_name = "COLOR", num_args = 0..=1, require_equals = true, default_missing_value = "true")]
     pub frame: Option<String>,
@@ -157,10 +242,10 @@ enum IconsCommand {
 pub struct FetchArgs {
     /// App ids from the catalog (see `springshot list apps`)
     pub apps: Vec<String>,
-    /// Every catalog app that is on the App Store
+    /// Every catalog app that is on the App Store, except Apple's own (see --include-apple)
     #[arg(long)]
     pub all: bool,
-    /// App Store storefront (two-letter country code)
+    /// App Store storefront to ask first (two-letter country code); us, es, gb, de, fr are tried after it
     #[arg(long, default_value = "us")]
     pub country: String,
     /// Artwork size in pixels
@@ -169,6 +254,10 @@ pub struct FetchArgs {
     /// Where to save (default: the user icon cache, see `springshot icons dirs`)
     #[arg(long, value_name = "DIR")]
     pub dir: Option<PathBuf>,
+    /// Also fetch Apple's own apps (Mail, Music ...). Their drawn icons are used
+    /// by default; render takes fetched ones only from --icons-dir
+    #[arg(long)]
+    pub include_apple: bool,
     /// Fetch the first App Store search hit for this name (needs --as)
     #[arg(long, value_name = "NAME")]
     pub search: Option<String>,

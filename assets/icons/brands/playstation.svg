@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs>
-<linearGradient id="playstation-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B84F0"/><stop offset="0.5" stop-color="#0362D6"/><stop offset="1" stop-color="#0A3B9E"/></linearGradient>
-<radialGradient id="playstation-hl" cx="0.5" cy="0.0" r="0.8"><stop offset="0" stop-color="#3FA5FF" stop-opacity="0.55"/><stop offset="1" stop-color="#0B84F0" stop-opacity="0"/></radialGradient>
+<linearGradient id="playstation-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0080F2"/><stop offset="0.5" stop-color="#005EC8"/><stop offset="1" stop-color="#003B9C"/></linearGradient>
+<radialGradient id="playstation-hl" cx="0.5" cy="0.0" r="0.8"><stop offset="0" stop-color="#3FA5FF" stop-opacity="0.3"/><stop offset="1" stop-color="#0B84F0" stop-opacity="0"/></radialGradient>
 <linearGradient id="playstation-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F3F8FF"/><stop offset="1" stop-color="#B9D6FF"/></linearGradient>
 </defs>
 <rect width="1024" height="1024" fill="url(#playstation-bg)"/>

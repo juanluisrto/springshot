@@ -16,6 +16,8 @@ pub struct FsAssets {
     base: PathBuf,
     /// Directories searched for `appicon://<id>`, in order.
     icon_dirs: Vec<PathBuf>,
+    /// `--icons-dir`: the only place artwork for Apple's own apps is taken from.
+    explicit_icons_dir: Option<PathBuf>,
     allow_net: bool,
     http: Mutex<Option<Http>>,
     /// Things the user should hear about (blocked URLs, failed downloads).
@@ -26,6 +28,7 @@ impl FsAssets {
     pub fn new(base: PathBuf, icons_dir: Option<PathBuf>, allow_net: bool) -> FsAssets {
         FsAssets {
             icon_dirs: icon_search_dirs(icons_dir.as_deref(), Some(&base)),
+            explicit_icons_dir: icons_dir,
             base,
             allow_net,
             http: Mutex::new(None),
@@ -64,7 +67,11 @@ impl FsAssets {
         if id.is_empty() || id.contains(['/', '\\']) || id.starts_with('.') {
             return None;
         }
-        for dir in &self.icon_dirs {
+        // Apple's own apps keep the engine's drawn icon: what the App Store
+        // has for them is often another design. Cached store artwork is
+        // ignored for them; a file the user put in --icons-dir is not.
+        let dirs: &[PathBuf] = if crate::catalog::is_apple_id(id) { self.explicit_icons_dir.as_slice() } else { &self.icon_dirs };
+        for dir in dirs {
             for ext in ICON_EXTS {
                 if let Ok(bytes) = std::fs::read(dir.join(format!("{id}.{ext}"))) {
                     return Some(bytes);
@@ -212,6 +219,33 @@ mod tests {
         assert!(assets.load("missing.png").is_none());
         assert!(assets.load("https://example.invalid/x.png").is_none());
         assert_eq!(assets.take_notes().len(), 1);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// Cached App Store artwork never replaces the drawn icon of an Apple
+    /// app; a file in `--icons-dir` does.
+    #[test]
+    fn apple_apps_only_take_artwork_from_the_explicit_dir() {
+        let dir = std::env::temp_dir().join(format!("springshot-apple-{}", std::process::id()));
+        // The cache next to the scene file: one of the implicit lookup places.
+        let cache = dir.join(local_icon_dir());
+        let explicit = dir.join("mine");
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::create_dir_all(&explicit).unwrap();
+        std::fs::write(cache.join("music.png"), b"store music").unwrap();
+        std::fs::write(cache.join("mail.png"), b"store mail").unwrap();
+        std::fs::write(cache.join("spotify.png"), b"store spotify").unwrap();
+        std::fs::write(explicit.join("mail.png"), b"my mail").unwrap();
+
+        let cached_only = FsAssets::new(dir.clone(), None, false);
+        assert!(cached_only.load("appicon://music").is_none(), "cached artwork must not replace the drawn Music icon");
+        assert!(cached_only.load("appicon://mail").is_none());
+        assert_eq!(cached_only.load("appicon://spotify").unwrap(), b"store spotify");
+
+        let with_dir = FsAssets::new(dir.clone(), Some(explicit.clone()), false);
+        assert_eq!(with_dir.load("appicon://mail").unwrap(), b"my mail");
+        assert!(with_dir.load("appicon://music").is_none(), "only --icons-dir counts for Apple apps");
+        assert_eq!(with_dir.load("appicon://spotify").unwrap(), b"store spotify");
         std::fs::remove_dir_all(&dir).ok();
     }
 }

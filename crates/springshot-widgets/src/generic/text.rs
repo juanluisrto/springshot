@@ -169,7 +169,7 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
         if lines.len() > max_lines {
             lines.truncate(max_lines);
             if let Some(last) = lines.last_mut() {
-                let cut = last.trim_end_matches(|c: char| c == '.' || c == ',' || c == ' ' || c == '\u{2026}');
+                let cut = last.trim_end_matches(['.', ',', ' ', '\u{2026}']);
                 *last = ellipsize(&format!("{cut}\u{2026}"), inner_w, fs, weight);
             }
         }

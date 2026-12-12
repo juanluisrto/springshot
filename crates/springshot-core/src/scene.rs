@@ -65,6 +65,10 @@ pub struct Scene {
     /// (a real screenshot does not show the hardware cut-out).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dynamic_island: Option<bool>,
+    /// Home Screen icon mode: size (regular with labels / large without) and
+    /// appearance (light / dark / auto / tinted).
+    #[serde(default, skip_serializing_if = "Icons::is_default")]
+    pub icons: Icons,
 }
 
 impl Default for Scene {
@@ -86,6 +90,7 @@ impl Default for Scene {
             label_color: Foreground::Auto,
             labels: true,
             dynamic_island: None,
+            icons: Icons::default(),
         }
     }
 }
@@ -108,6 +113,121 @@ pub enum Style {
     Ios26,
     /// Flat icons, frosted dock.
     Ios18,
+}
+
+/// Home Screen icon size (the iOS 18+ "Small" / "Large" switch).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum IconSize {
+    /// Normal icons with labels (default).
+    #[default]
+    #[serde(alias = "small", alias = "normal")]
+    Regular,
+    /// Bigger icons on a tighter grid, no labels.
+    Large,
+}
+
+/// Which variant of each app icon is drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum IconAppearance {
+    /// The normal (light) icons (default).
+    #[default]
+    #[serde(alias = "default")]
+    Light,
+    /// Dark variants where the embedded set has one.
+    Dark,
+    /// Follows the scene `appearance`.
+    #[serde(alias = "automatic")]
+    Auto,
+    /// Monochrome glyphs in `tint` on a near-black tile.
+    Tinted,
+}
+
+/// Default `icons.tint`.
+pub const DEFAULT_TINT: &str = "#4f8cff";
+
+/// `{"size": .., "appearance": .., "tint": "#rrggbb"}`. A bare string is
+/// shorthand: `"large"` / `"regular"` set the size, `"light"` / `"dark"` /
+/// `"auto"` / `"tinted"` the appearance, `"#rrggbb"` is tinted with that colour.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", try_from = "IconsRepr")]
+pub struct Icons {
+    pub size: IconSize,
+    pub appearance: IconAppearance,
+    /// Tint colour for `"tinted"`; default [`DEFAULT_TINT`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tint: Option<String>,
+}
+
+impl Icons {
+    pub fn is_default(&self) -> bool {
+        *self == Icons::default()
+    }
+
+    pub fn large(&self) -> bool {
+        self.size == IconSize::Large
+    }
+}
+
+impl IconAppearance {
+    /// Resolves `Auto` against the system appearance; never returns `Auto`.
+    pub fn resolved(self, system: Appearance) -> IconAppearance {
+        match self {
+            IconAppearance::Auto => match system {
+                Appearance::Dark => IconAppearance::Dark,
+                Appearance::Light => IconAppearance::Light,
+            },
+            other => other,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum IconsRepr {
+    Name(String),
+    Full(IconsFull),
+}
+
+#[derive(Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+struct IconsFull {
+    size: IconSize,
+    appearance: IconAppearance,
+    tint: Option<String>,
+}
+
+impl TryFrom<IconsRepr> for Icons {
+    type Error = String;
+
+    fn try_from(r: IconsRepr) -> Result<Self, String> {
+        match r {
+            IconsRepr::Full(f) => Ok(Icons { size: f.size, appearance: f.appearance, tint: f.tint }),
+            IconsRepr::Name(s) => {
+                let key = s.trim().to_ascii_lowercase();
+                let mut icons = Icons::default();
+                match key.as_str() {
+                    "large" => icons.size = IconSize::Large,
+                    "regular" | "small" | "normal" => {}
+                    "light" | "default" => {}
+                    "dark" => icons.appearance = IconAppearance::Dark,
+                    "auto" | "automatic" => icons.appearance = IconAppearance::Auto,
+                    "tinted" => icons.appearance = IconAppearance::Tinted,
+                    k if k.starts_with('#') => {
+                        icons.appearance = IconAppearance::Tinted;
+                        icons.tint = Some(key.clone());
+                    }
+                    _ => {
+                        return Err(format!(
+                            "unknown icons mode \"{s}\" (expected regular, large, light, dark, auto, tinted or an object)"
+                        ))
+                    }
+                }
+                Ok(icons)
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -310,6 +430,9 @@ pub struct Item {
     /// Pin to `[column, row]` (0-based) instead of flowing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[u32; 2]>,
+    /// Overrides `icons.appearance` for this app.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon_appearance: Option<IconAppearance>,
 }
 
 #[derive(Deserialize)]
@@ -329,6 +452,7 @@ struct ItemFull {
     icon: Option<String>,
     badge: Option<Badge>,
     at: Option<[u32; 2]>,
+    icon_appearance: Option<IconAppearance>,
 }
 
 impl From<ItemRepr> for Item {
@@ -343,6 +467,7 @@ impl From<ItemRepr> for Item {
                 icon: f.icon,
                 badge: f.badge,
                 at: f.at,
+                icon_appearance: f.icon_appearance,
             },
         }
     }

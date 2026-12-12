@@ -10,3 +10,35 @@ pub fn apps() -> &'static [App] {
 pub fn find(id: &str) -> Option<&'static App> {
     springshot_core::find_app(id)
 }
+
+/// True for Apple's own apps (the `assets/catalog/apple-*.json` fragments:
+/// their drawn icons live under `assets/icons/apple/`). The App Store artwork
+/// for these is often another design than the icon on the Home Screen, so the
+/// engine's drawn icon is the one to show.
+pub fn is_apple(app: &App) -> bool {
+    app.icon.as_deref().is_some_and(|i| i.starts_with("apple/")) || app.bundle_id.as_deref().is_some_and(|b| b.starts_with("com.apple."))
+}
+
+/// Apple apps the engine draws itself from the scene's date and time; they
+/// have no catalog entry.
+const ENGINE_DRAWN: &[&str] = &["calendar", "clock"];
+
+/// [`is_apple`] for a canonical app id; false for ids the catalog does not know.
+pub fn is_apple_id(id: &str) -> bool {
+    ENGINE_DRAWN.contains(&id) || apps().iter().find(|a| a.id == id).is_some_and(is_apple)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn apple_apps_are_told_apart() {
+        for id in ["music", "mail", "phone", "safari", "calendar", "clock", "settings"] {
+            assert!(is_apple_id(id), "{id} is an Apple app");
+        }
+        for id in ["whatsapp", "spotify", "instagram", "google-calendar", "not-in-the-catalog"] {
+            assert!(!is_apple_id(id), "{id} is not an Apple app");
+        }
+    }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="twitch-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#twitch-dark-bg)"/>
+<path d="M333.2 180.4L205.477 308.123L205.477 767.877L358.739 767.877L358.739 895.6L486.461 767.877L588.616 767.877L818.523 538L818.523 180.4Z" fill="#9146FF"/>
+<path d="M767.416 512.461L665.261 614.616L563.077 614.616L473.677 704.016L473.677 614.616L358.739 614.616L358.739 231.477L767.416 231.477Z" fill="#FFFFFF"/>
+<path d="M499.216 320.877L550.323 320.877L550.323 474.139L499.216 474.139ZM639.723 320.877L690.8 320.877L690.8 474.139L639.723 474.139Z" fill="#9146FF"/>
+</svg>

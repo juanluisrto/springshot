@@ -14,11 +14,11 @@ pub mod scene;
 pub mod text;
 mod wallpaper;
 
-pub use device::{devices, find_device, Device, Rect, Size};
+pub use device::{devices, find_device, find_device_for, large_devices, Device, Rect, Size};
 pub use embedded::{catalog, find_app, AppInfo};
 pub use scene::{
-    Badge, Foreground, Frame, Gradient, GradientStop, Item, PageIndicator, Scene, StatusBar, Style, Wallpaper,
-    WidgetSpec,
+    Badge, Foreground, Frame, Gradient, GradientStop, IconAppearance, IconSize, Icons, Item, PageIndicator, Scene,
+    StatusBar, Style, Wallpaper, WidgetSpec, DEFAULT_TINT,
 };
 pub use springshot_kit::{Appearance, Fonts, Moment, WidgetFamily, WidgetProvider};
 pub use wallpaper::wallpapers;
@@ -169,5 +169,120 @@ mod tests {
             assert!(d.grid_y + 5.0 * d.row_pitch + d.icon_size + 20.0 < d.dock.y, "{}", d.id);
         }
         assert!(find_device("iPhone 16 Pro").is_some());
+    }
+
+    #[test]
+    fn icons_field_defaults_and_shorthands() {
+        // Absent: regular size, light appearance, no tint; not serialized.
+        let scene = Scene::from_json("{}").unwrap();
+        assert_eq!(scene.icons, Icons { size: IconSize::Regular, appearance: IconAppearance::Light, tint: None });
+        assert!(!scene.to_json().contains("\"icons\""));
+        // Partial objects keep the other defaults.
+        let scene = Scene::from_json(r#"{"icons": {"size": "large"}}"#).unwrap();
+        assert_eq!((scene.icons.size, scene.icons.appearance), (IconSize::Large, IconAppearance::Light));
+        assert!(scene.icons.large());
+        let scene = Scene::from_json(r##"{"icons": {"appearance": "tinted", "tint": "#ff9f0a"}}"##).unwrap();
+        assert_eq!((scene.icons.size, scene.icons.appearance), (IconSize::Regular, IconAppearance::Tinted));
+        assert_eq!(scene.icons.tint.as_deref(), Some("#ff9f0a"));
+        let back = Scene::from_json(&scene.to_json()).unwrap();
+        assert_eq!(back.icons, scene.icons);
+        // Bare strings.
+        let icons = |s: &str| Scene::from_json(&format!(r#"{{"icons": "{s}"}}"#)).unwrap().icons;
+        assert_eq!(icons("large").size, IconSize::Large);
+        assert_eq!(icons("dark").appearance, IconAppearance::Dark);
+        assert_eq!(icons("auto").appearance, IconAppearance::Auto);
+        assert_eq!(icons("#00ff88"), Icons { size: IconSize::Regular, appearance: IconAppearance::Tinted, tint: Some("#00ff88".into()) });
+        assert!(Scene::from_json(r#"{"icons": "huge"}"#).is_err());
+        assert!(Scene::from_json(r#"{"icons": {"size": "huge"}}"#).is_err());
+        // "auto" follows the system appearance.
+        assert_eq!(IconAppearance::Auto.resolved(Appearance::Dark), IconAppearance::Dark);
+        assert_eq!(IconAppearance::Auto.resolved(Appearance::Light), IconAppearance::Light);
+        assert_eq!(IconAppearance::Tinted.resolved(Appearance::Light), IconAppearance::Tinted);
+        // Per-item override.
+        let scene = Scene::from_json(r#"{"items": [{"app": "mail", "iconAppearance": "dark"}, "notes"]}"#).unwrap();
+        assert_eq!(scene.items[0].icon_appearance, Some(IconAppearance::Dark));
+        assert_eq!(scene.items[1].icon_appearance, None);
+    }
+
+    #[test]
+    fn large_mode_fits_six_rows_and_has_no_labels() {
+        assert_eq!(devices().len(), large_devices().len());
+        for (d, l) in devices().iter().zip(large_devices()) {
+            assert_eq!(d.id, l.id);
+            assert!(l.large_icons && !d.large_icons);
+            assert_eq!((l.columns, l.rows), (4, 6));
+            assert!((l.icon_size - 1.275 * d.icon_size).abs() < 0.01, "{}", l.id);
+            // Four columns, symmetric margins, icons do not touch.
+            let right = l.grid_x + 3.0 * l.col_pitch + l.icon_size;
+            assert!((l.width - right - l.grid_x).abs() < 0.01, "{}", l.id);
+            assert!(l.grid_x > 15.0 && l.col_pitch - l.icon_size > 12.0, "{}", l.id);
+            // Six rows end above the page dots; the status bar stays clear.
+            let bottom = l.grid_y + 5.0 * l.row_pitch + l.icon_size;
+            assert!(bottom + 20.0 < l.dock.y - 46.0, "{}", l.id);
+            assert!(l.grid_y > l.island.y + l.island.h + 20.0, "{}", l.id);
+            // Widgets are exact blocks of cells.
+            assert!((l.widget_small.w - (l.col_pitch + l.icon_size)).abs() < 0.01);
+            assert!((l.widget_small.h - (l.row_pitch + l.icon_size)).abs() < 0.01);
+            assert!((l.widget_medium.w - (3.0 * l.col_pitch + l.icon_size)).abs() < 0.01);
+            assert!((l.widget_large.h - (3.0 * l.row_pitch + l.icon_size)).abs() < 0.01);
+            // The dock holds four large icons without overlap, inside the screen.
+            for ios26 in [true, false] {
+                let (rect, _, xs) = l.dock_layout(ios26, 4);
+                assert!(xs[0] > rect.x + 8.0 && xs[3] + l.icon_size < rect.x + rect.w - 8.0, "{}", l.id);
+                assert!(xs[1] - xs[0] > l.icon_size + 4.0, "{}", l.id);
+                assert!(rect.y + rect.h < l.height - 8.0 && rect.h > l.icon_size + 20.0);
+            }
+            assert!(std::ptr::eq(d.large(), l));
+            assert!(std::ptr::eq(find_device_for(d.id, true).unwrap(), l));
+        }
+        // Measured on 440x956 (docs/METRICS.md): icon 81.5, pitch 103.5, small widget 185, dock 411 x 117.
+        let l = find_device_for("iphone-17-pro-max", true).unwrap();
+        assert!((l.icon_size - 81.5).abs() < 0.5 && (l.col_pitch - 103.5).abs() < 0.5);
+        assert!((l.grid_x - 23.5).abs() < 1.0 && (l.grid_y - 94.0).abs() < 0.5);
+        assert!((l.widget_small.w - 185.0).abs() < 1.0);
+        assert!((l.dock.w - 411.0).abs() < 1.0 && (l.dock.h - 117.0).abs() < 1.0 && (l.dock.x - 14.3).abs() < 0.1);
+
+        // A full page (24 apps) renders on every device, with no label text.
+        let apps: Vec<String> = (0..24).map(|i| if i % 2 == 0 { "\"photos\"".into() } else { format!("\"app{i}\"") }).collect();
+        for d in devices() {
+            let json = format!(
+                r#"{{"device": "{}", "icons": {{"size": "large"}}, "items": [{}], "dock": ["phone", "safari", "messages", "music"]}}"#,
+                d.id,
+                apps.join(",")
+            );
+            let out = render_svg(&Scene::from_json(&json).unwrap(), &Host::bare()).unwrap();
+            assert!(!out.svg.contains(">Photos<") && !out.svg.contains(">App1<"), "{}", d.id);
+            assert!((out.width, out.height) == (d.width, d.height));
+            let regular = render_svg(&Scene::from_json(&json.replace("large", "regular")).unwrap(), &Host::bare()).unwrap();
+            assert!(regular.svg.contains(">Photos<"), "{}", d.id);
+        }
+        // Widget labels are hidden too.
+        let scene = Scene::from_json(
+            r#"{"icons": "large", "items": [{"widget": {"kind": "color"}, "size": "medium", "label": "My Widget"}]}"#,
+        )
+        .unwrap();
+        assert!(!render_svg(&scene, &Host::bare()).unwrap().svg.contains("My Widget"));
+    }
+
+    #[test]
+    fn repeated_icons_emit_unique_ids() {
+        let scene = Scene::from_json(
+            r##"{"icons": {"appearance": "tinted"}, "items": ["calendar", "calendar", "clock", "clock", "zzz", "zzz", "photos", "notes"],
+                "dock": ["calendar", "zzz"], "statusBar": {"showPercentage": true}}"##,
+        )
+        .unwrap();
+        for mode in ["tinted", "dark", "light"] {
+            let mut scene = scene.clone();
+            scene.icons.appearance = serde_json::from_str(&format!("\"{mode}\"")).unwrap();
+            let svg = render_svg(&scene, &Host::bare()).unwrap().svg;
+            let mut ids: Vec<&str> = svg.split(" id=\"").skip(1).filter_map(|s| s.split('"').next()).collect();
+            let n = ids.len();
+            ids.sort();
+            ids.dedup();
+            assert_eq!(ids.len(), n, "duplicate ids in {mode} mode");
+            assert_eq!(svg.matches("dyn-cal-").count() >= 6, true);
+            let (png, _) = render_png(&scene, &Host::bare()).unwrap();
+            assert_eq!(&png[1..4], b"PNG");
+        }
     }
 }

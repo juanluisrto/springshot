@@ -141,6 +141,60 @@ mod tests {
         check("ring", &json!({"value": 6, "goal": 8, "label": "Glasses", "tint": "blue", "center": {"value": "6", "label": "of 8"}}));
     }
 
+    /// Every `<rect>` stays inside the card (catches rows running off the bottom).
+    fn rects_inside(svg: &str, w: f32, h: f32) -> bool {
+        svg.match_indices("<rect ").all(|(i, _)| {
+            let tag = &svg[i..i + svg[i..].find('>').unwrap()];
+            let attr = |k: &str| {
+                tag.find(&format!(" {k}=\"")).map(|j| {
+                    let v = &tag[j + k.len() + 3..];
+                    v[..v.find('"').unwrap()].parse::<f32>().unwrap()
+                })
+            };
+            let (x, y) = (attr("x").unwrap_or(0.0), attr("y").unwrap_or(0.0));
+            x + attr("width").unwrap_or(0.0) <= w + 0.5 && y + attr("height").unwrap_or(0.0) <= h + 0.5
+        })
+    }
+
+    #[test]
+    fn odd_params_stay_bounded() {
+        // A huge numeric day count must not allocate per unit.
+        let huge = json!({"value": 1, "goal": 2, "chart": {"type": "squares", "days": [300000000u64, 1, [1, 2, 3, 4, 5, 6, 7, 8, 9]]}});
+        check("stat", &huge);
+        // Many heatmap weeks: only the recent ones that fit are drawn.
+        let weeks: Vec<Value> = (0..30).map(|_| json!([1, 0, 1, 0, 1, 0, 1])).collect();
+        let heat = json!({"value": 27, "goal": 50, "caption": "x", "heatmap": {"weeks": weeks}, "history": ["One", "Two", null, 5], "buttons": ["+1", null, {}]});
+        check("stat", &heat);
+        let c = ctx(WidgetFamily::Large, Appearance::Light);
+        let svg = render("stat", &heat, &c).unwrap().unwrap();
+        assert!(rects_inside(&svg.body, c.width, c.height));
+        // No collapsed or negative type in a crowded small button row.
+        let crowded = json!({"value": 1234567, "goal": 2000000, "unit": "steps", "buttons": ["<", "+6", "+10", {"type": "stepper", "label": "+7"}]});
+        let dots = json!({"value": 3, "buttons": [{"label": "Brazilian jiu-jitsu", "dot": "dark"}, {"label": "Kickboxing", "dot": true}, {"label": "Run", "dot": "#00F"}, {"symbol": "plus"}]});
+        for p in [&crowded, &dots] {
+            check("stat", p);
+            for family in [WidgetFamily::Small, WidgetFamily::Medium] {
+                let svg = render("stat", p, &ctx(family, Appearance::Light)).unwrap().unwrap();
+                assert!(!svg.body.contains("font-size=\"-"), "negative font size");
+            }
+        }
+        let small = render("stat", &crowded, &ctx(WidgetFamily::Small, Appearance::Light)).unwrap().unwrap();
+        assert!(small.body.contains(">+7<") && !small.body.contains(">+10<"));
+        check("countdown", &json!({"date": "9999-12-31", "unit": "sleeps"}));
+        check("ring", &json!({"rings": [0.5, {"label": "A very long ring label indeed", "value": 123456, "goal": 100, "unit": "kilometres"}, {"progress": -3}]}));
+        check("list", &json!({"rows": [null, 5, {"text": "A really long row label that must be truncated", "value": "with a long value too"}, {"text": ""}]}));
+    }
+
+    #[test]
+    fn long_words_wrap_and_truncate_once() {
+        let lines = util::wrap("Supercalifragilisticexpialidocious-and-then-some ok", 120.0, 14.0, 600);
+        assert!(lines.len() > 2 && lines.iter().all(|l| util::tw(l, 14.0, 600) <= 120.0), "{lines:?}");
+        let p = json!({"text": "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty.", "footnote": "x"});
+        let svg = render("text", &p, &ctx(WidgetFamily::Small, Appearance::Light)).unwrap().unwrap();
+        assert_eq!(svg.body.matches('\u{2026}').count(), 1);
+        check("text", &p);
+    }
+
     #[test]
     fn bad_params_are_errors() {
         let c = ctx(WidgetFamily::Small, Appearance::Light);

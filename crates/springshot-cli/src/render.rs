@@ -21,7 +21,7 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
     // 2. Patch the JSON with the command-line overrides, then parse.
     let mut json: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| Failure::scene(format!("{}: invalid JSON: {e}", scene_name(&args.scene))))?;
-    apply_overrides(&mut json, args)?;
+    crate::overrides::apply_overrides(&mut json, args)?;
     let scene = Scene::from_json(&json.to_string()).map_err(|e| Failure::scene(format!("{}: {e}", scene_name(&args.scene))))?;
 
     // 3. Render.
@@ -111,38 +111,6 @@ pub fn write_stdout(bytes: &[u8]) -> Result<(), Failure> {
     }
 }
 
-fn apply_overrides(json: &mut serde_json::Value, args: &RenderArgs) -> Result<(), Failure> {
-    let Some(scene) = json.as_object_mut() else {
-        return Err(Failure::scene("a scene is a JSON object ({\"device\": ..., \"items\": [...]})"));
-    };
-    if let Some(d) = &args.device {
-        check_device(d)?;
-        scene.insert("device".into(), d.clone().into());
-    }
-    if let Some(a) = args.appearance {
-        scene.insert("appearance".into(), a.as_str().into());
-    }
-    if let Some(s) = args.style {
-        scene.insert("style".into(), s.as_str().into());
-    }
-    if let Some(now) = &args.now {
-        check_now(now)?;
-        scene.insert("now".into(), now.clone().into());
-    }
-    if let Some(w) = &args.wallpaper {
-        scene.insert("wallpaper".into(), wallpaper_override(w)?);
-    }
-    if let Some(f) = &args.frame {
-        let v = match f.as_str() {
-            "true" | "on" | "yes" => serde_json::Value::Bool(true),
-            "false" | "off" | "no" => serde_json::Value::Bool(false),
-            colour => colour.into(),
-        };
-        scene.insert("frame".into(), v);
-    }
-    Ok(())
-}
-
 pub fn check_device(id: &str) -> Result<&'static springshot_core::Device, Failure> {
     springshot_core::find_device(id).ok_or_else(|| {
         let ids: Vec<&str> = springshot_core::devices().iter().map(|d| d.id).collect();
@@ -152,30 +120,6 @@ pub fn check_device(id: &str) -> Result<&'static springshot_core::Device, Failur
 
 pub fn check_now(now: &str) -> Result<Moment, Failure> {
     Moment::parse(now).ok_or_else(|| Failure::usage(format!("--now {now:?}: expected YYYY-MM-DDTHH:MM[:SS], e.g. 2026-06-09T09:41")))
-}
-
-/// A preset id, a `#hex` colour, or an image file (relative to the working
-/// directory, since it comes from the command line and not from the scene).
-fn wallpaper_override(value: &str) -> Result<serde_json::Value, Failure> {
-    let presets = springshot_core::wallpapers();
-    if presets.iter().any(|p| *p == value) {
-        return Ok(serde_json::json!({ "preset": value }));
-    }
-    if value.starts_with('#') {
-        return Ok(serde_json::json!({ "color": value }));
-    }
-    if value.starts_with("http://") || value.starts_with("https://") || value.starts_with("data:") {
-        return Ok(serde_json::json!({ "image": value }));
-    }
-    let path = Path::new(value);
-    if path.is_file() {
-        let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
-        return Ok(serde_json::json!({ "image": abs.to_string_lossy() }));
-    }
-    Err(Failure::usage(format!(
-        "--wallpaper {value:?} is neither a preset nor an image file; presets: {}",
-        presets.join(", ")
-    )))
 }
 
 /// Embedded Inter, plus every `--font-dir`, `SPRINGSHOT_FONT_DIR` (a path

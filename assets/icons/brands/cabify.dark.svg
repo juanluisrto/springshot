@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="cabify-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+<clipPath id="cabify-dark-x"><path d="M1000 240H1400V700H1000Z"/></clipPath>
+<clipPath id="cabify-dark-c"><path d="M0 0H400V323H262V379H400V700H0Z"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#cabify-dark-tile)"/>
+<g transform="translate(0 256) scale(0.7314)"><g fill="none" stroke="#9D7BFF" stroke-width="55"><circle cx="221" cy="350" r="88" stroke-width="50" clip-path="url(#cabify-dark-c)"/><circle cx="465" cy="350" r="88" stroke-width="50"/><path d="M550.5 237V463"/><circle cx="711" cy="350" r="88" stroke-width="50"/><path d="M625.5 157V463"/><path d="M880.5 240V463"/><path d="M990 463V247A64 64 0 0 1 1054 183H1076"/><path d="M932 266H1074"/><g clip-path="url(#cabify-dark-x)"><path d="M1093.8 210L1182.5 411.6"/><path d="M1271.2 210L1147 492C1134 521 1106 526 1076 512"/></g></g><circle cx="880.5" cy="184" r="31" fill="#9D7BFF"/></g>
+</svg>

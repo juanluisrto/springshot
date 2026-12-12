@@ -31,6 +31,10 @@ Errors go to stderr as `error: ...`, warnings as `warning: ...`. A warning
 never changes the exit code: an unknown app or a missing image is drawn as a
 placeholder and reported.
 
+Output on stdout can be piped into a command that stops reading early
+(`springshot list apps | head -3`): a closed pipe ends the command quietly
+with exit 0.
+
 ## `springshot render`
 
     springshot render <scene.json|-> -o <out.png> [--svg <out.svg>] [--flatten-text]
@@ -43,7 +47,7 @@ placeholder and reported.
 | `<scene>` | Scene file, or `-` to read the scene from stdin. |
 | `-o, --output <out.png>` | PNG to write, at the device's pixel size (3x). `-` writes to stdout. Missing parent directories are created. |
 | `--svg <out.svg>` | Also write the single SVG document the PNG is rasterized from. `-o` may be left out when `--svg` is given. |
-| `--flatten-text` | With `--svg`: convert all text to paths, so the SVG looks the same in any viewer without the fonts. |
+| `--flatten-text` | With `--svg`: convert all text to paths, so the SVG looks the same in any viewer without the fonts. The file is rewritten in a normalized form: embedded SVG images (icons, wallpaper, widget art) are inlined with their own id prefix (`n0-`, `n1-`, ...), so ids differ from the plain `--svg` output; the picture is the same. |
 | `--device <id>` | Override the scene's `device` (`springshot list devices`). |
 | `--appearance light\|dark` | Override the scene's `appearance`. |
 | `--style ios26\|ios18` | Override the scene's `style` (Liquid Glass or the flatter iOS 18 look). |
@@ -219,6 +223,13 @@ backdrop at 3x. Handy for iterating on widget parameters without a whole scene.
 
     # Preview how your own app's widget image will be cropped
     springshot widget image --size medium --params '{"src":"my-widget.png"}' -o out/mine.png
+    # ... or letterboxed on a colour instead of cropped
+    springshot widget image --size medium --params '{"src":"my-widget.png","fit":"contain","background":"#101014"}' -o out/mine.png
+
+The engine's own kinds take the same parameters as in a scene
+(`docs/SCENE.md`): `image` / `svg` read `src`, `fit` (`cover` by default,
+`contain`, `stretch`) and `background` (`#hex`); `color` reads `color`
+(default white, `#1c1c1e` with `--appearance dark`).
 
 `src` paths in `--params` resolve against the params file's directory
 (the working directory for inline JSON and stdin).

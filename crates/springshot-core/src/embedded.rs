@@ -66,7 +66,7 @@ fn load() -> &'static Catalog {
         }
         // Icons that exist without a catalog entry still get one.
         for (group, name, _) in FILES.iter() {
-            if (*group == "apple" || *group == "brands") && name.ends_with(".svg") {
+            if (*group == "apple" || *group == "brands") && name.ends_with(".svg") && !name.ends_with(".dark.svg") {
                 let id = name.trim_end_matches(".svg").to_string();
                 if !apps.iter().any(|a| a.id == id) {
                     apps.push(AppInfo {
@@ -134,6 +134,25 @@ pub fn embedded_icon(id: &str) -> Option<&'static [u8]> {
     }
     let id = info.map(|a| a.id.as_str()).unwrap_or(&key);
     let name = format!("{id}.svg");
+    file("apple", &name).or_else(|| file("brands", &name))
+}
+
+/// The embedded Dark variant of an app's icon (`<id>.dark.svg` next to the
+/// light file), if the set has one.
+pub fn embedded_icon_dark(id: &str) -> Option<&'static [u8]> {
+    let key = normalize(id);
+    let info = find_app(id);
+    if let Some(path) = info.and_then(|a| a.icon.as_deref()) {
+        if let Some((group, name)) = path.split_once('/') {
+            if let Some((stem, ext)) = name.rsplit_once('.') {
+                if let Some(b) = file(group, &format!("{stem}.dark.{ext}")) {
+                    return Some(b);
+                }
+            }
+        }
+    }
+    let id = info.map(|a| a.id.as_str()).unwrap_or(&key);
+    let name = format!("{id}.dark.svg");
     file("apple", &name).or_else(|| file("brands", &name))
 }
 

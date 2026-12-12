@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="bumble-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bumble-dark-tile)"/>
+<polygon points="189.3,514.0 349.0,230.0 675.0,230.0 834.7,514.0 675.0,798.0 349.0,798.0" fill="#FFC629" stroke="#FFC629" stroke-width="108" stroke-linejoin="round"/>
+<rect x="388" y="308" width="248" height="96" rx="48" fill="#1E1E1E"/><rect x="280" y="466" width="464" height="96" rx="48" fill="#1E1E1E"/><rect x="412" y="624" width="200" height="96" rx="48" fill="#1E1E1E"/>
+</svg>

@@ -22,7 +22,8 @@ deploys as-is with no build step on the host.
     tools/build-wasm.sh
 
 The script builds `crates/springshot-wasm` for `wasm32-unknown-unknown` in
-release mode, runs `wasm-bindgen --target web --out-dir web/pkg`, runs
+release mode with WebAssembly SIMD (`SPRINGSHOT_WASM_SIMD=0` turns it off for
+engines older than Chrome 91 / Firefox 89 / Safari 16.4), runs `wasm-bindgen --target web --out-dir web/pkg`, runs
 `wasm-opt -O3` when binaryen is on `PATH`, and regenerates `web/examples.js`
 (needs `python3`). The `wasm-bindgen` CLI version must match the crate's
 `wasm-bindgen` dependency exactly; the script checks it.
@@ -30,7 +31,7 @@ release mode, runs `wasm-bindgen --target web --out-dir web/pkg`, runs
 Re-run it after changing the engine, the widgets, an icon, a wallpaper or
 anything under `examples/`, and commit the result.
 
-The `.wasm` is about 11.7 MB (4.4 MB gzipped, less with brotli): most of it
+The `.wasm` is about 12 MB (4.4 MB gzipped, less with brotli): most of it
 is the embedded Inter fonts and the icon set.
 
 ## Serve locally
@@ -77,9 +78,8 @@ column; errors from the engine (unknown device, item that does not fit) come
 back from the worker.
 
 Each edit is rendered twice in the worker: a preview at 1 pixel per point
-(about a third of a second), then the real screenshot at the device scale (3x,
-a couple of seconds, since resvg runs single-threaded in WebAssembly without
-SIMD). A full-size render still running when the scene changes is cancelled by
+(a quarter of a second), then the real screenshot at the device scale (3x,
+one to two seconds: resvg runs single-threaded in WebAssembly). A full-size render still running when the scene changes is cancelled by
 replacing the worker; the compiled module is shared, so that is cheap.
 
 Files dropped on the page (or picked) become assets, kept in memory only. A

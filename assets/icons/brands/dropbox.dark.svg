@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="dropbox-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient><linearGradient id="dropbox-dark-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B8BFF"/><stop offset="1" stop-color="#0061FF"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#dropbox-dark-tile)"/><g transform="translate(188.0 188.0) scale(27.0)"><path d="M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z" fill="url(#dropbox-dark-ink)"/></g>
+</svg>

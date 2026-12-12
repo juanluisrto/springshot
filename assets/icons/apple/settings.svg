@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-<linearGradient id="settings-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BCC2"/><stop offset="0.5" stop-color="#989BA2"/><stop offset="1" stop-color="#777A82"/></linearGradient>
+<linearGradient id="settings-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ACACB1"/><stop offset="0.5" stop-color="#87878C"/><stop offset="1" stop-color="#606065"/></linearGradient>
 <linearGradient id="settings-g" x1="0" y1="120" x2="0" y2="904" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#EEEFF2"/><stop offset="1" stop-color="#CFD1D7"/></linearGradient>
 <linearGradient id="settings-g2" x1="0" y1="244" x2="0" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7F7F9"/><stop offset="1" stop-color="#C3C5CC"/></linearGradient>
 <linearGradient id="settings-well" x1="0" y1="150" x2="0" y2="874" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5E6168"/><stop offset="1" stop-color="#7E8188"/></linearGradient>

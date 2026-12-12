@@ -10,6 +10,7 @@
 # Needs: cargo with the wasm32-unknown-unknown target, wasm-bindgen-cli 0.2.130
 # (the version pinned in crates/springshot-wasm/Cargo.toml), python3.
 # wasm-opt (binaryen) is used when it is on PATH.
+# SPRINGSHOT_WASM_SIMD=0 turns WebAssembly SIMD off (on by default).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,7 +28,15 @@ if [ "$have" != "$BINDGEN_VERSION" ]; then
   exit 1
 fi
 
-echo "==> cargo build (wasm32-unknown-unknown, release)"
+# WebAssembly SIMD roughly halves the render time (tiny-skia uses it) and every
+# current browser has it (Chrome 91, Firefox 89, Safari 16.4).
+# SPRINGSHOT_WASM_SIMD=0 builds without it for older engines.
+if [ "${SPRINGSHOT_WASM_SIMD:-1}" != "0" ]; then
+  export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="${CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS:-} -C target-feature=+simd128"
+  echo "==> cargo build (wasm32-unknown-unknown, release, simd128)"
+else
+  echo "==> cargo build (wasm32-unknown-unknown, release, no SIMD)"
+fi
 cargo build -p springshot-wasm --target wasm32-unknown-unknown --release
 
 wasm="target/wasm32-unknown-unknown/release/springshot_wasm.wasm"
@@ -38,7 +47,7 @@ wasm-bindgen --target web --remove-name-section --remove-producers-section --out
 out="web/pkg/springshot_wasm_bg.wasm"
 if command -v wasm-opt >/dev/null 2>&1; then
   echo "==> wasm-opt -O3"
-  wasm-opt -O3 -o "$out.opt" "$out"
+  wasm-opt -O3 --enable-simd --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals -o "$out.opt" "$out"
   mv "$out.opt" "$out"
 else
   echo "==> wasm-opt not found, skipped"

@@ -29,7 +29,7 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `device` | string | `"iphone-17-pro"` | Device id (table below). Case-insensitive; spaces/underscores count as dashes. Unknown id is an error. |
-| `appearance` | `"light"` \| `"dark"` | `"light"` | System appearance: glass tints and what widgets receive in `ctx.appearance`. App icons (including the dynamic Calendar) stay in their Light variant, as on iOS with Light icons. |
+| `appearance` | `"light"` \| `"dark"` | `"light"` | System appearance: glass tints and what widgets receive in `ctx.appearance`. App icons stay in their Light variant unless `icons.appearance` says otherwise (`"auto"` follows this field), as on iOS with Light icons. |
 | `style` | `"ios26"` \| `"ios18"` | `"ios26"` | `ios26`: Liquid Glass (clear dock with specular rim, icon edge highlight and contact shadow, glass Search pill). `ios18`: flat icons, frosted dock (heavy blur, light tint), no rims. |
 | `now` | string `YYYY-MM-DDTHH:MM[:SS]` | `"2026-06-09T09:41:00"` | The moment shown: status bar time, Calendar and Clock icons, widgets. No time zones. An unparsable value falls back to the default with a warning. |
 | `statusBar` | object | see below | Status bar contents. |
@@ -39,7 +39,8 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | `pageIndicator` | `"search"` \| `"dots"` \| `"none"` | `"search"` | What sits above the dock: the glass Search pill, or page dots. |
 | `pages` | integer | `1` | Number of dots when `pageIndicator` is `"dots"`. |
 | `currentPage` | integer (0-based) | `0` | The highlighted dot. |
-| `labels` | bool | `true` | Draw app and widget labels. |
+| `icons` | object \| string | `{"size": "regular", "appearance": "light"}` | Icon mode: regular with labels or large without, and light / dark / auto / tinted icons. See "Icons". |
+| `labels` | bool | `true` | Draw app and widget labels. Large icons mode never draws them. |
 | `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.86). The Search pill follows the labels (near-black text on light glass). White labels get a soft shadow on photo/preset wallpapers. |
 | `frame` | bool \| string | `false` | `true` or a colour draws a generic phone bezel around the screen on a transparent canvas. Colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, or `#hex`. The output grows by 16 pt on every side. |
 | `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radius (transparent corners). |
@@ -64,6 +65,61 @@ screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
 
 Every device has a 4-column x 6-row grid plus the dock.
 
+## Icons
+
+The two iOS Home Screen icon sizes and the icon appearance, as in the
+"Customize" sheet (Small / Large, Light / Dark / Automatic / Tinted).
+
+```json
+{ "icons": { "size": "large", "appearance": "dark" } }
+```
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `size` | `"regular"` \| `"large"` | `"regular"` | `regular`: normal icons with a label under each app and widget. `large`: bigger icons and **no labels**. `"small"` is accepted for `regular`. |
+| `appearance` | `"light"` \| `"dark"` \| `"auto"` \| `"tinted"` | `"light"` | Which variant of each app icon is drawn. `auto` = `dark` when the scene `appearance` is `"dark"`, else `light`. |
+| `tint` | `#rrggbb` | `"#4f8cff"` | Tint colour, only used by `"tinted"`. A bad colour falls back to the default with a warning. |
+
+A bare string is shorthand: `"icons": "large"` (or `"regular"`) sets the size,
+`"dark"` / `"light"` / `"auto"` / `"tinted"` the appearance, and `"#ff9f0a"`
+means tinted with that colour. Any other string is an error. Without the
+field every scene renders exactly as before.
+
+**Large mode** (`size: "large"`) is a different layout, still 4 columns x 6
+rows and a 4-app dock (numbers for 440x956 from `docs/METRICS.md`, measured;
+the other devices are scaled by the same rules):
+
+* icon = 1.275 x the regular icon (76.5 / 79.1 / 81.6 pt on 393 / 402 / 420-440 wide);
+  badges scale with it;
+* side margin : gap between icons = 24 : 22, so four columns fill the width;
+  rows use the column pitch (93.3 / 95.6 / 99.7 / 101.6 / 103.5 pt on 393 / 402 / 420 / 430 / 440);
+  the first row starts 6 pt lower than in regular mode;
+* widgets are exact blocks of cells and line up with the icon columns:
+  small = 2x2 (169.8 / 174.7 / 181.3 / 183.2 / 185.1 pt square), medium = 4x2, large = 4x4;
+* no labels under apps or widgets (`label` is still used for nothing else;
+  `labels` has no effect);
+* the dock grows with its icons (icon + 35.5 pt tall, 14.3 pt from the sides,
+  13.6 pt from the bottom); the Search pill and the page dots keep their
+  distance to the dock top.
+
+**Dark icons** (`appearance: "dark"`, or `"auto"` in dark appearance) use the
+embedded Dark variant of each icon (`assets/icons/{apple,brands}/<id>.dark.svg`:
+dark tile, glyph in the app's colour). The engine-drawn Calendar and Clock
+have dark variants (dark tile, red weekday and white day; black dial with
+white numerals and hands). Apps without a Dark variant keep their light icon,
+as third-party apps do on iOS; unknown apps get a dark placeholder tile.
+
+**Tinted icons** (`appearance: "tinted"`, iOS 18 style) start from the same
+artwork as dark mode and redraw it in one colour: a near-black tile, and
+everything that stands out from the icon's own tile in shades of `tint`. It
+applies to every app icon, including `icon` files and host artwork (a light
+tile becomes the dark background and its glyph the tinted part). Widgets are
+not tinted.
+
+An item can opt out or in with its own `"iconAppearance"` (same values).
+Icon appearance does not change the wallpaper, the glass or the widgets;
+those follow the scene `appearance`.
+
 ## statusBar
 
 | Field | Type | Default | Meaning |
@@ -75,7 +131,7 @@ Every device has a 4-column x 6-row grid plus the dock.
 | `network` | string | none | Text drawn in place of Wi-Fi when `wifi` is 0, e.g. `"5G"`. |
 | `battery` | 0.0-1.0 | `1.0` | Battery level. 20% or less is drawn red. |
 | `charging` | bool | `false` | Green fill and a bolt. |
-| `showPercentage` | bool | `false` | The number inside the battery. |
+| `showPercentage` | bool | `false` | The number inside the battery, iOS style: the body is filled, brighter up to the level and dimmer beyond it, with the digits in the contrast colour. |
 | `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the top 60 pt of the wallpaper: black only when that band is near-white (mean luminance above 0.82). |
 | `hidden` | bool | `false` | Draw no status bar. |
 | `carrier` | string | none | Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen). |
@@ -109,12 +165,13 @@ An item is an app or a widget. A bare string is shorthand for `{"app": "<id>"}`.
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `app` | string | | App id, alias or name from the catalog (case-insensitive), e.g. `"whatsapp"`, `"App Store"`. Any other id is allowed and gets a generated placeholder icon unless `icon` is given. |
-| `label` | string | catalog name; the id in Title Case for unknown apps; none for widgets | Text under the icon/widget. `""` hides it. One line, truncated with an ellipsis. |
+| `label` | string | catalog name; the id in Title Case for unknown apps; none for widgets | Text under the icon/widget. `""` hides it. One line, up to the column pitch minus 4 pt wide: a label that is slightly too wide is tightened (letter-spacing, then down to 92 % size) so that e.g. "Google Calendar" shows in full; longer ones are truncated with a single ellipsis character (U+2026). Not drawn in large icons mode. |
 | `icon` | string | | Image source (PNG/JPEG/WebP/SVG, square, full-bleed) loaded by the host. The engine applies the icon mask. |
 | `badge` | number \| string | none | Red notification badge. `0` and `""` draw nothing. |
 | `widget` | object | | `{"kind": "...", ...params}`: makes the item a widget. Everything except `kind` is passed to the widget as its params. |
 | `size` | `"small"` \| `"medium"` \| `"large"` | `"small"` | Widget size: 2x2, 4x2 or 4x4 cells. |
 | `at` | `[column, row]` | flow | Pin the item's top-left cell (0-based). |
+| `iconAppearance` | `"light"` \| `"dark"` \| `"auto"` \| `"tinted"` | `icons.appearance` | Icon appearance for this app only. |
 
 Layout: pinned items are placed first; every other item takes the first free
 slot in row-major order, so icons fill the cells next to a small widget just
@@ -122,10 +179,17 @@ like on iOS. Widgets only start on even columns and even rows. An item that
 does not fit (or a pin outside the grid / on top of another pin) is an error
 naming the item.
 
-Icon resolution, per app: `icon` on the item -> real artwork from the host
-(`Assets::load("appicon://<id>")`) -> engine-drawn dynamic icon (`calendar`,
-`clock`, from `now`) -> embedded drawn icon (`assets/icons/`) -> generated
-placeholder (gradient + initial), with a warning.
+Icon resolution, per app, with light icons: `icon` on the item -> real
+artwork from the host (`Assets::load("appicon://<id>")`) -> engine-drawn
+dynamic icon (`calendar`, `clock`, from `now`) -> embedded drawn icon
+(`assets/icons/`) -> generated placeholder (gradient + initial), with a
+warning.
+
+With dark or tinted icons: `icon` on the item -> embedded Dark variant
+(`<id>.dark.svg`; for `calendar` / `clock` the engine-drawn dark icon) ->
+real artwork from the host (`appicon://<id>`, which is light) -> embedded
+light icon -> placeholder on the dark tile, with a warning. Tinted then
+recolours whatever was chosen.
 
 ### Widget kinds
 
@@ -152,6 +216,11 @@ let scene = springshot_core::Scene::from_json(json)?;
 let host = springshot_core::Host { assets: &my_assets, widgets: &[&springshot_widgets::BuiltinWidgets], fonts: Default::default() };
 let (png, rendered) = springshot_core::render_png(&scene, &host)?;   // rendered.svg, .width, .height, .scale, .warnings
 ```
+
+`springshot_core::devices()` lists the devices with their regular layout,
+`large_devices()` (or `Device::large()` / `find_device_for(id, true)`) the
+same devices laid out for large icons. `Scene::icons` is an `Icons { size:
+IconSize, appearance: IconAppearance, tint: Option<String> }`.
 
 `Assets::load(src)` receives the scene's `icon` / `src` / wallpaper `image`
 strings verbatim, and `appicon://<app-id>` (canonical catalog id) when the

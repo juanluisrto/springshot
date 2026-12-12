@@ -1,0 +1,15 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "dark",
+  "now": "2026-06-09T21:41:00",
+  "icons": { "appearance": "tinted", "tint": "#4f8cff" },
+  "wallpaper": { "preset": "midnight" },
+  "items": [
+    "facetime", "calendar", "photos", "camera",
+    "mail", "notes", "reminders", "clock",
+    "news", "tv", "podcasts", "app-store",
+    "maps", "health", "wallet", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "music"],
+  "pageIndicator": "search"
+}

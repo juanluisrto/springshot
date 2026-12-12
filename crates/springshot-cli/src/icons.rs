@@ -34,7 +34,29 @@ struct Found {
     name: String,
     bundle_id: String,
     artwork: String,
+    /// The storefront that knew the app.
+    country: String,
 }
+
+/// Storefronts tried, in this order, after the one asked for: not every app
+/// is in every country's App Store (Wallapop and Binance are not in "us").
+const FALLBACK_STOREFRONTS: &[&str] = &["us", "es", "gb", "de", "fr"];
+
+/// `first`, then the fallbacks it is not one of.
+fn storefronts(first: &str) -> Vec<&str> {
+    let mut all = vec![first];
+    all.extend(FALLBACK_STOREFRONTS.iter().copied().filter(|c| *c != first));
+    all
+}
+
+enum LookupError {
+    /// The storefront answered and does not have the app: worth asking another one.
+    NoResult(String),
+    /// Network trouble, a bad answer: asking elsewhere would not help.
+    Other(String),
+}
+
+const APPLE_NOTE: &str = "Apple app: the drawn icon is used (--include-apple fetches it; render then takes it only from --icons-dir)";
 
 pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
     if !(16..=2048).contains(&args.size) {
@@ -66,6 +88,9 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
         } else {
             Query::StoreId(args.app_store_id.unwrap_or_default())
         };
+        if catalog::is_apple_id(&id) {
+            eprintln!("note: {id} is an Apple app: render keeps its drawn icon unless the artwork is in --icons-dir");
+        }
         targets.push(Target { id, queries: vec![query] });
     } else if args.as_id.is_some() {
         return Err(Failure::usage("--as needs --search, --bundle-id or --app-store-id"));
@@ -77,6 +102,10 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
                 q if q.is_empty() => {
                     skipped += 1;
                     say!("skip  {:<18} not on the App Store (drawn icon is used)", app.id);
+                }
+                _ if catalog::is_apple(app) && !args.include_apple => {
+                    skipped += 1;
+                    say!("skip  {:<18} {APPLE_NOTE}", app.id);
                 }
                 q => targets.push(Target { id: app.id.clone(), queries: q }),
             }
@@ -92,6 +121,17 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
             continue;
         }
         let q = queries_for(app);
+        if catalog::is_apple(app) && !args.include_apple {
+            if !args.all {
+                skipped += 1;
+                if q.is_empty() {
+                    say!("skip  {:<18} Apple app, not on the App Store: the drawn icon is used", app.id);
+                } else {
+                    say!("skip  {:<18} {APPLE_NOTE}", app.id);
+                }
+            }
+            continue;
+        }
         if q.is_empty() {
             eprintln!("FAIL  {:<18} is not on the App Store (no bundleId/appStoreId in the catalog); the drawn icon is used", app.id);
             failed.push(app.id.clone());
@@ -130,7 +170,8 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
         match fetch_one(&http, t, &country, args.size, &out) {
             Ok((found, px)) => {
                 done += 1;
-                say!("ok    {:<18} {} ({})  {px}x{px}  -> {}", t.id, found.name, found.bundle_id, out.display());
+                let from = if found.country == country { String::new() } else { format!("  [storefront {}]", found.country) };
+                say!("ok    {:<18} {} ({})  {px}x{px}{from}  -> {}", t.id, found.name, found.bundle_id, out.display());
             }
             Err(e) => {
                 eprintln!("FAIL  {:<18} {e}", t.id);
@@ -139,6 +180,9 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
         }
     }
 
+    if targets.iter().any(|t| catalog::is_apple_id(&t.id)) && args.as_id.is_none() {
+        eprintln!("note: render keeps the drawn icons of Apple apps unless their artwork is in --icons-dir (--icons-dir {})", dir.display());
+    }
     let total = done + failed.len();
     if total > 1 || skipped > 0 {
         say!("{done} fetched, {} failed, {skipped} skipped; icon cache: {}", failed.len(), dir.display());
@@ -169,18 +213,7 @@ fn valid_id(id: &str) -> bool {
 }
 
 fn fetch_one(http: &Http, t: &Target, country: &str, size: u32, out: &Path) -> Result<(Found, u32), String> {
-    let mut last = String::from("no lookup key");
-    let mut found = None;
-    for q in &t.queries {
-        match lookup(http, q, country) {
-            Ok(f) => {
-                found = Some(f);
-                break;
-            }
-            Err(e) => last = e,
-        }
-    }
-    let found = found.ok_or(last)?;
+    let found = find_in_storefronts(&storefronts(country), &t.queries, |q, c| lookup(http, q, c))?;
     let url = artwork_url(&found.artwork, size);
     let bytes = http.get(&url).map_err(|e| format!("artwork download failed: {e}"))?;
     let px = png_size(&bytes).ok_or_else(|| format!("artwork from {url} is not a PNG ({} bytes)", bytes.len()))?;
@@ -188,7 +221,47 @@ fn fetch_one(http: &Http, t: &Target, country: &str, size: u32, out: &Path) -> R
     Ok((found, px.0))
 }
 
-fn lookup(http: &Http, q: &Query, country: &str) -> Result<Found, String> {
+/// Asks each storefront in turn, with every lookup key the app has, and
+/// returns the first hit. The next storefront is only asked when this one
+/// answered "no such app" to every key: a network failure ends the search.
+fn find_in_storefronts(
+    countries: &[&str],
+    queries: &[Query],
+    mut lookup: impl FnMut(&Query, &str) -> Result<Found, LookupError>,
+) -> Result<Found, String> {
+    let mut asked = 0usize;
+    let mut what = String::from("no lookup key");
+    for (i, country) in countries.iter().enumerate() {
+        let mut trouble = None;
+        for q in queries {
+            if asked > 0 {
+                // The iTunes API throttles bursts; be a polite sequential client.
+                std::thread::sleep(std::time::Duration::from_millis(LOOKUP_PAUSE_MS));
+            }
+            asked += 1;
+            match lookup(q, country) {
+                Ok(found) => return Ok(found),
+                Err(LookupError::NoResult(w)) => what = w,
+                Err(LookupError::Other(e)) => trouble = Some(e),
+            }
+        }
+        if let Some(e) = trouble {
+            return Err(e);
+        }
+        if queries.is_empty() {
+            break;
+        }
+        if i + 1 == countries.len() {
+            return Err(format!("no App Store result for {what} in storefronts {}", countries.join(", ")));
+        }
+    }
+    Err(what)
+}
+
+/// Pause between two lookups for one app.
+const LOOKUP_PAUSE_MS: u64 = if cfg!(test) { 0 } else { 120 };
+
+fn lookup(http: &Http, q: &Query, country: &str) -> Result<Found, LookupError> {
     let (url, what) = match q {
         Query::Bundle(b) => (
             format!("https://itunes.apple.com/lookup?bundleId={}&country={country}", encode_query(b)),
@@ -200,20 +273,19 @@ fn lookup(http: &Http, q: &Query, country: &str) -> Result<Found, String> {
             format!("search {term:?}"),
         ),
     };
-    let body = http.get_patiently(&url).map_err(|e| format!("lookup failed: {e}"))?;
-    let json: serde_json::Value = serde_json::from_slice(&body).map_err(|e| format!("lookup returned bad JSON: {e}"))?;
+    let body = http.get_patiently(&url).map_err(|e| LookupError::Other(format!("lookup failed: {e}")))?;
+    let json: serde_json::Value = serde_json::from_slice(&body).map_err(|e| LookupError::Other(format!("lookup returned bad JSON: {e}")))?;
+    found_in(&json, country).ok_or(LookupError::NoResult(what))
+}
+
+/// The app in an iTunes lookup/search answer, if it has one.
+fn found_in(json: &serde_json::Value, country: &str) -> Option<Found> {
     let results = json.get("results").and_then(|r| r.as_array()).map(Vec::as_slice).unwrap_or(&[]);
     // A lookup by id can return non-app records (artists, bundles); want the one with artwork.
-    let hit = results
-        .iter()
-        .find(|r| r.get("artworkUrl512").is_some() || r.get("artworkUrl100").is_some())
-        .ok_or_else(|| format!("no App Store result for {what} in storefront {country:?}"))?;
+    let hit = results.iter().find(|r| r.get("artworkUrl512").is_some() || r.get("artworkUrl100").is_some())?;
     let s = |k: &str| hit.get(k).and_then(|v| v.as_str()).unwrap_or_default().to_string();
-    let artwork = [s("artworkUrl512"), s("artworkUrl100"), s("artworkUrl60")]
-        .into_iter()
-        .find(|u| !u.is_empty())
-        .unwrap_or_default();
-    Ok(Found { name: s("trackName"), bundle_id: s("bundleId"), artwork })
+    let artwork = [s("artworkUrl512"), s("artworkUrl100"), s("artworkUrl60")].into_iter().find(|u| !u.is_empty())?;
+    Some(Found { name: s("trackName"), bundle_id: s("bundleId"), artwork, country: country.to_string() })
 }
 
 /// Rewrites the size segment at the end of an App Store artwork URL
@@ -264,6 +336,78 @@ mod tests {
         );
         assert!(artwork_url("https://x/y/AppIcon.png/100x100bb.png", 256).ends_with("/AppIcon.png/256x256bb.png"));
         assert!(artwork_url("https://x/y/AppIcon.png", 256).ends_with("/AppIcon.png/256x256bb.png"));
+    }
+
+    #[test]
+    fn storefront_order() {
+        assert_eq!(storefronts("us"), ["us", "es", "gb", "de", "fr"]);
+        assert_eq!(storefronts("es"), ["es", "us", "gb", "de", "fr"]);
+        assert_eq!(storefronts("jp"), ["jp", "us", "es", "gb", "de", "fr"]);
+    }
+
+    fn hit(country: &str) -> Result<Found, LookupError> {
+        let json = serde_json::json!({ "resultCount": 1, "results": [
+            { "wrapperType": "artist", "artistName": "Somebody" },
+            { "trackName": "Wallapop", "bundleId": "com.secondhanding.WallaPop", "artworkUrl512": "https://x/y/AppIcon.png/512x512bb.jpg" }
+        ] });
+        found_in(&json, country).ok_or(LookupError::NoResult("?".into()))
+    }
+
+    fn miss(q: &Query) -> Result<Found, LookupError> {
+        let empty = serde_json::json!({ "resultCount": 0, "results": [] });
+        assert!(found_in(&empty, "us").is_none());
+        Err(LookupError::NoResult(match q {
+            Query::Bundle(b) => format!("bundle id {b}"),
+            Query::StoreId(n) => format!("App Store id {n}"),
+            Query::Search(t) => format!("search {t:?}"),
+        }))
+    }
+
+    #[test]
+    fn a_missing_app_is_looked_up_in_other_storefronts() {
+        let queries = [Query::Bundle("com.secondhanding.WallaPop".into()), Query::StoreId(692753615)];
+        let mut asked: Vec<String> = Vec::new();
+        let found = find_in_storefronts(&storefronts("us"), &queries, |q, c| {
+            asked.push(format!("{c}:{}", if matches!(q, Query::Bundle(_)) { "bundle" } else { "id" }));
+            if c == "es" { hit(c) } else { miss(q) }
+        })
+        .unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(found.country, "es");
+        assert_eq!(found.name, "Wallapop");
+        // Both keys in the storefront asked for, then the first fallback answers.
+        assert_eq!(asked, ["us:bundle", "us:id", "es:bundle"]);
+
+        // The usual case costs one request.
+        let mut n = 0;
+        let found = find_in_storefronts(&storefronts("us"), &queries, |_, c| {
+            n += 1;
+            hit(c)
+        });
+        assert_eq!((found.map(|f| f.country).ok().as_deref(), n), (Some("us"), 1));
+    }
+
+    #[test]
+    fn nowhere_and_network_trouble() {
+        let queries = [Query::StoreId(1)];
+        let mut n = 0;
+        let err = find_in_storefronts(&storefronts("us"), &queries, |q, _| {
+            n += 1;
+            miss(q)
+        })
+        .err()
+        .unwrap();
+        assert_eq!(n, 5);
+        assert_eq!(err, "no App Store result for App Store id 1 in storefronts us, es, gb, de, fr");
+
+        // A failed request is not "the app is not there": no tour of the storefronts.
+        let mut n = 0;
+        let err = find_in_storefronts(&storefronts("us"), &queries, |_, _| {
+            n += 1;
+            Err(LookupError::Other("lookup failed: itunes.apple.com: timeout".into()))
+        })
+        .err()
+        .unwrap();
+        assert_eq!((n, err.as_str()), (1, "lookup failed: itunes.apple.com: timeout"));
     }
 
     #[test]

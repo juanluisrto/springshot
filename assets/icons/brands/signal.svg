@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
 <defs>
-<linearGradient id="signal-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F57FA"/><stop offset="0.5" stop-color="#3044F4"/><stop offset="1" stop-color="#2332EE"/></linearGradient>
+<linearGradient id="signal-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3848FF"/><stop offset="0.5" stop-color="#2C38FF"/><stop offset="1" stop-color="#202BFD"/></linearGradient>
 <linearGradient id="signal-fg" x1="0.2" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#F4F5FF"/><stop offset="1" stop-color="#CDD2FF"/></linearGradient>
-<radialGradient id="signal-glow" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#5A74FF" stop-opacity="0.55"/><stop offset="1" stop-color="#5A74FF" stop-opacity="0"/></radialGradient>
+<radialGradient id="signal-glow" cx="0.5" cy="0.3" r="0.8"><stop offset="0" stop-color="#5A6CFF" stop-opacity="0.22"/><stop offset="1" stop-color="#5A74FF" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1024" height="1024" fill="url(#signal-bg)"/>
 <rect width="1024" height="1024" fill="url(#signal-glow)"/>

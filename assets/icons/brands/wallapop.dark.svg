@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="wallapop-dark-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#wallapop-dark-bg)"/>
+<g transform="translate(512 518) scale(1.07) translate(-509 -490)" fill="none" stroke="#3DD6B8" stroke-width="66" stroke-linejoin="round" stroke-linecap="round"><path d="M419.1 354.7A157 157 0 0 1 715.8 457.0A79 79 0 1 1 644.9 610.0A93 93 0 1 1 460.2 661.8A91 91 0 1 1 347.2 522.5A97 97 0 1 1 419.1 354.7Z"/><path d="M715.8 457.0L687.7 467.6M460.2 661.8L460.2 623.8M347.2 522.5L393.2 522.5M419.1 354.7L424.4 365.5"/></g>
+</svg>

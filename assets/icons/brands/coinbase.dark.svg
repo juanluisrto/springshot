@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><linearGradient id="coinbase-dark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#313131"/><stop offset="1" stop-color="#141414"/></linearGradient><clipPath id="coinbase-dark-slit"><path d="M0 0H1024V478H600V546H1024V1024H0Z"/></clipPath><linearGradient id="coinbase-dark-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E6FFF"/><stop offset="1" stop-color="#0052FF"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#coinbase-dark-tile)"/>
+<path clip-path="url(#coinbase-dark-slit)" fill="url(#coinbase-dark-ink)" fill-rule="evenodd" d="M512 152a360 360 0 1 0 0 720a360 360 0 1 0 0-720zM512 332a180 180 0 1 1 0 360a180 180 0 1 1 0-360z"/>
+</svg>

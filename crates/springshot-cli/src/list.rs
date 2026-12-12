@@ -9,7 +9,7 @@ use crate::{Failure, ListArgs, ListWhat};
 
 /// Widget kinds the engine itself draws for every host.
 pub const ENGINE_WIDGETS: &[(&str, &str)] = &[
-    ("image", "any PNG/JPEG/WebP/SVG, aspect-filled: {\"kind\":\"image\",\"src\":\"widget.png\"}"),
+    ("image", "any PNG/JPEG/WebP/SVG: {\"kind\":\"image\",\"src\":\"widget.png\"} (+ \"fit\": cover|contain|stretch, \"background\": \"#hex\")"),
     ("svg", "alias of image for SVG sources"),
     ("color", "flat placeholder: {\"kind\":\"color\",\"color\":\"#1c1c1e\"}"),
 ];
@@ -33,7 +33,9 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
                 let n = apps.iter().map(|a| a.name.chars().count()).max().unwrap_or(4).max(4);
                 outln!(out, "{:<w$}  {:<n$}  {:<8}  {}", "ID", "NAME", "ARTWORK", "ALIASES");
                 for a in apps {
-                    let store = if a.bundle_id.is_some() || a.app_store_id.is_some() { "store" } else { "drawn" };
+                    // Apple's own apps keep their drawn icon even when they are on the App Store.
+                    let on_store = a.bundle_id.is_some() || a.app_store_id.is_some();
+                    let store = if on_store && !crate::catalog::is_apple(a) { "store" } else { "drawn" };
                     outln!(out, "{:<w$}  {:<n$}  {:<8}  {}", a.id, a.name, store, a.aliases.join(", "));
                 }
                 write_stdout(out.as_bytes())?;
