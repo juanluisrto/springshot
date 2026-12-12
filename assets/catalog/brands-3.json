@@ -1,22 +1,123 @@
 [
-  { "id": "gmail", "name": "Gmail", "aliases": ["google-mail", "googlemail", "google mail", "email"],
-    "bundleId": "com.google.Gmail", "appStoreId": 422689480, "icon": "brands/gmail.svg" },
-  { "id": "google-maps", "name": "Google Maps", "aliases": ["googlemaps", "gmaps", "google maps", "maps-google"],
-    "bundleId": "com.google.Maps", "appStoreId": 585027354, "icon": "brands/google-maps.svg" },
-  { "id": "chrome", "name": "Chrome", "aliases": ["google-chrome", "googlechrome", "google chrome"],
-    "bundleId": "com.google.chrome.ios", "appStoreId": 535886823, "icon": "brands/chrome.svg" },
-  { "id": "google", "name": "Google", "aliases": ["google-app", "google-search", "google search"],
-    "bundleId": "com.google.GoogleMobile", "appStoreId": 284815942, "icon": "brands/google.svg" },
-  { "id": "google-photos", "name": "Google Photos", "aliases": ["googlephotos", "gphotos", "google photos"],
-    "bundleId": "com.google.photos", "appStoreId": 962194608, "icon": "brands/google-photos.svg" },
-  { "id": "google-drive", "name": "Drive", "aliases": ["drive", "googledrive", "gdrive", "google drive"],
-    "bundleId": "com.google.Drive", "appStoreId": 507874739, "icon": "brands/google-drive.svg" },
-  { "id": "google-calendar", "name": "Google Calendar", "aliases": ["googlecalendar", "gcal", "google calendar"],
-    "bundleId": "com.google.calendar", "appStoreId": 909319292, "icon": "brands/google-calendar.svg" },
-  { "id": "youtube-music", "name": "YT Music", "aliases": ["youtubemusic", "yt-music", "ytmusic", "youtube music", "yt music"],
-    "bundleId": "com.google.ios.youtubemusic", "appStoreId": 1017492454, "icon": "brands/youtube-music.svg" },
-  { "id": "waze", "name": "Waze", "aliases": ["waze-navigation"],
-    "bundleId": "com.waze.iphone", "appStoreId": 323229106, "icon": "brands/waze.svg" },
-  { "id": "uber", "name": "Uber", "aliases": ["uber-rides", "ubercab"],
-    "bundleId": "com.ubercab.UberClient", "appStoreId": 368677368, "icon": "brands/uber.svg" }
+  {
+    "id": "gmail",
+    "name": "Gmail",
+    "aliases": [
+      "google-mail",
+      "googlemail",
+      "google mail"
+    ],
+    "bundleId": "com.google.Gmail",
+    "appStoreId": 422689480,
+    "icon": "brands/gmail.svg"
+  },
+  {
+    "id": "google-maps",
+    "name": "Google Maps",
+    "aliases": [
+      "googlemaps",
+      "gmaps",
+      "google maps",
+      "maps-google"
+    ],
+    "bundleId": "com.google.Maps",
+    "appStoreId": 585027354,
+    "icon": "brands/google-maps.svg"
+  },
+  {
+    "id": "chrome",
+    "name": "Chrome",
+    "aliases": [
+      "google-chrome",
+      "googlechrome",
+      "google chrome"
+    ],
+    "bundleId": "com.google.chrome.ios",
+    "appStoreId": 535886823,
+    "icon": "brands/chrome.svg"
+  },
+  {
+    "id": "google",
+    "name": "Google",
+    "aliases": [
+      "google-app",
+      "google-search",
+      "google search"
+    ],
+    "bundleId": "com.google.GoogleMobile",
+    "appStoreId": 284815942,
+    "icon": "brands/google.svg"
+  },
+  {
+    "id": "google-photos",
+    "name": "Google Photos",
+    "aliases": [
+      "googlephotos",
+      "gphotos",
+      "google photos"
+    ],
+    "bundleId": "com.google.photos",
+    "appStoreId": 962194608,
+    "icon": "brands/google-photos.svg"
+  },
+  {
+    "id": "google-drive",
+    "name": "Drive",
+    "aliases": [
+      "drive",
+      "googledrive",
+      "gdrive",
+      "google drive"
+    ],
+    "bundleId": "com.google.Drive",
+    "appStoreId": 507874739,
+    "icon": "brands/google-drive.svg"
+  },
+  {
+    "id": "google-calendar",
+    "name": "Google Calendar",
+    "aliases": [
+      "googlecalendar",
+      "gcal",
+      "google calendar"
+    ],
+    "bundleId": "com.google.calendar",
+    "appStoreId": 909319292,
+    "icon": "brands/google-calendar.svg"
+  },
+  {
+    "id": "youtube-music",
+    "name": "YT Music",
+    "aliases": [
+      "youtubemusic",
+      "yt-music",
+      "ytmusic",
+      "youtube music",
+      "yt music"
+    ],
+    "bundleId": "com.google.ios.youtubemusic",
+    "appStoreId": 1017492454,
+    "icon": "brands/youtube-music.svg"
+  },
+  {
+    "id": "waze",
+    "name": "Waze",
+    "aliases": [
+      "waze-navigation"
+    ],
+    "bundleId": "com.waze.iphone",
+    "appStoreId": 323229106,
+    "icon": "brands/waze.svg"
+  },
+  {
+    "id": "uber",
+    "name": "Uber",
+    "aliases": [
+      "uber-rides",
+      "ubercab"
+    ],
+    "bundleId": "com.ubercab.UberClient",
+    "appStoreId": 368677368,
+    "icon": "brands/uber.svg"
+  }
 ]

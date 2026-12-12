@@ -39,7 +39,11 @@ with exit 0.
 
     springshot render <scene.json|-> -o <out.png> [--svg <out.svg>] [--flatten-text]
         [--device <id>] [--appearance light|dark] [--style ios26|ios18]
-        [--now <ISO>] [--wallpaper <preset|#hex|image>] [--frame[=<color>]]
+        [--now <ISO>] [--frame[=<color>]]
+        [--wallpaper <preset|#hex|image>] [--wallpaper-blur <PT>] [--wallpaper-dim <0..1>]
+        [--icons light|dark|auto|tinted] [--icon-size regular|large] [--tint <#hex>] [--no-labels]
+        [--time <TEXT>] [--hour24] [--battery <LEVEL>] [--charging] [--battery-percentage]
+        [--signal <0..4>] [--wifi <0..3>] [--network <TEXT>]
         [--font-dir <DIR>]... [--icons-dir <DIR>] [--allow-net]
 
 | Option | |
@@ -52,14 +56,32 @@ with exit 0.
 | `--appearance light\|dark` | Override the scene's `appearance`. |
 | `--style ios26\|ios18` | Override the scene's `style` (Liquid Glass or the flatter iOS 18 look). |
 | `--now <ISO>` | Override the scene's date and time: `YYYY-MM-DDTHH:MM[:SS]`. Drives the status bar clock, the Calendar and Clock icons and the widgets. |
-| `--wallpaper <value>` | Override the wallpaper: a preset id (`springshot list wallpapers`), a `#hex` colour, or an image file (PNG/JPEG/WebP/SVG; the path is relative to the working directory). |
+| `--wallpaper <value>` | Replace the wallpaper: a preset id (`springshot list wallpapers`), a `#hex` colour, or an image file (PNG/JPEG/WebP/SVG; the path is relative to the working directory). The scene's `blur` and `dim` go with the wallpaper they belonged to. |
+| `--wallpaper-blur <PT>` | Blur the wallpaper (`wallpaper.blur`): a gaussian of that many points, 0-200. `0` makes a wallpaper the scene blurs sharp again. Like the iOS "Blur" wallpaper option. |
+| `--wallpaper-dim <0..1>` | Darken the wallpaper (`wallpaper.dim`): `0` not at all, `1` black. |
+| `--icons light\|dark\|auto\|tinted` | Icon theme (`icons.appearance`): the normal icons, their dark variants, light or dark following the appearance, or one-colour glyphs on dark tiles. Independent of `--appearance`, as on iOS. |
+| `--icon-size regular\|large` | Icon size (`icons.size`): `regular` is the normal grid with labels; `large` draws bigger icons and no labels. |
+| `--tint <#hex>` | Colour of tinted icons (`icons.tint`), `#rrggbb` or `#rgb`. The `#` may be left out (`--tint ff9500`), which saves quoting it in a shell. Implies `--icons tinted`; with any other `--icons` value it is an error. |
+| `--no-labels` | Draw no labels under icons and widgets (`labels: false`), at any icon size. |
+| `--time <TEXT>` | Status bar time text (`statusBar.time`), at most 12 characters. Only the text changes: `--now` is what moves the Calendar and Clock icons and the widgets. |
+| `--hour24` | 24-hour status bar clock (`statusBar.hour24`): `21:41` instead of `9:41`. No effect on a `--time` text. |
+| `--battery <LEVEL>` | Battery level (`statusBar.battery`): a percentage `0`-`100` (`35`, `35%`) or a fraction `0`-`1` (`0.35`). A plain number above 1 is a percentage, so `1` is full and one percent is `1%` or `0.01`. 20% or less is drawn red. |
+| `--charging` | Draw the battery as charging: green, with a bolt (`statusBar.charging`). |
+| `--battery-percentage` | Draw the percentage inside the battery (`statusBar.showPercentage`). |
+| `--signal <0..4>` | Filled cellular bars (`statusBar.signal`). |
+| `--wifi <0..3>` | Filled Wi-Fi arcs (`statusBar.wifi`); `0` hides the Wi-Fi symbol. |
+| `--network <TEXT>` | Cellular network name drawn in place of the Wi-Fi symbol, e.g. `5G`, `LTE` (`statusBar.network`), at most 12 characters. Sets `wifi` to 0 so that it shows, unless `--wifi` is given too. |
 | `--frame[=<color>]` | Draw the device frame. `--frame` is the black bezel; `--frame=silver`, `--frame=natural`, `--frame='#445566'` pick a colour; `--frame=false` turns off a frame the scene asked for. |
 | `--font-dir <DIR>` | Extra font directory, repeatable. See [Fonts](#fonts). |
 | `--icons-dir <DIR>` | Look for real app icons (`<app-id>.png`) here before the icon caches. See [Real icons](#real-icons). |
 | `--allow-net` | Allow `http://` / `https://` image sources in the scene to be downloaded. Without it they are skipped with a warning. |
 
 The overrides patch the scene's JSON before it is parsed, so they behave
-exactly as if the scene file had said so.
+exactly as if the scene file had said so. A flag changes only its own field:
+`--battery 35` on a scene with `"statusBar": {"charging": true}` keeps the
+bolt. A flag that is left out leaves the scene alone (there is no
+`--no-charging`; edit the scene for that). A value out of range is a usage
+error (exit 2) and nothing is written.
 
 Examples:
 
@@ -72,6 +94,14 @@ Examples:
 
     # Your own wallpaper and a fixed moment
     springshot render scene.json -o out/home.png --wallpaper ~/Pictures/beach.jpg --now 2026-12-24T18:30
+
+    # Large dark icons (no labels) on a blurred wallpaper, on cellular with a low battery
+    springshot render examples/home-classic.json -o out/large-dark.png \
+        --icon-size large --icons dark --wallpaper-blur 10 --network 5G --battery 15
+
+    # Only the status bar: 24-hour time, charging at 80% with the number, weak Wi-Fi
+    springshot render scene.json -o out/charging.png \
+        --now 2026-12-24T18:30 --hour24 --battery 80 --charging --battery-percentage --signal 2 --wifi 1
 
     # A portable SVG (text as paths), no PNG
     springshot render scene.json --svg out/home.svg --flatten-text
@@ -106,6 +136,17 @@ looks for `<app-id>.png` (also `.jpg`, `.jpeg`, `.webp`) in, in order:
 `"icon": "..."` on a scene item always wins over all of this. Artwork is a
 full-bleed square; the engine applies the icon mask.
 
+Apple's own apps (Mail, Music, Calendar, Clock, Settings ...) are the
+exception: they always show the engine's drawn icon, because what the App
+Store has for them is often another design than the icon on the Home Screen.
+Artwork in the caches (2-4) is ignored for them; only a file you put in
+`--icons-dir` yourself (`--icons-dir mine/` with `mine/music.png`) replaces
+one.
+
+Real artwork is the app's normal (light) icon. With `--icons dark` or
+`--icons tinted` the engine prefers its own dark variant of an app and uses
+the real artwork only for apps it has no dark variant of.
+
 ### Fonts
 
 Text is drawn with the embedded Inter, so output is identical on every
@@ -123,7 +164,7 @@ SF Pro is not redistributable and is never bundled.
 ## `springshot icons fetch`
 
     springshot icons fetch [<app-id>...] [--all] [--country us] [--size 1024]
-        [--dir <DIR>] [--skip-existing]
+        [--dir <DIR>] [--skip-existing] [--include-apple]
     springshot icons fetch --search "<name>" --as <id>
     springshot icons fetch --bundle-id <bundle.id> --as <id>
     springshot icons fetch --app-store-id <number> --as <id>
@@ -134,27 +175,41 @@ the icon cache, where `render` finds it. For each app it resolves the
 `https://itunes.apple.com/lookup`, takes `artworkUrl512`, and requests that
 artwork as a `<size>x<size>` PNG.
 
+Not every app is in every country's App Store (Wallapop and Binance are not
+in the US one). When the storefront asked first does not have an app, the
+lookup is repeated in `us`, `es`, `gb`, `de` and `fr`, in that order, and the
+`ok` line says which one answered (`[storefront es]`). A network error is
+reported at once, without trying other storefronts. The requests carry the
+app's bundle id or App Store id, the storefront and a `springshot/<version>`
+User-Agent, nothing else.
+
 | Option | |
 |---|---|
 | `<app-id>...` | Catalog ids, aliases or names (`springshot list apps`). |
-| `--all` | Every catalog app that has a `bundleId` or `appStoreId`. Apps that are not on the App Store are listed as `skip`. |
-| `--country <cc>` | Storefront, two letters. Default `us`. Some apps only exist in some storefronts. |
+| `--all` | Every catalog app that has a `bundleId` or `appStoreId`, except Apple's own. Apple apps and apps that are not on the App Store are listed as `skip`. |
+| `--country <cc>` | The storefront asked first, two letters. Default `us`. `us`, `es`, `gb`, `de`, `fr` are tried after it. |
 | `--size <px>` | Artwork size, 16-2048. Default `1024`. |
 | `--dir <DIR>` | Save here instead of the user cache (for example `--dir .springshot-cache/icons` to keep icons with a project; that directory is git-ignored here). |
 | `--skip-existing` | Do not download icons that are already there. |
+| `--include-apple` | Also fetch Apple's own apps that are on the App Store (Mail, Notes, Maps ...). Without it they are listed as `skip`, also when named. `render` uses such artwork only from `--icons-dir`, so fetch it with `--dir <DIR>` and render with `--icons-dir <DIR>`. |
 | `--search <name> --as <id>` | Save the first App Store search hit for `<name>` as `<id>.png`. |
 | `--bundle-id <id> --as <id>` | Save the app with that bundle id as `<id>.png`. |
 | `--app-store-id <n> --as <id>` | Save the app with that numeric App Store id as `<id>.png`. |
 
 Apps are fetched one at a time. Each prints one line (`ok`, `have`, `skip` on
 stdout; `FAIL` with the reason on stderr); the exit code is 1 if any failed.
+A `skip` is not a failure.
 
-    $ springshot icons fetch whatsapp instagram mail spotify
+    $ springshot icons fetch whatsapp instagram spotify
     ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
     ok    instagram          Instagram (com.burbn.instagram)  1024x1024  -> /home/me/.cache/springshot/icons/instagram.png
-    ok    mail               Mail (com.apple.mobilemail)  1024x1024  -> /home/me/.cache/springshot/icons/mail.png
     ok    spotify            Spotify: Music and Podcasts (com.spotify.client)  1024x1024  -> /home/me/.cache/springshot/icons/spotify.png
-    4 fetched, 0 failed, 0 skipped; icon cache: /home/me/.cache/springshot/icons
+    3 fetched, 0 failed, 0 skipped; icon cache: /home/me/.cache/springshot/icons
+
+    # Apps that are missing from the US storefront are found in another one
+    $ springshot icons fetch wallapop binance
+    ok    wallapop           Wallapop - Vende y compra (com.secondhanding.WallaPop)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/wallapop.png
+    ok    binance            Binance: Compra Bitcoin Crypto (com.czzhao.binance)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/binance.png
 
     # Everything the catalog knows, skipping what is already cached
     springshot icons fetch --all --skip-existing
@@ -189,7 +244,7 @@ Prints the directories searched for real icons, in order (without
 
 | | Plain output | `--json` |
 |---|---|---|
-| `apps` | table: id, Home Screen name, `store` (real artwork can be fetched) or `drawn`, aliases | the catalog entries: `id`, `name`, `aliases`, `bundleId`, `appStoreId`, `icon` |
+| `apps` | table: id, Home Screen name, `store` (`icons fetch` downloads the real artwork) or `drawn` (the drawn icon is what you get: Apple's own apps and apps that are not on the App Store), aliases | the catalog entries: `id`, `name`, `aliases`, `bundleId`, `appStoreId`, `icon` |
 | `devices` | table: id, name, size in points and pixels | every metric of each device (screen, grid, widget sizes, dock) |
 | `wallpapers` | one preset id per line | array of ids |
 | `widgets` | one kind per line; the engine's own `image` / `svg` / `color` come with a hint | `[{"kind", "source": "builtin" \| "engine"}]` |

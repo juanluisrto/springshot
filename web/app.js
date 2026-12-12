@@ -95,6 +95,8 @@ const state = {
   renders: 0, // full-size renders painted
   previews: 0,
   svgWaiters: new Map(),
+  splicing: false, // a quick control is editing the text: mutate() handles the change itself
+  frameValue: null, // the scene's frame colour, kept while the Frame switch is off
 };
 
 // Read by web/test/smoke.mjs.
@@ -118,9 +120,16 @@ window.__springshot = {
 
 // ---------------------------------------------------------------- JSON ----
 
-/** Strict JSON checker that reports where the text stops being JSON. */
-function locateJsonError(text) {
+/**
+ * Strict JSON scanner. Reports where the text stops being JSON (`error`) and,
+ * when the root is an object, where each of its members sits in the text:
+ * `members[n] = { keyStart, keyEnd, valueStart, valueEnd }`, with `open` and
+ * `close` the positions of the root braces.
+ */
+function scanJson(text) {
   let i = 0;
+  let depth = 0;
+  const root = { error: null, members: [], open: -1, close: -1 };
   const fail = (message, at = i) => {
     throw { message, at };
   };
@@ -146,31 +155,45 @@ function locateJsonError(text) {
     fail(`Expected a value, found ${found()}`);
   }
   function object() {
+    const top = depth === 0;
+    const close = () => {
+      if (top) root.close = i;
+      depth--;
+      i++;
+    };
+    if (top) root.open = i;
+    depth++;
     i++;
     ws();
-    if (text[i] === "}") return void i++;
+    if (text[i] === "}") return close();
     for (;;) {
       ws();
       if (text[i] === "}") fail("Trailing comma before }");
       if (text[i] !== '"') fail(`Expected a "key" in double quotes, found ${found()}`);
+      const keyStart = i;
       string();
+      const keyEnd = i;
       ws();
       if (text[i] !== ":") fail(`Expected : after the key, found ${found()}`);
       i++;
+      ws();
+      const valueStart = i;
       value();
+      if (top) root.members.push({ keyStart, keyEnd, valueStart, valueEnd: i });
       ws();
       if (text[i] === ",") {
         i++;
         continue;
       }
-      if (text[i] === "}") return void i++;
+      if (text[i] === "}") return close();
       fail(`Expected , or } but found ${found()}`);
     }
   }
   function array() {
+    depth++;
     i++;
     ws();
-    if (text[i] === "]") return void i++;
+    if (text[i] === "]") return void (depth--, i++);
     for (;;) {
       ws();
       if (text[i] === "]") fail("Trailing comma before ]");
@@ -180,7 +203,7 @@ function locateJsonError(text) {
         i++;
         continue;
       }
-      if (text[i] === "]") return void i++;
+      if (text[i] === "]") return void (depth--, i++);
       fail(`Expected , or ] but found ${found()}`);
     }
   }
@@ -203,12 +226,15 @@ function locateJsonError(text) {
     value();
     ws();
     if (i < text.length) fail(`Unexpected ${found()} after the end of the scene`);
-    return null;
   } catch (e) {
     if (typeof e.at !== "number") throw e;
-    return e;
+    root.error = e;
   }
+  return root;
 }
+
+/** Where the text stops being JSON: `{ message, at }`, or null when it is fine. */
+const locateJsonError = (text) => scanJson(text).error;
 
 function lineCol(text, index) {
   const before = text.slice(0, Math.min(index, text.length));
@@ -274,6 +300,101 @@ function pretty(v, depth = 0, lead = 0) {
     pad +
     "}"
   );
+}
+
+/**
+ * The smallest edit of `text` (a JSON object) that sets its top-level member
+ * `key` to `value`, or removes the member when `value` is undefined. Only the
+ * member's own characters are touched, so hand formatting elsewhere survives.
+ * Returns `{ start, end, replacement }`, or null when there is nothing to do.
+ */
+function topLevelEdit(text, key, value) {
+  const scan = scanJson(text);
+  if (scan.error || scan.open < 0) return null;
+  const members = scan.members;
+  let at = -1; // The last one wins, as in JSON.parse.
+  members.forEach((m, n) => {
+    try {
+      if (JSON.parse(text.slice(m.keyStart, m.keyEnd)) === key) at = n;
+    } catch {
+      // A key JSON.parse rejects cannot be the one we are after.
+    }
+  });
+
+  if (value === undefined) {
+    if (at < 0) return null;
+    const m = members[at];
+    // Remove the member together with one comma: the one before it, or, for
+    // the first member, the one after it.
+    if (at > 0) return { start: members[at - 1].valueEnd, end: m.valueEnd, replacement: "" };
+    if (members.length > 1) return { start: m.keyStart, end: members[1].keyStart, replacement: "" };
+    return { start: scan.open + 1, end: scan.close, replacement: "" };
+  }
+
+  const name = JSON.stringify(key) + ": ";
+  const body = pretty(value, 1, name.length);
+  if (at >= 0) {
+    const m = members[at];
+    if (text.slice(m.valueStart, m.valueEnd) === body) return null;
+    return { start: m.valueStart, end: m.valueEnd, replacement: body };
+  }
+  if (!members.length) return { start: scan.open + 1, end: scan.close, replacement: `\n  ${name}${body}\n` };
+  // Append after the last member, indented like it.
+  const last = members[members.length - 1];
+  const lineStart = text.lastIndexOf("\n", last.keyStart - 1) + 1;
+  const indent = text.slice(lineStart, last.keyStart);
+  const glue = /^[ \t]*$/.test(indent) ? ",\n" + indent : ", ";
+  return { start: last.valueEnd, end: last.valueEnd, replacement: glue + name + body };
+}
+
+/** True where a keyboard and an undo shortcut can be expected (not on phones). */
+const finePointer = () => !window.matchMedia || matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+/**
+ * Replaces `[start, end)` of the editor text. Where it can, the edit goes
+ * through the browser's own editing command, so that it lands on the
+ * textarea's undo stack next to what the user typed (assigning `.value`
+ * would wipe that stack). Focus and scroll positions are put back.
+ */
+function replaceInEditor(start, end, replacement) {
+  const ta = el.scene;
+  const expected = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+  if (ta.value === expected) return;
+  const active = document.activeElement;
+  // Not while a date is being typed (moving focus would reset the field's
+  // cursor), and not on touch devices (focusing the editor raises the keyboard).
+  if (document.execCommand && active !== el.now && finePointer()) {
+    const pane = ta.closest(".left");
+    const scroll = [ta.scrollTop, ta.scrollLeft, pane ? pane.scrollTop : 0, window.scrollX, window.scrollY];
+    state.splicing = true;
+    try {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(start, end);
+      if (replacement) document.execCommand("insertText", false, replacement);
+      else document.execCommand("delete");
+    } catch {
+      // Handled below: the text is compared with what it should be.
+    } finally {
+      state.splicing = false;
+    }
+    if (active !== ta) {
+      if (active && active !== document.body && active.isConnected && typeof active.focus === "function") {
+        active.focus({ preventScroll: true });
+      } else {
+        ta.blur();
+      }
+    }
+    ta.scrollTop = scroll[0];
+    ta.scrollLeft = scroll[1];
+    if (pane) pane.scrollTop = scroll[2];
+    if (window.scrollX !== scroll[3] || window.scrollY !== scroll[4]) window.scrollTo(scroll[3], scroll[4]);
+    if (ta.value === expected) return;
+  }
+  // No editing command here (or it did something else): still a minimal
+  // change of the text, but the browser forgets the editor's undo history.
+  const top = ta.scrollTop;
+  ta.value = expected;
+  ta.scrollTop = top;
 }
 
 // -------------------------------------------------------------- worker ----
@@ -435,10 +556,50 @@ function onRendered(msg) {
   pump();
 }
 
+// The scene's top-level keys (docs/SCENE.md). The engine ignores any other
+// key without a word, so a slip such as "devcie" silently does nothing.
+const SCENE_KEYS = [
+  "device", "appearance", "style", "now", "statusBar", "wallpaper", "items", "dock",
+  "pageIndicator", "pages", "currentPage", "icons", "labels", "labelColor", "frame",
+  "roundedCorners", "dynamicIsland",
+];
+
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** Warnings for top-level keys that look like a misspelt scene key. */
+function misspeltKeys(sceneText) {
+  let scene;
+  try {
+    scene = JSON.parse(sceneText);
+  } catch {
+    return [];
+  }
+  if (!scene || typeof scene !== "object" || Array.isArray(scene)) return [];
+  const flat = (k) => k.toLowerCase().replace(/[-_\s]/g, "");
+  const out = [];
+  for (const key of Object.keys(scene)) {
+    if (SCENE_KEYS.includes(key)) continue;
+    const near = SCENE_KEYS.find((k) => flat(k) === flat(key)) ||
+      SCENE_KEYS.find((k) => editDistance(flat(k), flat(key)) <= (k.length > 4 ? 2 : 1));
+    if (near && !(near in scene)) out.push(`"${key}" is not a scene key and is ignored: did you mean "${near}"?`);
+  }
+  return out;
+}
+
 const pt = (n) => String(Math.round(n * 100) / 100);
 const sep = '<span class="sep">/</span>';
 
-function paint(msg) {
+function paint(msg, request) {
   const url = URL.createObjectURL(new Blob([msg.png], { type: "image/png" }));
   const previous = state.shown;
   state.shown = url;
@@ -451,7 +612,7 @@ function paint(msg) {
   el.shot.hidden = false;
   el.placeholder.hidden = true;
 
-  const warnings = msg.warnings || [];
+  const warnings = [...misspeltKeys(request.scene), ...(msg.warnings || [])];
   el.warnings.replaceChildren(
     ...warnings.map((w) => {
       const li = document.createElement("li");
@@ -473,7 +634,7 @@ function paint(msg) {
 }
 
 function showPreview(request, msg) {
-  paint(msg);
+  paint(msg, request);
   state.good = request.scene;
   state.previews++;
   const device = state.info?.devices.find((d) => d.id === (state.parsed?.device || "iphone-17-pro"));
@@ -488,7 +649,7 @@ function showPreview(request, msg) {
 
 function showRender(request, msg) {
   const old = state.last;
-  const url = paint(msg);
+  const url = paint(msg, request);
   if (old && old.url !== url) URL.revokeObjectURL(old.url);
   state.good = request.scene;
   state.last = {
@@ -520,12 +681,90 @@ function showRender(request, msg) {
   if (!state.problem) setStatus("ok", "Valid");
 }
 
+const SIZES = ["small", "medium", "large"];
+const ICON_LOOKS = ["light", "dark", "auto", "tinted"];
+const quoted = (list) => list.map((x) => `"${x}"`).join(", ").replace(/, ([^,]*)$/, " or $1");
+
+/** What is wrong with one entry of `items` or `dock`, or "" when it looks right. */
+function itemFault(item) {
+  if (typeof item === "string") return "";
+  if (item === null || typeof item !== "object" || Array.isArray(item)) {
+    return `expected "app-id" or an object, found ${Array.isArray(item) ? "an array" : JSON.stringify(item)}`;
+  }
+  const isString = (v) => v === undefined || v === null || typeof v === "string";
+  if (!isString(item.app)) return `"app" must be a string`;
+  if (item.widget !== undefined && item.widget !== null) {
+    const w = item.widget;
+    if (typeof w !== "object" || Array.isArray(w)) return `"widget" must be an object: { "kind": "..." }`;
+    if (typeof w.kind !== "string") return `"widget" needs a "kind" string`;
+  }
+  if (item.size !== undefined && item.size !== null && !SIZES.includes(item.size)) {
+    return `"size" is ${JSON.stringify(item.size)}, expected ${quoted(SIZES)}`;
+  }
+  if (!isString(item.label)) return `"label" must be a string`;
+  if (!isString(item.icon)) return `"icon" must be a string`;
+  if (item.badge !== undefined && item.badge !== null) {
+    const b = item.badge;
+    if (typeof b !== "string" && !(Number.isInteger(b) && b >= 0)) return `"badge" must be a whole number or a string`;
+  }
+  if (item.at !== undefined && item.at !== null) {
+    const ok = Array.isArray(item.at) && item.at.length === 2 && item.at.every((n) => Number.isInteger(n) && n >= 0);
+    if (!ok) return `"at" must be [column, row]`;
+  }
+  if (item.iconAppearance !== undefined && item.iconAppearance !== null && !ICON_LOOKS.includes(item.iconAppearance)) {
+    return `"iconAppearance" is ${JSON.stringify(item.iconAppearance)}, expected ${quoted(ICON_LOOKS)}`;
+  }
+  return "";
+}
+
+/**
+ * The engine reports a value that fits none of its accepted shapes as "data
+ * did not match any variant of untagged enum ItemRepr". Say what is expected
+ * instead and, for items, find the entry at fault.
+ */
+function explainSchemaError(error, scene) {
+  const m = /untagged enum (\w+?)(?:Repr)?\b/.exec(error);
+  if (!m) return null;
+  switch (m[1]) {
+    case "Item": {
+      const shapes = 'Use "app-id", { "app": "..." } or { "widget": { "kind": "..." }, "size": "small" | "medium" | "large" }.';
+      for (const list of ["items", "dock"]) {
+        const entries = Array.isArray(scene?.[list]) ? scene[list] : [];
+        for (let n = 0; n < entries.length; n++) {
+          const fault = itemFault(entries[n]);
+          if (fault) return `${list}[${n}]: ${fault}.\n${shapes}`;
+        }
+      }
+      return `An entry of "items" or "dock" is not a valid app or widget.\n${shapes}`;
+    }
+    case "Wallpaper":
+      return 'wallpaper must be "preset-id", "#hex", or an object with one of preset, image, color or gradient: { "stops": ["#hex", "#hex"] }.';
+    case "GradientStop":
+      return 'wallpaper.gradient.stops: each stop must be "#hex" or { "color": "#hex", "offset": 0.0 to 1.0 }.';
+    case "Icons":
+      return 'icons must be "regular", "large", or an object: { "size": "regular" | "large", "appearance": "light" | "dark" | "auto" | "tinted", "tint": "#hex" }.';
+    case "Frame":
+      return 'frame must be true, false, a colour name ("black", "silver", "natural", "gold", "blue", "orange", "pink", "green") or "#hex".';
+    case "Badge":
+      return "badge must be a whole number or a string.";
+    default:
+      return `${m[1]} has a value the scene format does not accept.`;
+  }
+}
+
 function showRenderError(error, source) {
   const m = /\bat line (\d+) column (\d+)\s*$/.exec(error);
   const problem = { source, message: m ? error.slice(0, m.index).trim() : error };
   if (m) {
     problem.line = Number(m[1]);
     problem.col = Number(m[2]);
+  }
+  const hint = explainSchemaError(error, state.parsed);
+  if (hint) {
+    problem.message = hint;
+    // serde reports where it gave up (the end of the value), not what is wrong.
+    delete problem.line;
+    delete problem.col;
   }
   setProblem(problem);
   markStale();
@@ -599,12 +838,37 @@ function sceneChanged({ immediate = false } = {}) {
   scheduleRender(immediate ? 0 : RENDER_DEBOUNCE_MS);
 }
 
-/** Applies a change made with a quick control to the scene text. */
+/**
+ * Applies a change made with a quick control to the scene text. Only the
+ * top-level members the change touched are rewritten: the rest of the text
+ * keeps its formatting, and the edit can be undone in the editor.
+ */
 function mutate(change) {
   if (!state.parsed) return;
-  const scene = structuredClone(state.parsed);
+  const before = state.parsed;
+  const scene = structuredClone(before);
   change(scene);
-  el.scene.value = pretty(scene) + "\n";
+  let changed = false;
+  for (const key of new Set([...Object.keys(before), ...Object.keys(scene)])) {
+    if (JSON.stringify(before[key]) === JSON.stringify(scene[key])) continue;
+    changed = true;
+    // More than one pass only to remove a key the text holds twice.
+    for (let pass = 0; pass < 8; pass++) {
+      const edit = topLevelEdit(el.scene.value, key, scene[key]);
+      if (!edit) break;
+      replaceInEditor(edit.start, edit.end, edit.replacement);
+      if (scene[key] !== undefined) break;
+    }
+  }
+  if (!changed) return;
+  let same = false;
+  try {
+    same = JSON.stringify(JSON.parse(el.scene.value)) === JSON.stringify(scene);
+  } catch {
+    same = false;
+  }
+  // Safety net: the splices did not produce the scene we meant, so write it out whole.
+  if (!same) replaceInEditor(0, el.scene.value.length, pretty(scene) + "\n");
   sceneChanged({ immediate: true });
 }
 
@@ -715,6 +979,9 @@ function syncControls(scene) {
   if (document.activeElement !== el.now) el.now.value = now;
 
   el.frame.checked = scene.frame !== undefined && scene.frame !== false && scene.frame !== null;
+  // Remember a frame colour so that switching the frame off and on keeps it.
+  if (typeof scene.frame === "string" && scene.frame) state.frameValue = scene.frame;
+  else if (scene.frame === true) state.frameValue = null;
 
   const dock = Array.isArray(scene.dock) ? scene.dock : [];
   el.dockChips.replaceChildren(
@@ -765,7 +1032,9 @@ el.now.addEventListener("input", () => {
   if (el.now.value.length >= 16) mutate((s) => (s.now = el.now.value.slice(0, 16) + ":00"));
 });
 
-el.frame.addEventListener("change", () => mutate((s) => (s.frame = el.frame.checked)));
+el.frame.addEventListener("change", () =>
+  mutate((s) => (s.frame = el.frame.checked ? (state.frameValue ?? true) : false)),
+);
 
 function resolveApp(text) {
   const q = text.trim().toLowerCase();
@@ -830,6 +1099,7 @@ function useExampleAssets(example) {
 function loadExample(name) {
   const example = EXAMPLES.find((e) => e.name === name) || STARTER;
   state.example = example.name;
+  state.frameValue = null;
   el.example.value = example.name;
   useExampleAssets(example);
   el.scene.value = example.scene;
@@ -957,6 +1227,7 @@ async function addFiles(files) {
     }
   }
   if (sceneFile) {
+    state.frameValue = null;
     el.scene.value = await sceneFile.text();
     el.scene.scrollTop = 0;
     sceneChanged({ immediate: true });
@@ -994,7 +1265,9 @@ addEventListener("drop", (ev) => {
 
 // ---------------------------------------------------------------- editor ----
 
-el.scene.addEventListener("input", () => sceneChanged());
+el.scene.addEventListener("input", () => {
+  if (!state.splicing) sceneChanged();
+});
 
 el.scene.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") return el.scene.blur();
@@ -1009,7 +1282,7 @@ el.scene.addEventListener("keydown", (ev) => {
 
 el.format.addEventListener("click", () => {
   if (!state.parsed) return el.problem.click();
-  el.scene.value = pretty(state.parsed) + "\n";
+  replaceInEditor(0, el.scene.value.length, pretty(state.parsed) + "\n");
   sceneChanged({ immediate: true });
 });
 

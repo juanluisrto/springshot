@@ -78,7 +78,7 @@ The two iOS Home Screen icon sizes and the icon appearance, as in the
 |---|---|---|---|
 | `size` | `"regular"` \| `"large"` | `"regular"` | `regular`: normal icons with a label under each app and widget. `large`: bigger icons and **no labels**. `"small"` is accepted for `regular`. |
 | `appearance` | `"light"` \| `"dark"` \| `"auto"` \| `"tinted"` | `"light"` | Which variant of each app icon is drawn. `auto` = `dark` when the scene `appearance` is `"dark"`, else `light`. |
-| `tint` | `#rrggbb` | `"#4f8cff"` | Tint colour, only used by `"tinted"`. A bad colour falls back to the default with a warning. |
+| `tint` | `#rrggbb` | `"#4f8cff"` | Tint colour, only used by `"tinted"`. A bad colour falls back to the default with a warning. A colour too dark to read on the dark tiles (luma below 0.42, e.g. `#5e2ca5`) is lightened with the same hue and saturation, with a warning: iOS only offers hue and saturation. |
 
 A bare string is shorthand: `"icons": "large"` (or `"regular"`) sets the size,
 `"dark"` / `"light"` / `"auto"` / `"tinted"` the appearance, and `"#ff9f0a"`
@@ -86,35 +86,43 @@ means tinted with that colour. Any other string is an error. Without the
 field every scene renders exactly as before.
 
 **Large mode** (`size: "large"`) is a different layout, still 4 columns x 6
-rows and a 4-app dock (numbers for 440x956 from `docs/METRICS.md`, measured;
-the other devices are scaled by the same rules):
+rows and a 4-app dock, with no labels under apps or widgets (`labels` has no
+effect). Widgets are exact blocks of cells and line up with the icon columns
+(small = 2x2 = pitch + icon, square; medium = 4x2; large = 4x4), rows use the
+column pitch, and badges keep their regular size (about 25 pt, overhanging the
+icon by 10.5 pt). The Search pill and the page dots keep their distance to the
+dock top. The geometry depends on `style`, as on iOS:
 
-* icon = 1.275 x the regular icon (76.5 / 79.1 / 81.6 pt on 393 / 402 / 420-440 wide);
-  badges scale with it;
-* side margin : gap between icons = 24 : 22, so four columns fill the width;
-  rows use the column pitch (93.3 / 95.6 / 99.7 / 101.6 / 103.5 pt on 393 / 402 / 420 / 430 / 440);
-  the first row starts 6 pt lower than in regular mode;
-* widgets are exact blocks of cells and line up with the icon columns:
-  small = 2x2 (169.8 / 174.7 / 181.3 / 183.2 / 185.1 pt square), medium = 4x2, large = 4x4;
-* no labels under apps or widgets (`label` is still used for nothing else;
-  `labels` has no effect);
-* the dock grows with its icons (icon + 35.5 pt tall, 14.3 pt from the sides,
-  13.6 pt from the bottom); the Search pill and the page dots keep their
-  distance to the dock top.
+* `ios26` (measured on 440x956, `docs/METRICS.md`; other widths scale it):
+  icon = 0.1855 x screen width (72.9 / 74.6 / 77.9 / 79.7 / 81.6 pt on 393 /
+  402 / 420 / 430 / 440); side margin : gap = 24 : 22, so four columns fill
+  the width (pitch 92.5 / 94.6 / 98.8 / 101.2 / 103.5); the first row starts
+  6 pt lower than in regular mode; dock 14.3 pt from the sides, 13.6 pt from
+  the bottom, icon + 35.5 pt tall, its four icons spread evenly (side padding
+  = gap, 14.6 to 17 pt).
+* `ios18` (measured on 430x932, refs/01): icon = 1.1875 x the regular icon
+  (71.25 / 73.6 / 76 pt on 393 / 402 / 420-440); side margin = gap, as in the
+  regular grid (pitch 92.8 / 95.1 / 99.2 / 101.2 / 103.2); the first row
+  starts 3 pt higher than in regular mode; frosted dock 14.4 pt from the
+  sides, 13 pt from the bottom, icon + 34.3 pt tall, its icons on the grid
+  columns.
 
 **Dark icons** (`appearance: "dark"`, or `"auto"` in dark appearance) use the
 embedded Dark variant of each icon (`assets/icons/{apple,brands}/<id>.dark.svg`:
 dark tile, glyph in the app's colour). The engine-drawn Calendar and Clock
 have dark variants (dark tile, red weekday and white day; black dial with
-white numerals and hands). Apps without a Dark variant keep their light icon,
+white numerals and hands, or in `ios26` white ticks, numerals and hands on the
+dark tile). Apps without a Dark variant keep their light icon,
 as third-party apps do on iOS; unknown apps get a dark placeholder tile.
 
 **Tinted icons** (`appearance: "tinted"`, iOS 18 style) start from the same
 artwork as dark mode and redraw it in one colour: a near-black tile, and
 everything that stands out from the icon's own tile in shades of `tint`. It
 applies to every app icon, including `icon` files and host artwork (a light
-tile becomes the dark background and its glyph the tinted part). Widgets are
-not tinted.
+tile becomes the dark background and its glyph the tinted part; a gradient
+tile is treated as tile over its whole range). "Stands out" is measured with
+weights that keep saturated dark colours (a red glyph on a dark tile) visible.
+Widgets are not tinted.
 
 An item can opt out or in with its own `"iconAppearance"` (same values).
 Icon appearance does not change the wallpaper, the glass or the widgets;
@@ -167,7 +175,7 @@ An item is an app or a widget. A bare string is shorthand for `{"app": "<id>"}`.
 | `app` | string | | App id, alias or name from the catalog (case-insensitive), e.g. `"whatsapp"`, `"App Store"`. Any other id is allowed and gets a generated placeholder icon unless `icon` is given. |
 | `label` | string | catalog name; the id in Title Case for unknown apps; none for widgets | Text under the icon/widget. `""` hides it. One line, up to the column pitch minus 4 pt wide: a label that is slightly too wide is tightened (letter-spacing, then down to 92 % size) so that e.g. "Google Calendar" shows in full; longer ones are truncated with a single ellipsis character (U+2026). Not drawn in large icons mode. |
 | `icon` | string | | Image source (PNG/JPEG/WebP/SVG, square, full-bleed) loaded by the host. The engine applies the icon mask. |
-| `badge` | number \| string | none | Red notification badge. `0` and `""` draw nothing. |
+| `badge` | number \| string | none | Red notification badge. `0` and `""` draw nothing. Same size (0.4 x the regular icon, about 25 pt) in regular and large icons mode. |
 | `widget` | object | | `{"kind": "...", ...params}`: makes the item a widget. Everything except `kind` is passed to the widget as its params. |
 | `size` | `"small"` \| `"medium"` \| `"large"` | `"small"` | Widget size: 2x2, 4x2 or 4x4 cells. |
 | `at` | `[column, row]` | flow | Pin the item's top-left cell (0-based). |
@@ -181,7 +189,9 @@ naming the item.
 
 Icon resolution, per app, with light icons: `icon` on the item -> real
 artwork from the host (`Assets::load("appicon://<id>")`) -> engine-drawn
-dynamic icon (`calendar`, `clock`, from `now`) -> embedded drawn icon
+dynamic icon (`calendar`, `clock`, from `now`, in the design of the scene
+`style`: `ios26` has a title-case weekday and a light full-tile clock face
+with ticks and 12/3/6/9; `ios18` capitals and a white dial on black) -> embedded drawn icon
 (`assets/icons/`) -> generated placeholder (gradient + initial), with a
 warning.
 
@@ -219,7 +229,10 @@ let (png, rendered) = springshot_core::render_png(&scene, &host)?;   // rendered
 
 `springshot_core::devices()` lists the devices with their regular layout,
 `large_devices()` (or `Device::large()` / `find_device_for(id, true)`) the
-same devices laid out for large icons. `Scene::icons` is an `Icons { size:
+same devices laid out for large icons in the `ios26` style, and
+`large_devices_ios18()` (or `Device::large_for(false)`) in the `ios18` style.
+`find_device_styled(id, large, ios26)` returns the layout a scene is drawn
+with; `Device::regular()` goes back to the regular one. `Scene::icons` is an `Icons { size:
 IconSize, appearance: IconAppearance, tint: Option<String> }`.
 
 `Assets::load(src)` receives the scene's `icon` / `src` / wallpaper `image`

@@ -71,11 +71,17 @@ no build command. GitHub Pages: publish the `web` folder (for example with
 
 ## How it works
 
-The scene JSON in the editor is the single source of truth. The quick controls
-parse it, change one key and write it back; typing in the editor updates the
-controls. JSON errors are found on the main thread and reported with line and
-column; errors from the engine (unknown device, item that does not fit) come
-back from the worker.
+The scene JSON in the editor is the single source of truth. A quick control
+rewrites only the top-level member it owns (the rest of the text keeps its
+formatting) and does so through the browser's editing command, so Ctrl+Z in
+the editor undoes it like typing; on touch devices and while a date is being
+typed the same splice is applied without the undo entry. Typing in the editor
+updates the controls. JSON errors are found on the main thread and reported
+with line and column; errors from the engine (unknown device, item that does
+not fit) come back from the worker. Two gaps of the engine are covered in
+`app.js` until it handles them itself: its "untagged enum" errors are replaced
+with a description of the expected shape (naming the item at fault), and a
+top-level key that looks like a misspelt scene key gets a warning.
 
 Each edit is rendered twice in the worker: a preview at 1 pixel per point
 (a quarter of a second), then the real screenshot at the device scale (3x,

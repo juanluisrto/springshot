@@ -181,6 +181,7 @@ try {
   check(r.warnings.length === 0, "starter scene renders without warnings", r.warnings.join(" | "));
   const lightHash = await digest(page);
   await page.screenshot({ path: join(outDir, "desktop.png") });
+  const starterText = await page.inputValue("#scene");
 
   // A quick control edits the JSON and re-renders.
   await page.locator('input[name="appearance"][value="dark"]').check({ force: true });
@@ -188,6 +189,11 @@ try {
   const darkHash = await digest(page);
   const sceneText = await page.inputValue("#scene");
   check(/"appearance": "dark"/.test(sceneText), "appearance control writes the scene JSON");
+  check(
+    sceneText === starterText.replace('"appearance": "light"', '"appearance": "dark"'),
+    "a quick control changes only its own member of the JSON text",
+    `${starterText.split("\n").length} lines before, ${sceneText.split("\n").length} after`,
+  );
   check(darkHash !== lightHash, "appearance control re-renders different pixels");
 
   // Another device changes the output size.
@@ -234,6 +240,49 @@ try {
   await page.locator("#frame").uncheck({ force: true });
   r = await nextRender(page, r.renders);
 
+  // A frame colour survives switching the frame off and on.
+  if (names.includes("home-promax-framed")) {
+    await page.selectOption("#example", "home-promax-framed");
+    r = await nextRender(page, r.renders);
+    const colour = (/"frame": ("[^"]+")/.exec(await page.inputValue("#scene")) || [])[1];
+    await page.locator("#frame").uncheck({ force: true });
+    r = await nextRender(page, r.renders);
+    const off = /"frame": false/.test(await page.inputValue("#scene"));
+    await page.locator("#frame").check({ force: true });
+    r = await nextRender(page, r.renders);
+    const back = (/"frame": ("[^"]+"|true|false)/.exec(await page.inputValue("#scene")) || [])[1];
+    check(!!colour && off && back === colour, "frame toggle keeps the frame colour", `${colour} -> false -> ${back}`);
+    await page.selectOption("#example", "starter");
+    r = await nextRender(page, r.renders);
+  }
+
+  // Hand formatting survives a control, and the control's edit can be undone in the editor.
+  if (names.includes("home-classic")) {
+    await page.selectOption("#example", "home-classic");
+    r = await nextRender(page, r.renders);
+    const classic = await page.inputValue("#scene");
+    await page.locator("#scene").click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" ");
+    const typed = await page.inputValue("#scene");
+    await page.locator("#frame").check({ force: true });
+    r = await nextRender(page, r.renders);
+    const framed = await page.inputValue("#scene");
+    check(
+      framed.split("\n").length === classic.split("\n").length + 1 && framed.includes('"facetime", "calendar", "photos", "camera",\n'),
+      "a control keeps the hand formatting of the rest of the scene",
+      `${classic.split("\n").length} lines -> ${framed.split("\n").length}`,
+    );
+    check((await page.evaluate(() => document.activeElement.id)) === "frame", "focus returns to the control");
+    await page.locator("#scene").focus();
+    await page.keyboard.press("Control+z");
+    check((await page.inputValue("#scene")) === typed, "Ctrl+Z in the editor undoes the control's edit");
+    await page.keyboard.press("Control+z");
+    check((await page.inputValue("#scene")) === classic, "and then the typing before it");
+    await page.selectOption("#example", "starter");
+    r = await nextRender(page, r.renders);
+  }
+
   await page.locator("#dock-chips li button").first().click();
   r = await nextRender(page, r.renders);
   check((await page.locator("#dock-chips li").count()) === 3, "dock chip removes an app");
@@ -260,6 +309,29 @@ try {
   await page.fill("#scene", good);
   r = await nextRender(page, r.renders);
   check(await page.locator("#problem").isHidden(), "the error clears when the scene is valid again");
+
+  // A value of the wrong shape is explained, not reported as serde's "untagged enum".
+  const fresh = () => page.waitForFunction(() => !window.__springshot.problem && document.getElementById("status").textContent === "Valid");
+  for (const [what, text, expect] of [
+    ["a bad widget size", good.replace('{ "app": "photos" }', '{ "widget": { "kind": "weather" }, "size": "huge" }'), /^items\[\d+\]: "size" is "huge"/],
+    ["a bad wallpaper", good.replace(/"wallpaper": \{[^}]*\}/, '"wallpaper": { "gradient": ["#f00", "#00f"] }'), /^wallpaper must be/],
+  ]) {
+    await page.fill("#scene", text);
+    await page.waitForFunction(() => window.__springshot.problem && window.__springshot.problem.source === "Scene");
+    problem = await page.evaluate(() => window.__springshot.problem);
+    check(text !== good && expect.test(problem.message) && !/untagged/.test(problem.message), `${what} is explained`, problem.message.split("\n")[0]);
+    await page.fill("#scene", good);
+    await fresh();
+  }
+
+  // A misspelt top-level key is pointed out.
+  await page.fill("#scene", good.replace('"device":', '"devcie":'));
+  await page.waitForFunction(() => document.querySelectorAll("#warnings li").length > 0);
+  const hint = await page.locator("#warnings li").first().textContent();
+  check(/"devcie".*"device"/.test(hint), "a misspelt scene key gets a warning", hint);
+  await page.fill("#scene", good);
+  await page.waitForFunction(() => document.querySelectorAll("#warnings li").length === 0);
+  r = await nextRender(page, r.renders);
 
   // Typing while the slow full-size render runs cancels it: the next preview is not stuck behind it.
   const previewsBefore = await page.evaluate(() => window.__springshot.previews);
@@ -350,6 +422,12 @@ try {
   check(overflow <= 0, "no horizontal scrolling at 390 px", `overflow ${overflow}px`);
   const box = await mobile.locator("#shot").boundingBox();
   check(box && box.width > 150 && box.x >= 0 && box.x + box.width <= 390, "the phone fits a 390 px viewport", `${Math.round(box.width)}x${Math.round(box.height)} css px`);
+  const touch = await mobile.evaluate(() => {
+    const h = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().height);
+    return { editorFont: parseFloat(getComputedStyle(document.getElementById("scene")).fontSize), chip: h("#dock-chips li button"), format: h("#format"), link: h(".top nav a") };
+  });
+  check(touch.editorFont >= 16, "the editor text is 16 px at phone width (no iOS focus zoom)", `${touch.editorFont}px`);
+  check(touch.chip >= 32 && touch.format >= 32 && touch.link >= 32, "touch targets are at least 32 px high", JSON.stringify(touch));
   await mobile.screenshot({ path: join(outDir, "mobile.png") });
   await mobile.screenshot({ path: join(outDir, "mobile-full.png"), fullPage: true });
   await mobile.locator('input[name="appearance"][value="dark"]').check({ force: true });

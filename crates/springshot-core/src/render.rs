@@ -4,7 +4,7 @@
 use springshot_kit::shapes::{continuous_rect, esc, icon_mask, num};
 use springshot_kit::{Appearance, Moment, WidgetCtx, WidgetFamily, WidgetSvg, UI_TEXT};
 
-use crate::device::{find_device_for, Device, Rect};
+use crate::device::{find_device_styled, Device, Rect};
 use crate::layout::{self, Placement};
 use crate::scene::{Foreground, Frame, IconAppearance, Item, PageIndicator, Scene, Style, DEFAULT_TINT};
 use crate::wallpaper::{self, data_uri, Backdrop};
@@ -30,8 +30,11 @@ struct Cx<'a> {
     label_fg: &'static str,
     /// `icons.tint`, normalised.
     tint: String,
-    /// Tile-luma buckets (in 1/20) whose tint filter is already defined.
-    tint_filters: Vec<i32>,
+    /// (tile brightness, dead zone) buckets, in 1/20 and 1/100, whose tint
+    /// filter is already defined.
+    tint_filters: Vec<(i32, i32)>,
+    /// Icon size of the regular layout: badges do not grow in Large mode.
+    badge_base: f32,
 }
 
 impl<'a> Cx<'a> {
@@ -77,7 +80,7 @@ impl<'a> Cx<'a> {
             } else if very_light {
                 ("#000", 0.05)
             } else {
-                ("#fff", 0.07)
+                ("#fff", 0.10)
             };
             out.push_str(&format!(r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{tint}" fill-opacity="{op}"/>"#));
             // Soft light pooling at the top, faint shade at the bottom.
@@ -112,7 +115,8 @@ impl<'a> Cx<'a> {
         } else {
             // iOS 18: a neutral frost, only moderately lighter than the wallpaper.
             let (tint, op) = if self.dark {
-                ("#1c1c1e", 0.45)
+                // A dark frost that still reads lighter than a dark wallpaper.
+                ("#48484a", 0.40)
             } else if very_light {
                 ("#000", 0.05)
             } else if pill {
@@ -129,30 +133,35 @@ impl<'a> Cx<'a> {
         out
     }
 
-    /// The filter that turns an icon whose tile has luma `tile_luma` into
-    /// tint-coloured glyph coverage: alpha grows with the distance (in luma)
-    /// from the tile, so the tile itself becomes transparent and whatever
-    /// stands out from it becomes shades of the tint.
-    fn tint_filter(&mut self, tile_luma: f32) -> String {
-        let q = (tile_luma.clamp(0.0, 1.0) * 20.0).round() as i32;
-        let id = format!("icon-tint-{q}");
-        if !self.tint_filters.contains(&q) {
-            self.tint_filters.push(q);
+    /// The filter that turns an icon whose tile has brightness `tile` (in the
+    /// weights of [`icons::TINT_WEIGHTS`]) into tint-coloured glyph coverage:
+    /// alpha grows with the distance from the tile, so the tile itself becomes
+    /// transparent and whatever stands out from it becomes shades of the tint.
+    /// `spread` is how far the tile's own gradient strays from `tile`.
+    fn tint_filter(&mut self, tile: f32, spread: f32) -> String {
+        let q = (tile.clamp(0.0, 1.0) * 20.0).round() as i32;
+        // Nothing inside the tile's own range may show: dead zone.
+        let dz = ((spread + 0.03).clamp(0.09, 0.3) * 100.0).round() as i32;
+        let id = format!("icon-tint-{q}-{dz}");
+        if !self.tint_filters.contains(&(q, dz)) {
+            self.tint_filters.push((q, dz));
             let b = q as f32 / 20.0;
-            let table: Vec<String> = (0..=20)
+            let dead = dz as f32 / 100.0;
+            let table: Vec<String> = (0..=40)
                 .map(|i| {
                     // Coverage: none near the tile, full once clearly apart from
                     // it; then shaded so that what differs most from the tile
                     // is the strongest tint (keeps detail inside the glyph).
-                    let d = (i as f32 / 20.0 - b).abs();
-                    let t = ((d - 0.06) / 0.22).clamp(0.0, 1.0);
-                    let shade = 0.76 + 0.24 * (d / b.max(1.0 - b)).min(1.0);
+                    let d = (i as f32 / 40.0 - b).abs();
+                    let t = ((d - dead) / 0.14).clamp(0.0, 1.0);
+                    let shade = 0.6 + 0.4 * (d / b.max(1.0 - b)).min(1.0);
                     num(t * t * (3.0 - 2.0 * t) * shade)
                 })
                 .collect();
             let ch = |i: usize| num(u8::from_str_radix(&self.tint[i..i + 2], 16).unwrap_or(128) as f32 / 255.0);
+            let [wr, wg, wb] = icons::TINT_WEIGHTS;
             self.defs.push_str(&format!(
-                r#"<filter id="{id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 {} 0 0 0 0 {} 0 0 0 0 {} 0.3 0.45 0.25 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="{}"/></feComponentTransfer></filter>"#,
+                r#"<filter id="{id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 {} 0 0 0 0 {} 0 0 0 0 {} {wr} {wg} {wb} 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="{}"/></feComponentTransfer></filter>"#,
                 ch(1),
                 ch(3),
                 ch(5),
@@ -186,14 +195,14 @@ impl<'a> Cx<'a> {
         let s = self.dev.icon_size;
         let mode = item.icon_appearance.unwrap_or(self.scene.icons.appearance).resolved(self.scene.appearance);
         let uid = self.next_id("i");
-        let mut res = icons::resolve(item, s, &self.now, mode, &uid, self.host, &mut self.warnings);
+        let mut res = icons::resolve(item, s, &self.now, mode, self.ios26, &uid, self.host, &mut self.warnings);
         if mode == IconAppearance::Tinted {
-            let luma = if res.dark_tile {
-                icons::DARK_TILE_LUMA
+            let (tile, spread) = if res.dark_tile {
+                (icons::DARK_TILE_LUMA, icons::DARK_TILE_SPREAD)
             } else {
-                icons::edge_luma(&res.art, s, self.host).unwrap_or(0.5)
+                icons::edge_luma(&res.art, s, self.host).unwrap_or((0.5, 0.0))
             };
-            let filter = self.tint_filter(luma);
+            let filter = self.tint_filter(tile, spread);
             res.art = format!(
                 r##"<rect width="{s}" height="{s}" fill="url(#icon-tint-tile)"/><g filter="url(#{filter})">{}</g>"##,
                 res.art,
@@ -214,11 +223,15 @@ impl<'a> Cx<'a> {
         if let Some(b) = &item.badge {
             let t = b.text();
             if !t.is_empty() && t != "0" {
-                let fs = s * 0.262;
-                let h = (s * 0.4).round();
-                let w = (text::width(&t, fs, 400, 0.0) + h * 0.62).max(h);
-                let right = s + h * 0.36;
-                let top = -h * 0.36;
+                // Sized from the regular icon: badges stay ~25 pt in Large mode
+                // (measured 25.4 pt, overhang ~10.5 pt above and to the right).
+                let base = self.badge_base;
+                let fs = base * 0.262;
+                let h = (base * 0.4).round();
+                let w = (text::width(&t, fs, 400, 0.0) + h * 0.40).max(h);
+                let over = if self.dev.large_icons { 10.5 } else { h * 0.36 };
+                let right = s + over;
+                let top = -over;
                 out.push_str(&format!(
                     r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#ff3b30"/><text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="{}" font-weight="400" fill="#fff">{}</text>"##,
                     num(right - w),
@@ -706,15 +719,25 @@ fn frame_colors(frame: &Frame) -> (String, String) {
 }
 
 pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
-    let dev = find_device_for(&scene.device, scene.icons.large())
+    let dev = find_device_styled(&scene.device, scene.icons.large(), scene.style == Style::Ios26)
         .ok_or_else(|| Error::UnknownDevice(scene.device.clone()))?;
     let mut warnings: Vec<String> = embedded::catalog_warnings().to_vec();
     let tint = match scene.icons.tint.as_deref() {
         None => DEFAULT_TINT.to_string(),
-        Some(t) => wallpaper::hex(t).unwrap_or_else(|| {
-            warnings.push(format!("\"icons.tint\": \"{t}\" is not a #hex colour; used {DEFAULT_TINT}"));
-            DEFAULT_TINT.to_string()
-        }),
+        Some(t) => match wallpaper::hex(t) {
+            Some(hex) => {
+                // iOS offers hue and saturation only: tinted glyphs are always bright.
+                let lifted = icons::lift_tint(&hex);
+                if lifted != hex && scene.icons.appearance == IconAppearance::Tinted {
+                    warnings.push(format!("\"icons.tint\": \"{t}\" is too dark to read on the dark tiles; lightened to {lifted}"));
+                }
+                lifted
+            }
+            None => {
+                warnings.push(format!("\"icons.tint\": \"{t}\" is not a #hex colour; used {DEFAULT_TINT}"));
+                DEFAULT_TINT.to_string()
+            }
+        },
     };
     let now = match scene.now.as_deref() {
         None => Moment::default(),
@@ -780,6 +803,7 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         label_fg: WHITE,
         tint,
         tint_filters: Vec::new(),
+        badge_base: dev.regular().icon_size,
     };
     let grid_area = Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y);
     cx.label_fg = cx.auto_fg(scene.label_color, grid_area, 0.86);

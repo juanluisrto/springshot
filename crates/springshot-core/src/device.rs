@@ -83,36 +83,62 @@ struct Class {
     large_h: f32,
 }
 
-/// Large icons mode (METRICS.md "Large icons mode", measured on 440x956):
-/// icon = 1.275 x the regular icon, gap between icons 22, side margin 24.
-const LARGE_ICON: f32 = 1.275;
+/// Large icons mode on iOS 26 (METRICS.md "Large icons mode", measured on
+/// 440x956): icon 81.6 pt, gap between icons 22, side margin 24. Other widths
+/// scale the measured layout, so the dock never gets crammed.
+const LARGE_ICON_PER_WIDTH: f32 = 81.6 / 440.0;
 const LARGE_MARGIN_PER_GAP: f32 = 24.0 / 22.0;
+/// Large icons mode on iOS 18 (measured on 430x932 in refs/01): icon 76 pt =
+/// 1.1875 x the regular icon, side margin = gap as in the regular grid.
+const LARGE_ICON_IOS18: f32 = 1.1875;
 
-fn make(id: &'static str, name: &'static str, c: &Class, large: bool) -> Device {
+#[derive(Clone, Copy, PartialEq)]
+enum Layout {
+    Regular,
+    /// Large icons, Liquid Glass geometry.
+    Large,
+    /// Large icons, iOS 18 geometry.
+    LargeIos18,
+}
+
+fn make(id: &'static str, name: &'static str, c: &Class, layout: Layout) -> Device {
     let island = Rect::new((c.w - 125.67) / 2.0, c.island_y, 125.67, 36.67);
     let center = island.cy();
+    let large = layout != Layout::Regular;
     let (icon, grid_x, grid_y, col_pitch, row_pitch, small, medium, large_w, inset, bottom, pad);
     if large {
-        // Four icons, three gaps and two margins fill the width in the
-        // measured proportions; rows use the column pitch (widgets are
-        // exact blocks of cells: small = pitch + icon, square).
-        icon = c.icon * LARGE_ICON;
-        let gap = (c.w - 4.0 * icon) / (3.0 + 2.0 * LARGE_MARGIN_PER_GAP);
-        grid_x = gap * LARGE_MARGIN_PER_GAP;
-        col_pitch = icon + gap;
+        // Rows use the column pitch; widgets are exact blocks of cells
+        // (small = pitch + icon, square).
+        if layout == Layout::Large {
+            // Four icons, three gaps and two margins fill the width in the
+            // measured proportions. The first row starts ~6 pt lower than in
+            // the regular grid (measured 94 vs 88).
+            icon = c.w * LARGE_ICON_PER_WIDTH;
+            let gap = (c.w - 4.0 * icon) / (3.0 + 2.0 * LARGE_MARGIN_PER_GAP);
+            grid_x = gap * LARGE_MARGIN_PER_GAP;
+            col_pitch = icon + gap;
+            grid_y = c.grid_y + 6.0;
+            // Measured dock: 411 x 117 at x 14.3, bottom margin 13.6 on 440x956.
+            inset = 14.3;
+            bottom = 13.6;
+            pad = 17.75;
+        } else {
+            // Margin = gap; the first row starts ~3 pt higher (82.3 vs 85).
+            icon = c.icon * LARGE_ICON_IOS18;
+            grid_x = (c.w - 4.0 * icon) / 5.0;
+            col_pitch = icon + grid_x;
+            grid_y = c.grid_y - 3.0;
+            // Measured platter: 110.3 high, inset 14.4, bottom margin 13 on 430x932.
+            inset = 14.4;
+            bottom = 13.0;
+            pad = 17.15;
+        }
         row_pitch = col_pitch;
-        // The first row starts ~6 pt lower (measured 94 vs ~88); the last row
-        // then ends where the regular grid's last icon ends.
-        grid_y = c.grid_y + 6.0;
         let block = col_pitch + icon;
         let wide = 3.0 * col_pitch + icon;
         small = Size { w: block, h: block };
         medium = Size { w: wide, h: block };
         large_w = Size { w: wide, h: 3.0 * row_pitch + icon };
-        // Measured dock: 411 x 117 at x 14.3, bottom margin 13.6 on 440x956.
-        inset = 14.3;
-        bottom = 13.6;
-        pad = 17.75;
     } else {
         // METRICS.md rule 2: left margin = gap between icons.
         icon = c.icon;
@@ -152,7 +178,7 @@ fn make(id: &'static str, name: &'static str, c: &Class, large: bool) -> Device 
         widget_large: large_w,
         widget_radius: (small.w * 0.17).round(),
         dock,
-        dock_radius: c.radius - inset,
+        dock_radius: if layout == Layout::LargeIos18 { (dock_h * 0.36).round() } else { c.radius - inset },
         page_indicator_y: dock.y - 36.6,
         label_size: 12.0,
         large_icons: large,
@@ -165,29 +191,58 @@ impl Device {
     /// for the Liquid Glass (`ios26`) or the iOS 18 look.
     pub fn dock_layout(&self, ios26: bool, n: usize) -> (Rect, f32, Vec<f32>) {
         let n = n.clamp(1, 4);
-        if ios26 || self.large_icons {
+        let centred = |pitch: f32| -> Vec<f32> {
+            let first = (self.width - self.icon_size - (n as f32 - 1.0) * pitch) / 2.0;
+            (0..n).map(|i| first + i as f32 * pitch).collect()
+        };
+        if self.large_icons {
+            // Each style has its own Large layout; use the matching one even
+            // when asked on the other.
+            let d = self.large_for(ios26);
+            if !std::ptr::eq(d, self) {
+                return d.dock_layout(ios26, n);
+            }
+            if ios26 {
+                // Four icons spread evenly: side padding = gap (17 pt on 440).
+                let gap = (self.dock.w - 4.0 * self.icon_size) / 5.0;
+                (self.dock, self.dock_radius, centred(self.icon_size + gap))
+            } else {
+                // iOS 18: the dock icons sit on the grid columns.
+                (self.dock, self.dock_radius, centred(self.col_pitch))
+            }
+        } else if ios26 {
             // Uniform padding; the icons are spread evenly inside it.
             let pad = self.dock_padding;
             let pitch = (self.dock.w - 2.0 * pad - self.icon_size) / 3.0;
-            let first = (self.width - self.icon_size - (n as f32 - 1.0) * pitch) / 2.0;
-            let radius = if ios26 { self.dock_radius } else { (self.dock.h * 0.36).round() };
-            (self.dock, radius, (0..n).map(|i| first + i as f32 * pitch).collect())
+            (self.dock, self.dock_radius, centred(pitch))
         } else {
             // iOS 18: inset 14.5, padding 20.5, bottom margin 13.5; icons on the grid columns.
             let h = self.icon_size + 41.0;
             let rect = Rect::new(14.5, self.height - 13.5 - h, self.width - 29.0, h);
-            let first = (self.width - self.icon_size - (n as f32 - 1.0) * self.col_pitch) / 2.0;
-            (rect, (h * 0.36).round(), (0..n).map(|i| first + i as f32 * self.col_pitch).collect())
+            (rect, (h * 0.36).round(), centred(self.col_pitch))
         }
     }
 
-    /// The same device laid out for Large icons mode (`icons.size: "large"`).
+    /// The same device laid out for Large icons mode (`icons.size: "large"`)
+    /// in the Liquid Glass style. See [`Device::large_for`] for iOS 18.
     pub fn large(&self) -> &'static Device {
-        large_devices().iter().find(|d| d.id == self.id).expect("every device has a large layout")
+        self.large_for(true)
+    }
+
+    /// The Large icons layout of this device for the Liquid Glass (`ios26`)
+    /// or the iOS 18 style; the two differ in icon size, margins and dock.
+    pub fn large_for(&self, ios26: bool) -> &'static Device {
+        let list = if ios26 { large_devices() } else { large_devices_ios18() };
+        list.iter().find(|d| d.id == self.id).expect("every device has a large layout")
+    }
+
+    /// The regular-size layout of this device.
+    pub fn regular(&self) -> &'static Device {
+        devices().iter().find(|d| d.id == self.id).expect("every device has a regular layout")
     }
 }
 
-fn build(large: bool) -> Vec<Device> {
+fn build(large: Layout) -> Vec<Device> {
     // Classes from docs/METRICS.md. A: 393x852, B: 402x874, C: 430x932, D: 440x956, E: 420x912.
     let a = Class { w: 393.0, h: 852.0, radius: 55.0, island_y: 11.0, icon: 60.0, grid_y: 78.0, row_pitch: 98.0, small: 158.0, medium_w: 338.0, large_h: 354.0 };
     let b = Class { w: 402.0, h: 874.0, radius: 62.0, island_y: 14.0, icon: 62.0, grid_y: 92.0, row_pitch: 100.2, small: 164.0, medium_w: 349.0, large_h: 364.0 };
@@ -210,15 +265,22 @@ fn build(large: bool) -> Vec<Device> {
 /// All known devices (regular icon size); the first is the default.
 pub fn devices() -> &'static [Device] {
     static DEVICES: OnceLock<Vec<Device>> = OnceLock::new();
-    DEVICES.get_or_init(|| build(false))
+    DEVICES.get_or_init(|| build(Layout::Regular))
 }
 
-/// The same devices laid out for Large icons mode: bigger icons on a tighter
-/// grid, widgets as exact blocks of cells, a taller dock. Same order and ids
-/// as [`devices`].
+/// The same devices laid out for Large icons mode in the Liquid Glass style:
+/// bigger icons on a tighter grid, widgets as exact blocks of cells, a taller
+/// dock. Same order and ids as [`devices`].
 pub fn large_devices() -> &'static [Device] {
     static DEVICES: OnceLock<Vec<Device>> = OnceLock::new();
-    DEVICES.get_or_init(|| build(true))
+    DEVICES.get_or_init(|| build(Layout::Large))
+}
+
+/// Large icons mode as iOS 18 lays it out (smaller icons than iOS 26, margin
+/// = gap, dock icons on the grid columns). Same order and ids as [`devices`].
+pub fn large_devices_ios18() -> &'static [Device] {
+    static DEVICES: OnceLock<Vec<Device>> = OnceLock::new();
+    DEVICES.get_or_init(|| build(Layout::LargeIos18))
 }
 
 /// Case-insensitive lookup; spaces and underscores are treated as dashes.
@@ -227,8 +289,15 @@ pub fn find_device(id: &str) -> Option<&'static Device> {
     devices().iter().find(|d| d.id == key)
 }
 
-/// [`find_device`] for the regular (`large = false`) or the Large icons layout.
+/// [`find_device`] for the regular (`large = false`) or the Large icons
+/// layout (Liquid Glass geometry; see [`find_device_styled`]).
 pub fn find_device_for(id: &str, large: bool) -> Option<&'static Device> {
+    find_device_styled(id, large, true)
+}
+
+/// The layout a scene is drawn with: regular, or Large icons in the Liquid
+/// Glass (`ios26 = true`) or iOS 18 geometry. The style only matters for Large.
+pub fn find_device_styled(id: &str, large: bool, ios26: bool) -> Option<&'static Device> {
     let dev = find_device(id)?;
-    Some(if large { dev.large() } else { dev })
+    Some(if large { dev.large_for(ios26) } else { dev })
 }

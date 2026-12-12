@@ -14,7 +14,7 @@ pub mod scene;
 pub mod text;
 mod wallpaper;
 
-pub use device::{devices, find_device, find_device_for, large_devices, Device, Rect, Size};
+pub use device::{devices, find_device, find_device_for, find_device_styled, large_devices, large_devices_ios18, Device, Rect, Size};
 pub use embedded::{catalog, find_app, AppInfo};
 pub use scene::{
     Badge, Foreground, Frame, Gradient, GradientStop, IconAppearance, IconSize, Icons, Item, PageIndicator, Scene,
@@ -211,7 +211,7 @@ mod tests {
             assert_eq!(d.id, l.id);
             assert!(l.large_icons && !d.large_icons);
             assert_eq!((l.columns, l.rows), (4, 6));
-            assert!((l.icon_size - 1.275 * d.icon_size).abs() < 0.01, "{}", l.id);
+            assert!((l.icon_size - 81.6 / 440.0 * d.width).abs() < 0.01, "{}", l.id);
             // Four columns, symmetric margins, icons do not touch.
             let right = l.grid_x + 3.0 * l.col_pitch + l.icon_size;
             assert!((l.width - right - l.grid_x).abs() < 0.01, "{}", l.id);
@@ -225,14 +225,26 @@ mod tests {
             assert!((l.widget_small.h - (l.row_pitch + l.icon_size)).abs() < 0.01);
             assert!((l.widget_medium.w - (3.0 * l.col_pitch + l.icon_size)).abs() < 0.01);
             assert!((l.widget_large.h - (3.0 * l.row_pitch + l.icon_size)).abs() < 0.01);
-            // The dock holds four large icons without overlap, inside the screen.
+            // The dock holds four large icons, clearly apart, inside the screen.
             for ios26 in [true, false] {
-                let (rect, _, xs) = l.dock_layout(ios26, 4);
-                assert!(xs[0] > rect.x + 8.0 && xs[3] + l.icon_size < rect.x + rect.w - 8.0, "{}", l.id);
-                assert!(xs[1] - xs[0] > l.icon_size + 4.0, "{}", l.id);
-                assert!(rect.y + rect.h < l.height - 8.0 && rect.h > l.icon_size + 20.0);
+                let ld = d.large_for(ios26);
+                // Asking either layout gives the platter of the requested style.
+                assert_eq!(l.dock_layout(ios26, 4), ld.dock_layout(ios26, 4));
+                let (rect, _, xs) = ld.dock_layout(ios26, 4);
+                assert!(xs[0] > rect.x + 6.0 && xs[3] + ld.icon_size < rect.x + rect.w - 6.0, "{}", l.id);
+                assert!(xs[1] - xs[0] > ld.icon_size + 12.0, "{}", l.id);
+                assert!(rect.y + rect.h < l.height - 8.0 && rect.h > ld.icon_size + 20.0);
             }
-            assert!(std::ptr::eq(d.large(), l));
+            // iOS 18 has its own Large layout: smaller icons, margin = gap,
+            // dock icons on the grid columns.
+            let o = d.large_for(false);
+            assert!(o.large_icons && o.icon_size < l.icon_size + 0.01 && (o.icon_size - 1.1875 * d.icon_size).abs() < 0.01);
+            assert!((o.grid_x - (o.col_pitch - o.icon_size)).abs() < 0.01 && o.row_pitch == o.col_pitch);
+            assert!((o.dock_layout(false, 4).2[0] - o.grid_x).abs() < 0.01);
+            assert!(o.grid_y + 5.0 * o.row_pitch + o.icon_size + 20.0 < o.dock.y - 46.0, "{}", o.id);
+            assert!(std::ptr::eq(find_device_styled(d.id, true, false).unwrap(), o));
+            assert!(std::ptr::eq(find_device_styled(d.id, false, false).unwrap(), d));
+            assert!(std::ptr::eq(d.large(), l) && std::ptr::eq(l.regular(), d));
             assert!(std::ptr::eq(find_device_for(d.id, true).unwrap(), l));
         }
         // Measured on 440x956 (docs/METRICS.md): icon 81.5, pitch 103.5, small widget 185, dock 411 x 117.
@@ -241,6 +253,12 @@ mod tests {
         assert!((l.grid_x - 23.5).abs() < 1.0 && (l.grid_y - 94.0).abs() < 0.5);
         assert!((l.widget_small.w - 185.0).abs() < 1.0);
         assert!((l.dock.w - 411.0).abs() < 1.0 && (l.dock.h - 117.0).abs() < 1.0 && (l.dock.x - 14.3).abs() < 0.1);
+        let xs = l.dock_layout(true, 4).2;
+        assert!((xs[1] - xs[0] - 98.5).abs() < 0.5 && (xs[0] - l.dock.x - 17.0).abs() < 0.5);
+        // Measured on 430x932, iOS 18 (refs/01): icon 76, margin 24.4, pitch 101.3, first row 82, platter 110.3 high.
+        let o = find_device_styled("iphone-16-plus", true, false).unwrap();
+        assert!((o.icon_size - 76.0).abs() < 0.1 && (o.grid_x - 24.4).abs() < 1.0 && (o.col_pitch - 101.3).abs() < 0.5);
+        assert!((o.grid_y - 82.0).abs() < 0.5 && (o.dock.h - 110.3).abs() < 0.1 && (o.dock.y - 808.7).abs() < 0.5);
 
         // A full page (24 apps) renders on every device, with no label text.
         let apps: Vec<String> = (0..24).map(|i| if i % 2 == 0 { "\"photos\"".into() } else { format!("\"app{i}\"") }).collect();
