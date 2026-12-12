@@ -91,6 +91,11 @@ code { font-family: var(--mono); font-size: 0.92em; }
   letter-spacing: -0.01em;
 }
 
+.top h1 a { text-decoration: none; }
+.top h1 a:hover { text-decoration: underline; text-decoration-color: var(--line-strong); }
+.top h1 .crumb { color: var(--muted); font-weight: 450; }
+.top h1 .crumb::before { content: "/"; margin: 0 6px 0 4px; color: var(--faint); }
+
 .tagline {
   margin: 0;
   color: var(--muted);

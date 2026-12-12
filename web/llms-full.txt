@@ -1,0 +1,1308 @@
+# springshot
+
+> springshot draws an iPhone Home Screen from one JSON object, the "scene", and writes a PNG that passes for a real screenshot. No simulator, no Xcode, no browser: a Rust CLI and a WebAssembly module share one engine. Use it to show an app icon or a widget on a Home Screen for a README, a landing page, a pull request or a store listing draft.
+
+What an agent needs first:
+
+- **Input.** One JSON object = one Home Screen page. Every field is optional (`{}` is valid); keys are camelCase. Apps are named by id and flow in order into a 4-column x 6-row grid; the dock takes up to 4 apps. A widget takes 2x2 (`small`), 4x2 (`medium`) or 4x4 (`large`) cells.
+- **Output.** A PNG of the bare screen at 3x (1206 x 2622 px for the default device), optionally the SVG it is made from. Deterministic: the clock is the scene's `now`, never the real time; rendering never goes online.
+- **CLI.** `springshot render scene.json -o home.png` (`-` reads the scene from stdin). Exit 0 = written. A `warning:` on stderr means a placeholder was drawn (unknown app id, missing file): fix the scene. Exit 3 = invalid scene, 4 = an item does not fit, 2 = bad flag, 5 = I/O.
+- **Install.** `git clone https://github.com/juanluisrto/springshot && cd springshot && cargo build --release -p springshot-cli`; the binary is `target/release/springshot`. A stable Rust toolchain is all it needs.
+- **WebAssembly.** `import init, { render_png, check } from "https://juanluisrto.github.io/springshot/playground/pkg/springshot_wasm.js"`, `await init()`, then `render_png(sceneJson, assets)` returns PNG bytes and `check(sceneJson, assets)` returns `{ width, height, scale, warnings }`. `assets` maps the file names used in the scene to bytes.
+- **Validate.** JSON Schema (draft 2020-12): https://juanluisrto.github.io/springshot/schema/scene.schema.json. It rejects misspelt keys and out-of-range values that the engine silently ignores.
+- **Your own artwork.** App icon: `{"app": "my-app", "label": "My App", "icon": "my-icon.png"}`. Widget picture: `{"widget": {"kind": "image", "src": "my-widget.png"}, "size": "medium", "label": "My App"}`. With the CLI, paths resolve relative to the scene file.
+
+A small complete scene:
+
+```json
+{
+  "wallpaper": "aurora",
+  "items": [
+    { "widget": { "kind": "weather" }, "size": "small", "label": "Weather" },
+    "photos", "camera",
+    { "app": "messages", "badge": 3 },
+    "maps"
+  ],
+  "dock": ["phone", "safari", "mail", "music"]
+}
+```
+
+Top-level fields: `device`, `appearance`, `style`, `now`, `statusBar`, `wallpaper`, `items`, `dock`, `pageIndicator`, `pages`, `currentPage`, `icons`, `labels`, `labelColor`, `frame`, `roundedCorners`, `dynamicIsland`.
+
+- `device`: `iphone-17-pro` (default), `iphone-17-pro-max`, `iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-15-pro`.
+- `wallpaper`: a preset (`aurora`, `ember`, `glacier`, `graphite`, `lilac`, `meadow`, `midnight`, `ocean`, `sand`, `sunrise`, `glass-blue`), a `#hex` colour, `{"gradient": ...}` or `{"image": "photo.jpg", "blur": 12, "dim": 0.2}`.
+- Widget kinds: `calendar`, `weather`, `clock`, `batteries`, `fitness`, `reminders`, `stocks`, `music`, `notes`, `stat`, `list`, `text`, `countdown`, `ring`; and `image`, `svg`, `color` for your own picture or a flat card.
+- App ids: see apps.json below, plus `calendar` and `clock` (drawn from `now`). Unknown ids are allowed and get a placeholder.
+
+This file is the whole manual in one piece: the recipes, the scene reference, the CLI reference and the id tables. The same content as separate files is listed in https://juanluisrto.github.io/springshot/llms.txt.
+
+## Recipes
+
+Task-oriented, copy-pasteable. Each recipe is a complete scene and the
+command that renders it. Save the JSON as `scene.json`, run the command in
+the same directory, and read the PNG.
+
+Conventions used below:
+
+* `springshot` is the CLI binary. Build it once with a stable Rust toolchain:
+  `git clone https://github.com/juanluisrto/springshot && cd springshot && cargo build --release -p springshot-cli`,
+  then use `target/release/springshot`.
+* A scene is ONE JSON object describing ONE Home Screen page. Every field is
+  optional. Field reference: [scene.md](https://juanluisrto.github.io/springshot/docs/scene.md). JSON Schema:
+  [scene.schema.json](https://juanluisrto.github.io/springshot/schema/scene.schema.json). Flags and exit
+  codes: [cli.md](https://juanluisrto.github.io/springshot/docs/cli.md).
+* Success is exit code 0 and nothing on stderr. A `warning:` line on stderr
+  means something was replaced by a placeholder: the PNG is written, but fix
+  the scene. Always read stderr.
+* The output is the bare screen at 3x the device's point size, exactly like
+  a real screenshot. Pixel sizes per device are in
+  [devices.json](https://juanluisrto.github.io/springshot/data/devices.json).
+* `my-icon.png`, `my-widget.png` and `photo.jpg` stand for your own files,
+  next to `scene.json`. Nothing at hand? Sample files are in `../examples/assets/`:
+  [fernway-icon.svg](https://juanluisrto.github.io/springshot/examples/assets/fernway-icon.svg),
+  [fernway-widget-medium.svg](https://juanluisrto.github.io/springshot/examples/assets/fernway-widget-medium.svg),
+  [oeschinen-lake.jpg](https://juanluisrto.github.io/springshot/examples/assets/oeschinen-lake.jpg).
+
+Every scene and command on this page is run by `tools/check-recipes.sh` in
+the repository, and every scene is validated against the schema by
+`tools/check-schema.sh`.
+
+### 1. The smallest useful scene
+
+`{}` is valid (an empty page). Apps are named by id and flow into the
+4-column x 6-row grid in order; the dock takes up to 4.
+
+```json
+{
+  "items": ["photos", "camera", "maps", "weather", "notes", "reminders"],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+App ids are in [apps.json](https://juanluisrto.github.io/springshot/data/apps.json) (`springshot list apps`).
+A scene can also come from a pipe: `echo '{"items":["mail"]}' | springshot render - -o home.png`.
+
+### 2. My app icon and my widget on a Home Screen
+
+Give the app item your `icon` file and a `label`; place a picture of your
+widget with the `image` widget kind. springshot applies the icon mask, the
+widget corner shape, the shadow and the labels.
+
+```json
+{
+  "wallpaper": "aurora",
+  "items": [
+    { "widget": { "kind": "image", "src": "my-widget.png" }, "size": "medium", "label": "My App" },
+    { "app": "my-app", "label": "My App", "icon": "my-icon.png", "badge": 2 },
+    "photos", "camera", "maps",
+    "weather", "notes", "reminders", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+* `icon`: a square, full-bleed PNG, JPEG, WebP or SVG (your 1024 px App Store
+  icon). Do not round the corners yourself.
+* `"app"` is any id you like when you bring an `icon`; it does not have to be
+  in the catalog.
+* Widget picture: `"size"` is `small` (2x2 cells, square), `medium` (4x2,
+  about 2.1 : 1) or `large` (4x4, about 0.96 : 1). The exact point sizes per
+  device are `widgetSmall` / `widgetMedium` / `widgetLarge` in
+  [devices.json](https://juanluisrto.github.io/springshot/data/devices.json); export at 3x. The picture is
+  scaled to fill and cropped (`"fit": "cover"`); use `"fit": "contain"` with a
+  `"background": "#hex"` to letterbox instead.
+* Preview only the widget: `springshot widget image --size medium --params '{"src":"my-widget.png"}' -o widget.png`
+
+### 3. Dark mode with dark icons
+
+Two separate settings, as on iOS: `appearance` darkens the widgets, the dock
+and the glass; `icons.appearance` picks the icon artwork. Dark `appearance`
+alone leaves the icons light.
+
+```json
+{
+  "appearance": "dark",
+  "icons": { "appearance": "dark" },
+  "wallpaper": "midnight",
+  "items": [
+    { "widget": { "kind": "weather" }, "size": "small", "label": "Weather" },
+    { "widget": { "kind": "calendar" }, "size": "small", "label": "Calendar" },
+    "photos", "camera", "maps", "clock",
+    "notes", "reminders", "music", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+`"icons": { "appearance": "auto" }` follows `appearance` (dark icons when
+dark). From flags, on any scene: `--appearance dark --icons dark --wallpaper midnight`.
+
+### 4. Large icons without labels
+
+`"size": "large"` is the iOS "Large" icon mode: bigger icons and no labels
+under apps or widgets. The grid is still 4 x 6.
+
+```json
+{
+  "icons": { "size": "large" },
+  "wallpaper": "ocean",
+  "items": [
+    "photos", "camera", "maps", "weather",
+    "notes", "reminders", "clock", "calendar",
+    "music", "podcasts", "app-store", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+To keep the regular size and only drop the labels, use `"labels": false`
+instead. Flags: `--icon-size large`, `--no-labels`.
+
+### 5. Tinted icons
+
+Every icon in one colour on dark tiles (the iOS 18 "Tinted" look). Use it
+with dark appearance.
+
+```json
+{
+  "appearance": "dark",
+  "icons": { "appearance": "tinted", "tint": "#ff9500" },
+  "wallpaper": "graphite",
+  "items": [
+    "photos", "camera", "maps", "weather",
+    "notes", "reminders", "clock", "calendar",
+    "whatsapp", "instagram", "spotify", "youtube"
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+`tint` is a `#rrggbb` colour; a very dark one is lightened with a warning.
+Flag: `--tint ff9500` (implies `--icons tinted`).
+
+### 6. Photo wallpaper with blur
+
+`image` is your picture, scaled to fill the screen. `blur` is a Gaussian
+blur in points (like the iOS wallpaper "Blur" option), `dim` a black overlay
+from 0 to 1 that pushes a busy photo back behind the icons.
+
+```json
+{
+  "wallpaper": { "image": "photo.jpg", "blur": 12, "dim": 0.2 },
+  "items": [
+    { "app": "photos", "at": [0, 4] }, { "app": "camera", "at": [1, 4] },
+    { "app": "maps", "at": [2, 4] }, { "app": "weather", "at": [3, 4] },
+    { "app": "notes", "at": [0, 5] }, { "app": "music", "at": [1, 5] },
+    { "app": "clock", "at": [2, 5] }, { "app": "settings", "at": [3, 5] }
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+`"at": [column, row]` (0-based) pins icons to the lower rows so the photo
+stays visible. Label and status bar colours adapt to the wallpaper; force
+them with `"labelColor"` and `"statusBar": {"color": ...}` (`light` or
+`dark`). Other wallpaper forms: `"aurora"` (a preset from
+[wallpapers.json](https://juanluisrto.github.io/springshot/data/wallpapers.json)), `"#1c1c1e"` (a colour),
+`{"gradient": {"stops": ["#ff9a8b", "#6a5af9"], "angle": 180}}`. Flags on any
+scene: `--wallpaper photo.jpg --wallpaper-blur 12 --wallpaper-dim 0.2` (the
+flag's path is relative to the working directory).
+
+### 7. Status bar: time, battery, Wi-Fi, 5G
+
+On Wi-Fi at 12:30, charging at 35 % with the number shown:
+
+```json
+{
+  "statusBar": {
+    "time": "12:30",
+    "battery": 0.35, "charging": true, "showPercentage": true,
+    "signal": 3, "wifi": 2
+  },
+  "items": ["photos", "camera", "maps", "weather"],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+On 5G in the evening, 24-hour clock, low battery. `network` is drawn in
+place of the Wi-Fi symbol, so `wifi` must be 0:
+
+```json
+{
+  "now": "2026-06-09T21:41:00",
+  "statusBar": { "hour24": true, "wifi": 0, "network": "5G", "signal": 4, "battery": 0.15 },
+  "items": ["photos", "camera", "maps", "weather"],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+* `battery` is a fraction from 0 to 1, not a percentage. 0.2 or less is red.
+* `now` (`YYYY-MM-DDTHH:MM[:SS]`) moves the clock, the Calendar and Clock
+  icons and the widgets together; `time` replaces only the status bar text.
+* The same from flags: `--time 12:30 --battery 35 --charging --battery-percentage --signal 3 --wifi 2`,
+  or `--now 2026-06-09T21:41 --hour24 --network 5G --battery 15`.
+
+### 8. Device frame
+
+`"frame": true` draws a generic black bezel around the screen on a
+transparent canvas (and the Dynamic Island, which a bare screenshot does not
+have). A colour name or `#hex` picks the bezel colour.
+
+```json
+{
+  "frame": "natural",
+  "wallpaper": "sunrise",
+  "items": [
+    { "widget": { "kind": "calendar" }, "size": "small", "label": "Calendar" },
+    "photos", "camera", "maps", "weather"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+Frame colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`,
+`pink`, `green`, or `#hex`. Flag: `--frame` or `--frame=silver`. For rounded
+screen corners without a bezel use `"roundedCorners": true`.
+
+### 9. Render for another device
+
+`device` is a scene field and a flag. The scene never holds coordinates, so
+the same scene renders on every device.
+
+```json
+{
+  "device": "iphone-16",
+  "wallpaper": "lilac",
+  "items": [
+    { "widget": { "kind": "weather" }, "size": "medium", "label": "Weather" },
+    "photos", "camera", "maps", "notes"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+springshot render scene.json -o home-plus.png --device iphone-16-plus
+for d in $(springshot list devices --json | python3 -c 'import json,sys; print(" ".join(x["id"] for x in json.load(sys.stdin)))'); do
+  springshot render scene.json -o "home-$d.png" --device "$d"
+done
+```
+
+Device ids with their point and pixel sizes are in
+[devices.json](https://juanluisrto.github.io/springshot/data/devices.json) (`springshot list devices`). The
+flag wins over the scene.
+
+### 10. A tracker widget from data (`stat`)
+
+The generic `stat` widget draws a counter card from plain data: a value
+over a goal, a progress bar, a week chart and buttons. Use it to mock up a
+third-party widget, or one you have not built yet.
+
+```json
+{
+  "wallpaper": "meadow",
+  "items": [
+    {
+      "widget": {
+        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "green",
+        "value": 27, "goal": 50, "caption": "23 to go today",
+        "chart": { "type": "bars", "days": [0, 26, 34, 50, 0, 42, 27] },
+        "buttons": ["<", "+6", "+10", { "type": "stepper", "label": "+7" }]
+      },
+      "size": "medium", "label": "Tracker"
+    },
+    {
+      "widget": {
+        "kind": "stat", "title": "Water", "symbol": "drop", "tint": "blue",
+        "value": 5, "goal": 8, "unit": "glasses",
+        "buttons": [{ "type": "stepper", "label": "+1" }]
+      },
+      "size": "small", "label": "Tracker"
+    },
+    {
+      "widget": {
+        "kind": "stat", "title": "Reading", "symbol": "book", "tint": "purple",
+        "value": 15, "goal": 30, "unit": "min"
+      },
+      "size": "small", "label": "Tracker"
+    },
+    "health", "fitness", "notes", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+`stat` parameters, all optional (with none, the widget draws demo content):
+
+| Param | Meaning |
+|---|---|
+| `title`, `symbol`, `tint` | Header text; a symbol (`figure`, `pullup`, `person`, `drop`, `book`, `dumbbell`, `flame`, `star`, `heart`, `check`, `moon`, `cup`, `bolt`, `leaf`, `coin`, `pencil`, `run`, `bed`, `plus`, `minus`, `circle`, `clock`, `calendar`); a colour (`green`, `blue`, `purple`, `red`, `orange`, `yellow`, `teal`, `pink`, `grey`, `indigo`, `mint`, `cyan`, `brown` or `#rrggbb`). |
+| `value`, `goal`, `unit`, `caption` | The number, its target, a unit after it, a line of small text. |
+| `progress` | 0 to 1. Default `value / goal`. |
+| `chart` | `{"type": "bars", "days": [numbers]}` or `{"type": "squares", "days": [[shades per day]]}` with shades `"dark"`, `"base"`, `"light"`. Medium and large only. |
+| `buttons` | 1 to 4 of: `"+6"` (text), `"<"` (back), `{"type": "stepper", "label": "+1"}`, `{"label": "Boxing", "dot": "dark"}`. |
+| `heatmap`, `history` | Large only: `"heatmap": true` and `"history": [{"label", "detail", "value"}]`. |
+
+The other generic kinds work the same way: `list` (`title`, `rows`: strings
+or `{text, value, done}`), `text` (`eyebrow`, `text`, `footnote`,
+`background`), `countdown` (`title`, `date`, `start`, `style`: `bar` or
+`ring`), `ring` (`rings`: 1 to 3 of `{label, value, goal, unit, tint}`). See
+[home-planner.json](https://juanluisrto.github.io/springshot/examples/home-planner.json) and
+[home-tracker.json](https://juanluisrto.github.io/springshot/examples/home-tracker.json). Iterate on
+one widget without a scene: `springshot widget stat --size medium --params '{"title":"Steps","value":8200,"goal":10000}' -o widget.png`.
+
+### 11. Page dots, a pinned widget, SVG output
+
+```json
+{
+  "pageIndicator": "dots", "pages": 3, "currentPage": 1,
+  "wallpaper": { "gradient": { "stops": ["#ff9a8b", "#6a5af9"], "angle": 180 } },
+  "items": [
+    { "widget": { "kind": "music" }, "size": "medium", "label": "Music", "at": [0, 4] },
+    "photos", "camera", "maps", "weather"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png --svg home.svg --flatten-text
+```
+
+`pageIndicator` is `search` (default, the Search pill), `dots` or `none`.
+`--svg` writes the vector document the PNG is made from; `--flatten-text`
+turns its text into paths so it looks the same in any viewer.
+
+### 12. From JavaScript, without the CLI (WebAssembly)
+
+The same engine runs in the browser and in Node. The module is published
+with the site at `playground/pkg/`; in the repository it is
+`web/playground/pkg/`.
+
+```js
+import init, { render_png, check } from "https://juanluisrto.github.io/springshot/playground/pkg/springshot_wasm.js";
+
+await init(); // Node: await init({ module_or_path: fs.readFileSync("web/playground/pkg/springshot_wasm_bg.wasm") })
+
+const scene = JSON.stringify({
+  items: ["photos", "camera", { app: "my-app", label: "My App", icon: "my-icon.png" }],
+  dock: ["phone", "safari", "messages", "music"],
+});
+// Files are passed by name; there is no file system.
+const assets = { "my-icon.png": new Uint8Array(await (await fetch("my-icon.png")).arrayBuffer()) };
+
+const { warnings } = check(scene, assets);   // { width, height, scale, warnings } without rasterizing; throws on an invalid scene
+const png = render_png(scene, assets);       // Uint8Array, PNG at the device scale
+```
+
+Also exported: `render_svg(scene, assets, flattenText)`,
+`render(scene, assets, scale?)` (returns `{ png, width, height, scale,
+pixelWidth, pixelHeight, warnings }`) and `info()` (a JSON string with the
+devices, wallpapers, apps and widget kinds of the build). `assets` is `null`,
+a plain object or a `Map` of name to bytes.
+
+### Common mistakes
+
+**An app id that is not in the catalog.** It renders, as a gradient
+placeholder with the initial, and warns. Use an id from
+[apps.json](https://juanluisrto.github.io/springshot/data/apps.json), or bring an `icon` (recipe 2).
+
+<!-- expect: exit 0, stderr: no icon for app "my-cool-app" -->
+```json
+{ "items": ["photos", "my-cool-app"] }
+```
+
+**Widgets start on even columns and even rows.** A flowing widget takes the
+first free block whose top-left cell has an even column (0 or 2) and an even
+row (0, 2 or 4); apps fill the cells around it. So a small widget after one
+app lands in columns 2-3, not 1-2, and a medium or large widget after a few
+apps starts on the next even row while later apps fill the gap above it.
+Put widgets first, or pin with `"at"`.
+
+**Six rows only: 24 cells.** An app is 1 cell, a small widget 4, a medium
+widget 8, a large widget 16. What does not fit is an error (exit 4), not a
+second page: a scene is one page. Here nine apps use rows 0 to 2, so the
+large widget would have to start on row 4 and needs four rows:
+
+<!-- expect: exit 4, stderr: does not fit -->
+```json
+{
+  "items": [
+    "photos", "camera", "maps", "weather",
+    "notes", "reminders", "clock", "calendar",
+    "music",
+    { "widget": { "kind": "calendar" }, "size": "large" }
+  ]
+}
+```
+
+**Files are resolved relative to the scene file**, not the working
+directory (`icon`, widget `src`, wallpaper `image`). For a scene read from
+stdin it is the working directory. The `--wallpaper <file>` flag is relative
+to the working directory. A file that is not found is a warning and a
+placeholder, never an error:
+
+<!-- expect: exit 0, stderr: not found -->
+```json
+{ "items": [{ "widget": { "kind": "image", "src": "no-such-file.png" }, "size": "small" }] }
+```
+
+**Apple's apps always show the drawn icons.** `springshot icons fetch`
+downloads real App Store artwork for third-party apps only; artwork in the
+icon cache is ignored for Apple's own apps (Mail, Music, Calendar, ...). To
+replace one, set `icon` on the item or pass `--icons-dir`.
+
+**More things that render without an error but are wrong:**
+
+* `"battery": 80`. It is a fraction: `0.8`.
+* `"appearance": "dark"` and expecting dark icons. Add `"icons": {"appearance": "dark"}` or `"auto"`.
+* `"network": "5G"` without `"wifi": 0`: the Wi-Fi symbol is drawn instead.
+* Labels with `"icons": {"size": "large"}`: large icons never have labels.
+* A fifth dock entry, or a widget in the dock: skipped with a warning.
+* A misspelt key (`"wallpapr"`, `"statusbar"`): the engine ignores unknown
+  keys silently. Keys are camelCase. Validate against
+  [scene.schema.json](https://juanluisrto.github.io/springshot/schema/scene.schema.json), which rejects them.
+* An unknown wallpaper preset, widget kind or frame colour: default
+  wallpaper, placeholder card or black bezel.
+* Emoji in a label or widget text: there is no colour emoji font; they do
+  not render.
+* Expecting a Dynamic Island or rounded corners in the bare output: a real
+  screenshot has neither. Use `frame` or `roundedCorners`.
+* More than one page, folders, the Lock Screen, iPad, landscape: not
+  supported.
+
+**An invalid scene is exit 3** (bad JSON, a wrong type, an unknown `device`,
+an unknown enum value); the message ends with `at line N column M`. Exit 4
+is a layout failure, exit 5 an unreadable or unwritable file, exit 2 a bad
+flag.
+
+## Scene JSON reference
+
+A scene describes one Home Screen page. Every field is optional; `{}` renders
+an empty page on the default device. Keys are camelCase. Geometry is decided
+by the device; the scene never contains coordinates (except `at`, in cells).
+
+```json
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "style": "ios26",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "signal": 4, "wifi": 3, "battery": 0.8, "charging": false },
+  "wallpaper": { "preset": "aurora" },
+  "items": [
+    { "widget": { "kind": "calendar" }, "size": "small", "label": "Calendar" },
+    { "widget": { "kind": "image", "src": "my-widget.png" }, "size": "medium", "label": "My App" },
+    "photos", "camera",
+    { "app": "whatsapp", "badge": 3 },
+    { "app": "custom", "label": "My App", "icon": "icon-1024.png" }
+  ],
+  "dock": ["phone", "safari", "messages", "music"],
+  "frame": false
+}
+```
+
+### Top level
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `device` | string | `"iphone-17-pro"` | Device id (table below). Case-insensitive; spaces/underscores count as dashes. Unknown id is an error. |
+| `appearance` | `"light"` \| `"dark"` | `"light"` | System appearance: glass tints and what widgets receive in `ctx.appearance`. App icons stay in their Light variant unless `icons.appearance` says otherwise (`"auto"` follows this field), as on iOS with Light icons. |
+| `style` | `"ios26"` \| `"ios18"` | `"ios26"` | `ios26`: Liquid Glass (clear dock with specular rim, icon edge highlight and contact shadow, glass Search pill). `ios18`: flat icons, frosted dock (heavy blur, light tint), no rims. |
+| `now` | string `YYYY-MM-DDTHH:MM[:SS]` | `"2026-06-09T09:41:00"` | The moment shown: status bar time, Calendar and Clock icons, widgets. No time zones. An unparsable value falls back to the default with a warning. |
+| `statusBar` | object | see below | Status bar contents. |
+| `wallpaper` | object \| string | built-in `glass-blue` (`midnight` in dark appearance) | See "Wallpaper". |
+| `items` | array of items | `[]` | The icon grid, in order. |
+| `dock` | array of items | `[]` | Up to 4 apps, no labels. An empty dock draws no platter. Extra or non-app entries are skipped with a warning. |
+| `pageIndicator` | `"search"` \| `"dots"` \| `"none"` | `"search"` | What sits above the dock: the glass Search pill, or page dots. |
+| `pages` | integer | `1` | Number of dots when `pageIndicator` is `"dots"`. |
+| `currentPage` | integer (0-based) | `0` | The highlighted dot. |
+| `icons` | object \| string | `{"size": "regular", "appearance": "light"}` | Icon mode: regular with labels or large without, and light / dark / auto / tinted icons. See "Icons". |
+| `labels` | bool | `true` | Draw app and widget labels. Large icons mode never draws them. |
+| `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.86). The Search pill follows the labels (near-black text on light glass). White labels get a soft shadow on photo/preset wallpapers. |
+| `frame` | bool \| string | `false` | `true` or a colour draws a generic phone bezel around the screen on a transparent canvas. Colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, or `#hex`. The output grows by 16 pt on every side. |
+| `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radius (transparent corners). |
+| `dynamicIsland` | bool | `null` | Draw the Dynamic Island pill. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the hardware cut-out. |
+
+By default the output is exactly the screen, a plain rectangle like a real
+screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
+
+### Devices
+
+| id | Points | Pixels (@3x) |
+|---|---|---|
+| `iphone-17-pro` (default) | 402 x 874 | 1206 x 2622 |
+| `iphone-17-pro-max` | 440 x 956 | 1320 x 2868 |
+| `iphone-air` | 420 x 912 | 1260 x 2736 |
+| `iphone-17` | 402 x 874 | 1206 x 2622 |
+| `iphone-16` | 393 x 852 | 1179 x 2556 |
+| `iphone-16-plus` | 430 x 932 | 1290 x 2796 |
+| `iphone-16-pro` | 402 x 874 | 1206 x 2622 |
+| `iphone-16-pro-max` | 440 x 956 | 1320 x 2868 |
+| `iphone-15-pro` | 393 x 852 | 1179 x 2556 |
+
+Every device has a 4-column x 6-row grid plus the dock.
+
+### Icons
+
+The two iOS Home Screen icon sizes and the icon appearance, as in the
+"Customize" sheet (Small / Large, Light / Dark / Automatic / Tinted).
+
+```json
+{ "icons": { "size": "large", "appearance": "dark" } }
+```
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `size` | `"regular"` \| `"large"` | `"regular"` | `regular`: normal icons with a label under each app and widget. `large`: bigger icons and **no labels**. `"small"` is accepted for `regular`. |
+| `appearance` | `"light"` \| `"dark"` \| `"auto"` \| `"tinted"` | `"light"` | Which variant of each app icon is drawn. `auto` = `dark` when the scene `appearance` is `"dark"`, else `light`. |
+| `tint` | `#rrggbb` | `"#4f8cff"` | Tint colour, only used by `"tinted"`. A bad colour falls back to the default with a warning. A colour too dark to read on the dark tiles (luma below 0.42, e.g. `#5e2ca5`) is lightened with the same hue and saturation, with a warning: iOS only offers hue and saturation. |
+
+A bare string is shorthand: `"icons": "large"` (or `"regular"`) sets the size,
+`"dark"` / `"light"` / `"auto"` / `"tinted"` the appearance, and `"#ff9f0a"`
+means tinted with that colour. Any other string is an error. Without the
+field every scene renders exactly as before.
+
+**Large mode** (`size: "large"`) is a different layout, still 4 columns x 6
+rows and a 4-app dock, with no labels under apps or widgets (`labels` has no
+effect). Widgets are exact blocks of cells and line up with the icon columns
+(small = 2x2 = pitch + icon, square; medium = 4x2; large = 4x4), rows use the
+column pitch, and badges keep their regular size (about 25 pt, overhanging the
+icon by 10.5 pt). The Search pill and the page dots keep their distance to the
+dock top. The geometry depends on `style`, as on iOS:
+
+* `ios26` (measured on 440x956, `docs/METRICS.md`; other widths scale it):
+  icon = 0.1855 x screen width (72.9 / 74.6 / 77.9 / 79.7 / 81.6 pt on 393 /
+  402 / 420 / 430 / 440); side margin : gap = 24 : 22, so four columns fill
+  the width (pitch 92.5 / 94.6 / 98.8 / 101.2 / 103.5); the first row starts
+  6 pt lower than in regular mode; dock 14.3 pt from the sides, 13.6 pt from
+  the bottom, icon + 35.5 pt tall, its four icons spread evenly (side padding
+  = gap, 14.6 to 17 pt).
+* `ios18` (measured on 430x932, refs/01): icon = 1.1875 x the regular icon
+  (71.25 / 73.6 / 76 pt on 393 / 402 / 420-440); side margin = gap, as in the
+  regular grid (pitch 92.8 / 95.1 / 99.2 / 101.2 / 103.2); the first row
+  starts 3 pt higher than in regular mode; frosted dock 14.4 pt from the
+  sides, 13 pt from the bottom, icon + 34.3 pt tall, its icons on the grid
+  columns.
+
+**Dark icons** (`appearance: "dark"`, or `"auto"` in dark appearance) use the
+embedded Dark variant of each icon (`assets/icons/{apple,brands}/<id>.dark.svg`:
+dark tile, glyph in the app's colour). The engine-drawn Calendar and Clock
+have dark variants (dark tile, red weekday and white day; black dial with
+white numerals and hands, or in `ios26` white ticks, numerals and hands on the
+dark tile). Apps without a Dark variant keep their light icon,
+as third-party apps do on iOS; unknown apps get a dark placeholder tile.
+
+**Tinted icons** (`appearance: "tinted"`, iOS 18 style) start from the same
+artwork as dark mode and redraw it in one colour: a near-black tile, and
+everything that stands out from the icon's own tile in shades of `tint`. It
+applies to every app icon, including `icon` files and host artwork (a light
+tile becomes the dark background and its glyph the tinted part; a gradient
+tile is treated as tile over its whole range). "Stands out" is measured with
+weights that keep saturated dark colours (a red glyph on a dark tile) visible.
+Widgets are not tinted.
+
+An item can opt out or in with its own `"iconAppearance"` (same values).
+Icon appearance does not change the wallpaper, the glass or the widgets;
+those follow the scene `appearance`.
+
+### statusBar
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `time` | string | from `now` | Explicit time text. |
+| `hour24` | bool | `false` | `false`: `9:41` (12-hour, no AM/PM). `true`: `09:41` / `21:41`. |
+| `signal` | 0-4 | `4` | Filled cellular bars. |
+| `wifi` | 0-3 | `3` | Filled Wi-Fi arcs; `0` hides the Wi-Fi glyph. |
+| `network` | string | none | Text drawn in place of Wi-Fi when `wifi` is 0, e.g. `"5G"`. |
+| `battery` | 0.0-1.0 | `1.0` | Battery level. 20% or less is drawn red. |
+| `charging` | bool | `false` | Green fill and a bolt. |
+| `showPercentage` | bool | `false` | The number inside the battery, iOS style: the body is filled, brighter up to the level and dimmer beyond it, with the digits in the contrast colour. |
+| `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the top 60 pt of the wallpaper: black only when that band is near-white (mean luminance above 0.82). |
+| `hidden` | bool | `false` | Draw no status bar. |
+| `carrier` | string | none | Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen). |
+
+### Wallpaper
+
+One of the following (checked in this order). A bare string is shorthand:
+`"aurora"` = `{"preset": "aurora"}`, `"#112233"` = `{"color": "#112233"}`.
+
+| Form | Meaning |
+|---|---|
+| `{"image": "photo.jpg"}` | PNG/JPEG/WebP/SVG loaded by the host (the CLI resolves it relative to the scene file), scaled to fill, centred. |
+| `{"preset": "aurora"}` | A built-in wallpaper: every file in `assets/wallpapers/` (id = file name) plus the procedural `glass-blue` and `midnight`. `springshot_core::wallpapers()` lists them. |
+| `{"color": "#1c1c1e"}` | Solid colour. |
+| `{"gradient": {"stops": ["#ff9a8b", "#6a5af9"], "angle": 180}}` | Linear gradient. `stops` are `#hex` strings (evenly spaced) or `{"color": "#hex", "offset": 0.0-1.0}`. `angle` is CSS-style: 180 = top to bottom (default), 90 = left to right. |
+
+Extra fields on any form:
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `dim` | 0.0-1.0 | `0` (`0.12` for an image/preset in dark appearance) | Black overlay on the wallpaper. |
+| `blur` | points | `0` | Blurs the wallpaper itself (the iOS "Blur" option): a gaussian of that many points. |
+
+A missing image, unknown preset or bad colour falls back to the default
+wallpaper with a warning.
+
+### Items
+
+An item is an app or a widget. A bare string is shorthand for `{"app": "<id>"}`.
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `app` | string | | App id, alias or name from the catalog (case-insensitive), e.g. `"whatsapp"`, `"App Store"`. Any other id is allowed and gets a generated placeholder icon unless `icon` is given. |
+| `label` | string | catalog name; the id in Title Case for unknown apps; none for widgets | Text under the icon/widget. `""` hides it. One line, up to the column pitch minus 4 pt wide: a label that is slightly too wide is tightened (letter-spacing, then down to 92 % size) so that e.g. "Google Calendar" shows in full; longer ones are truncated with a single ellipsis character (U+2026). Not drawn in large icons mode. |
+| `icon` | string | | Image source (PNG/JPEG/WebP/SVG, square, full-bleed) loaded by the host. The engine applies the icon mask. |
+| `badge` | number \| string | none | Red notification badge. `0` and `""` draw nothing. Same size (0.4 x the regular icon, about 25 pt) in regular and large icons mode. |
+| `widget` | object | | `{"kind": "...", ...params}`: makes the item a widget. Everything except `kind` is passed to the widget as its params. |
+| `size` | `"small"` \| `"medium"` \| `"large"` | `"small"` | Widget size: 2x2, 4x2 or 4x4 cells. |
+| `at` | `[column, row]` | flow | Pin the item's top-left cell (0-based). |
+| `iconAppearance` | `"light"` \| `"dark"` \| `"auto"` \| `"tinted"` | `icons.appearance` | Icon appearance for this app only. |
+
+Layout: pinned items are placed first; every other item takes the first free
+slot in row-major order, so icons fill the cells next to a small widget just
+like on iOS. Widgets only start on even columns and even rows. An item that
+does not fit (or a pin outside the grid / on top of another pin) is an error
+naming the item.
+
+Icon resolution, per app, with light icons: `icon` on the item -> real
+artwork from the host (`Assets::load("appicon://<id>")`) -> engine-drawn
+dynamic icon (`calendar`, `clock`, from `now`, in the design of the scene
+`style`: `ios26` has a title-case weekday and a light full-tile clock face
+with ticks and 12/3/6/9; `ios18` capitals and a white dial on black) -> embedded drawn icon
+(`assets/icons/`) -> generated placeholder (gradient + initial), with a
+warning.
+
+With dark or tinted icons: `icon` on the item -> embedded Dark variant
+(`<id>.dark.svg`; for `calendar` / `clock` the engine-drawn dark icon) ->
+real artwork from the host (`appicon://<id>`, which is light) -> embedded
+light icon -> placeholder on the dark tile, with a warning. Tinted then
+recolours whatever was chosen.
+
+#### Widget kinds
+
+Built into the engine (available in every host):
+
+| Kind | Params | Meaning |
+|---|---|---|
+| `image` | `src` (required), `fit`: `"cover"` (default) \| `"contain"` \| `"stretch"`, `background`: `#hex` | Any PNG/JPEG/WebP/SVG, e.g. a screenshot or export of your own app's widget. |
+| `svg` | same as `image` | Alias of `image`. |
+| `color` | `color`: `#hex` (default white, or `#1c1c1e` in dark appearance) | Flat placeholder. |
+
+Any other kind is offered to the host's widget providers in order (the
+`springshot` CLI registers the built-in widgets from `springshot-widgets`).
+A kind nobody knows, or a provider error, draws a neutral placeholder card and
+adds a warning; it never fails the render.
+
+The engine clips each widget to the continuous-corner shape, draws its shadow
+(and glass rim in `ios26`) and the label underneath.
+
+### Rust API
+
+```rust
+let scene = springshot_core::Scene::from_json(json)?;
+let host = springshot_core::Host { assets: &my_assets, widgets: &[&springshot_widgets::BuiltinWidgets], fonts: Default::default() };
+let (png, rendered) = springshot_core::render_png(&scene, &host)?;   // rendered.svg, .width, .height, .scale, .warnings
+```
+
+`springshot_core::devices()` lists the devices with their regular layout,
+`large_devices()` (or `Device::large()` / `find_device_for(id, true)`) the
+same devices laid out for large icons in the `ios26` style, and
+`large_devices_ios18()` (or `Device::large_for(false)`) in the `ios18` style.
+`find_device_styled(id, large, ios26)` returns the layout a scene is drawn
+with; `Device::regular()` goes back to the regular one. `Scene::icons` is an `Icons { size:
+IconSize, appearance: IconAppearance, tint: Option<String> }`.
+
+`Assets::load(src)` receives the scene's `icon` / `src` / wallpaper `image`
+strings verbatim, and `appicon://<app-id>` (canonical catalog id) when the
+engine looks for real app artwork. Preview without a CLI:
+
+    cargo run -q -p springshot-core --example render -- examples/basic.json out/basic.png [--svg out.svg]
+
+## The `springshot` command
+
+`springshot` renders an iOS Home Screen from a JSON scene to PNG (and SVG).
+No simulator, no browser, no network unless you ask for it.
+
+    cargo build --release -p springshot-cli      # binary: target/release/springshot
+    springshot render examples/basic.json -o home.png
+
+The scene format is described in [`SCENE.md`](https://juanluisrto.github.io/springshot/docs/scene.md).
+
+| Command | What it does |
+|---|---|
+| [`render`](#springshot-render) | scene JSON -> PNG and/or SVG |
+| [`icons fetch`](#springshot-icons-fetch) | download real App Store icons into the icon cache |
+| [`icons dirs`](#springshot-icons-dirs) | print where real icons are looked for |
+| [`list`](#springshot-list) | apps, devices, wallpapers, widgets the renderer knows |
+| [`widget`](#springshot-widget) | one widget on a neutral backdrop |
+
+Exit codes:
+
+| Code | Meaning |
+|---|---|
+| 0 | ok |
+| 1 | `icons fetch`: at least one icon could not be fetched |
+| 2 | usage error (bad flag, unknown device/preset/widget kind on the command line, a `--country` that is not an App Store storefront) |
+| 3 | invalid scene (bad JSON, unknown field value, unknown device in the scene, bad widget parameters). The message ends with the place in the scene file, `at line N column M`: at or just after the offending value (after the closing `}` when that value is the last one of its object). |
+| 4 | render failure (for example an item that does not fit on the page) |
+| 5 | I/O error (scene not readable, output not writable, font directory missing) |
+
+Errors go to stderr as `error: ...`, warnings as `warning: ...`. A warning
+never changes the exit code: an unknown app or a missing image is drawn as a
+placeholder and reported.
+
+Output on stdout can be piped into a command that stops reading early
+(`springshot list apps | head -3`): a closed pipe ends the command quietly
+with exit 0.
+
+### `springshot render`
+
+    springshot render <scene.json|-> -o <out.png> [--svg <out.svg>] [--flatten-text]
+        [--device <id>] [--appearance light|dark] [--style ios26|ios18]
+        [--now <ISO>] [--frame[=<color>]]
+        [--wallpaper <preset|#hex|image>] [--wallpaper-blur <PT>] [--wallpaper-dim <0..1>]
+        [--icons light|dark|auto|tinted] [--icon-size regular|large] [--tint <#hex>] [--no-labels]
+        [--time <TEXT>] [--hour24] [--battery <LEVEL>] [--charging] [--battery-percentage]
+        [--signal <0..4>] [--wifi <0..3>] [--network <TEXT>]
+        [--font-dir <DIR>]... [--icons-dir <DIR>] [--allow-net]
+
+| Option | |
+|---|---|
+| `<scene>` | Scene file, or `-` to read the scene from stdin. |
+| `-o, --output <out.png>` | PNG to write, at the device's pixel size (3x). `-` writes to stdout. Missing parent directories are created. |
+| `--svg <out.svg>` | Also write the single SVG document the PNG is rasterized from. `-o` may be left out when `--svg` is given. |
+| `--flatten-text` | With `--svg`: convert all text to paths, so the SVG looks the same in any viewer without the fonts. The file is rewritten in a normalized form: embedded SVG images (icons, wallpaper, widget art) are inlined with their own id prefix (`n0-`, `n1-`, ...), so ids differ from the plain `--svg` output; the picture is the same. |
+| `--device <id>` | Override the scene's `device` (`springshot list devices`). |
+| `--appearance light\|dark` | Override the scene's `appearance`. |
+| `--style ios26\|ios18` | Override the scene's `style` (Liquid Glass or the flatter iOS 18 look). |
+| `--now <ISO>` | Override the scene's date and time: `YYYY-MM-DDTHH:MM[:SS]`. Drives the status bar clock, the Calendar and Clock icons and the widgets. |
+| `--wallpaper <value>` | Replace the wallpaper: a preset id (`springshot list wallpapers`), a `#hex` colour, or an image file (PNG/JPEG/WebP/SVG; the path is relative to the working directory). The scene's `blur` and `dim` go with the wallpaper they belonged to. |
+| `--wallpaper-blur <PT>` | Blur the wallpaper (`wallpaper.blur`): a gaussian of that many points, 0-200. `0` makes a wallpaper the scene blurs sharp again. Like the iOS "Blur" wallpaper option. On a scene without a wallpaper it blurs the default one and nothing else (the CLI writes `{"blur": N, "dim": 0}`, since a wallpaper object would otherwise be dimmed 12% in dark appearance). |
+| `--wallpaper-dim <0..1>` | Darken the wallpaper (`wallpaper.dim`): `0` not at all, `1` black. |
+| `--icons light\|dark\|auto\|tinted` | Icon theme (`icons.appearance`): the normal icons, their dark variants, light or dark following the appearance, or one-colour glyphs on dark tiles. Independent of `--appearance`, as on iOS. |
+| `--icon-size regular\|large` | Icon size (`icons.size`): `regular` is the normal grid with labels; `large` draws bigger icons and no labels. |
+| `--tint <#hex>` | Colour of tinted icons (`icons.tint`), `#rrggbb` or `#rgb`. The `#` may be left out (`--tint ff9500`), which saves quoting it in a shell. Implies `--icons tinted`; with any other `--icons` value it is an error. |
+| `--no-labels` | Draw no labels under icons and widgets (`labels: false`), at any icon size. |
+| `--time <TEXT>` | Status bar time text (`statusBar.time`), at most 12 characters; a clock time (`9:41`, `21:41`, `9:41 AM`) is what fits, see [Status bar text that does not fit](#status-bar-text-that-does-not-fit). Only the text changes: `--now` is what moves the Calendar and Clock icons and the widgets. |
+| `--hour24` | 24-hour status bar clock (`statusBar.hour24`): `21:41` instead of `9:41`. No effect on a `--time` text. |
+| `--battery <LEVEL>` | Battery level (`statusBar.battery`): a percentage `0`-`100` (`35`, `35%`) or a fraction `0`-`1` (`0.35`). A plain number above 1 is a percentage, so `1` is full and one percent is `1%` or `0.01`. 20% or less is drawn red. |
+| `--charging` | Draw the battery as charging: green, with a bolt (`statusBar.charging`). |
+| `--battery-percentage` | Draw the percentage inside the battery (`statusBar.showPercentage`). |
+| `--signal <0..4>` | Filled cellular bars (`statusBar.signal`). |
+| `--wifi <0..3>` | Filled Wi-Fi arcs (`statusBar.wifi`); `0` hides the Wi-Fi symbol. |
+| `--network <TEXT>` | Cellular network name drawn in place of the Wi-Fi symbol, e.g. `5G`, `LTE` (`statusBar.network`). Sets `wifi` to 0 so that it shows, unless `--wifi` is given too. 12 characters is only the upper bound of what is accepted: beside the Dynamic Island (`--frame`) about four fit (`5G`, `LTE`, `5G+`, `5G E`), see [Status bar text that does not fit](#status-bar-text-that-does-not-fit). |
+| `--frame[=<color>]` | Draw the device frame. `--frame` is the black bezel; `--frame=silver`, `--frame=natural`, `--frame='#445566'` pick a colour; `--frame=false` turns off a frame the scene asked for. |
+| `--font-dir <DIR>` | Extra font directory, repeatable. See [Fonts](#fonts). |
+| `--icons-dir <DIR>` | Look for real app icons (`<app-id>.png`) here before the icon caches. See [Real icons](#real-icons). |
+| `--allow-net` | Allow `http://` / `https://` image sources in the scene to be downloaded. Without it they are skipped with a warning. |
+
+The overrides patch the scene's JSON before it is parsed, so they behave
+exactly as if the scene file had said so. A flag changes only its own field:
+`--battery 35` on a scene with `"statusBar": {"charging": true}` keeps the
+bolt. A flag that is left out leaves the scene alone (there is no
+`--no-charging`; edit the scene for that). A value out of range is a usage
+error (exit 2) and nothing is written. A flag whose field has another type
+in the scene than the scene format allows (`"icons": 7` with `--icons dark`)
+is an invalid scene (exit 3).
+
+#### Status bar text that does not fit
+
+The engine draws the time and the network name at their natural width; it
+does not shrink or cut them. The time sits in the middle of the space left
+of the Dynamic Island, the network name left of the battery with the signal
+bars to its left. A text that is too wide is therefore drawn over its
+neighbours, and `render` says so:
+
+    $ springshot render examples/home-classic.json -o out/home.png --frame --network Verizon
+    warning: status bar: the network name "Verizon" is too wide for the space between the Dynamic Island and the battery on iphone-17-pro: the signal bars are drawn under the island. A short name such as 5G or LTE fits
+
+It is a warning (exit 0, the picture is written), and it is the same for a
+text from a flag and one from the scene's `statusBar`. What fits:
+
+| | Dynamic Island drawn (`frame`, `roundedCorners` or `dynamicIsland`) | not drawn (the default: a plain screenshot) |
+|---|---|---|
+| network name | about four characters: `5G`, `LTE`, `5G+`, `5G E` fit on every device; `5G UC`, `5G UW`, a carrier name do not | whatever is left beside the time: `T-Mobile 5G+` fits beside `9:41` |
+| time | clock times: `9:41`, `21:41`, `9:41 AM` | the same, and more as long as it stays clear of the signal bars |
+
+Nothing is reported for a network name that is not drawn (`--wifi 1` or more
+shows the Wi-Fi symbol instead) or for a hidden status bar.
+
+Examples:
+
+    # The basics
+    springshot render examples/basic.json -o out/basic.png
+
+    # Same scene, another phone, dark, with a frame
+    springshot render examples/basic.json -o out/dark.png \
+        --device iphone-16 --appearance dark --wallpaper midnight --frame
+
+    # Your own wallpaper and a fixed moment
+    springshot render scene.json -o out/home.png --wallpaper ~/Pictures/beach.jpg --now 2026-12-24T18:30
+
+    # Large dark icons (no labels) on a blurred wallpaper, on cellular with a low battery
+    springshot render examples/home-classic.json -o out/large-dark.png \
+        --icon-size large --icons dark --wallpaper-blur 10 --network 5G --battery 15
+
+    # Only the status bar: 24-hour time, charging at 80% with the number, weak Wi-Fi
+    springshot render scene.json -o out/charging.png \
+        --now 2026-12-24T18:30 --hour24 --battery 80 --charging --battery-percentage --signal 2 --wifi 1
+
+    # A portable SVG (text as paths), no PNG
+    springshot render scene.json --svg out/home.svg --flatten-text
+
+    # From a pipe, to a pipe
+    echo '{"items":["phone","safari","mail"],"dock":["messages"]}' | springshot render - -o - > home.png
+
+#### Where image paths resolve
+
+`src` / `icon` / wallpaper `image` strings in a scene are resolved by the CLI:
+
+| Source | Resolution |
+|---|---|
+| `widget.png`, `art/icon.svg` | relative to **the scene file's directory** (the working directory for a scene read from stdin) |
+| `/abs/path.png`, `~/path.png`, `file:///abs/path.png` | as given |
+| `data:image/png;base64,...`, `data:image/svg+xml,%3Csvg...` | decoded in place |
+| `https://...`, `http://...` | downloaded only with `--allow-net` |
+
+#### Real icons
+
+For every app the engine first asks the CLI for real artwork
+(`appicon://<app-id>`) and falls back to the built-in drawn icon. The CLI
+looks for `<app-id>.png` (also `.jpg`, `.jpeg`, `.webp`) in, in order:
+
+1. `--icons-dir <DIR>`
+2. `./.springshot-cache/icons/` (relative to the working directory)
+3. `.springshot-cache/icons/` next to the scene file
+4. the user cache: `$XDG_CACHE_HOME/springshot/icons`, else
+   `~/Library/Caches/springshot/icons` on macOS, else `~/.cache/springshot/icons`
+
+`springshot icons fetch` fills the user cache (4) by default. An explicit
+`"icon": "..."` on a scene item always wins over all of this. Artwork is a
+full-bleed square; the engine applies the icon mask.
+
+Apple's own apps (Mail, Music, Calendar, Clock, Settings ...) are the
+exception: they always show the engine's drawn icon, because what the App
+Store has for them is often another design than the icon on the Home Screen.
+Artwork in the caches (2-4) is ignored for them; only a file you put in
+`--icons-dir` yourself (`--icons-dir mine/` with `mine/music.png`) replaces
+one. `icons fetch` skips them for the same reason: naming every app of a
+scene, Apple's included, is fine (`skip`, exit 0).
+
+Real artwork is the app's normal (light) icon. With `--icons dark` or
+`--icons tinted` the engine prefers its own dark variant of an app and uses
+the real artwork only for apps it has no dark variant of.
+
+#### Fonts
+
+Text is drawn with the embedded Inter, so output is identical on every
+machine. Apple's SF Pro is used instead when the CLI can find it:
+
+* every `--font-dir <DIR>`;
+* every directory in the `SPRINGSHOT_FONT_DIR` environment variable (a path
+  list, `:`-separated);
+* on macOS, `/Library/Fonts` and `~/Library/Fonts`, automatically, when they
+  hold `SF-Pro*.otf` / `SF-Pro*.ttf` (what Apple's
+  [font download](https://developer.apple.com/fonts/) installs).
+
+SF Pro is not redistributable and is never bundled.
+
+### `springshot icons fetch`
+
+    springshot icons fetch [<app-id>...] [--all] [--country us] [--size 1024]
+        [--dir <DIR>] [--skip-existing] [--include-apple]
+    springshot icons fetch --search "<name>" --as <id>
+    springshot icons fetch --bundle-id <bundle.id> --as <id>
+    springshot icons fetch --app-store-id <number> --as <id>
+
+Downloads official artwork from the App Store and saves it as `<id>.png` in
+the icon cache, where `render` finds it. For each app it resolves the
+`bundleId` / `appStoreId` from the catalog, asks
+`https://itunes.apple.com/lookup`, takes `artworkUrl512`, and requests that
+artwork as a `<size>x<size>` PNG.
+
+Not every app is in every country's App Store (Wallapop and Binance are not
+in the US one). When the storefront asked first does not have an app, the
+lookup is repeated in `us`, `es`, `gb`, `de` and `fr`, in that order, and the
+`ok` line says which one answered (`[storefront es]`). A network error is
+reported at once, without trying other storefronts. A `--country` the App
+Store has no storefront for (`uk`: the code is `gb`) ends the whole run at
+the first request with a usage error (exit 2). The requests carry the
+app's bundle id or App Store id, the storefront and a `springshot/<version>`
+User-Agent, nothing else.
+
+| Option | |
+|---|---|
+| `<app-id>...` | Catalog ids, aliases or names (`springshot list apps`). Apple's own apps are listed as `skip` (see `--include-apple`); `calendar` and `clock`, which the engine draws from the scene's date, are Apple apps too. An id that is not in the catalog is a `FAIL`. |
+| `--all` | Every catalog app that has a `bundleId` or `appStoreId`, except Apple's own. Apple apps and apps that are not on the App Store are listed as `skip`. |
+| `--country <cc>` | The storefront asked first, a two-letter App Store country code. Default `us`. `us`, `es`, `gb`, `de`, `fr` are tried after it. A code that is not a storefront (`uk`, `zz`) is a usage error: `--country "uk" is not an App Store storefront (did you mean gb?)`. |
+| `--size <px>` | Artwork size, 16-2048. Default `1024`. |
+| `--dir <DIR>` | Save here instead of the user cache (for example `--dir .springshot-cache/icons` to keep icons with a project; that directory is git-ignored here). |
+| `--skip-existing` | Do not download icons that are already there: they are listed as `have` and counted apart in the summary (`0 fetched, 90 already there, 0 failed, 44 skipped`). |
+| `--include-apple` | Also fetch Apple's own apps that are on the App Store (Mail, Notes, Maps ...). Without it they are listed as `skip`, also when named. Apple apps that are not on the App Store (Music, Phone, Calendar, Clock ...) are a `skip` with or without it: there is nothing to fetch. `render` uses such artwork only from `--icons-dir`, so fetch it with `--dir <DIR>` and render with `--icons-dir <DIR>`. |
+| `--search <name> --as <id>` | Save the first App Store search hit for `<name>` as `<id>.png`. |
+| `--bundle-id <id> --as <id>` | Save the app with that bundle id as `<id>.png`. |
+| `--app-store-id <n> --as <id>` | Save the app with that numeric App Store id as `<id>.png`. |
+
+Apps are fetched one at a time. Each prints one line (`ok`, `have`, `skip` on
+stdout; `FAIL` with the reason on stderr); the exit code is 1 if any failed.
+A `skip` is not a failure. The last line is the summary; `fetched` counts
+downloads only.
+
+    $ springshot icons fetch whatsapp instagram spotify
+    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
+    ok    instagram          Instagram (com.burbn.instagram)  1024x1024  -> /home/me/.cache/springshot/icons/instagram.png
+    ok    spotify            Spotify: Music and Podcasts (com.spotify.client)  1024x1024  -> /home/me/.cache/springshot/icons/spotify.png
+    3 fetched, 0 failed, 0 skipped; icon cache: /home/me/.cache/springshot/icons
+
+    # Apps that are missing from the US storefront are found in another one
+    $ springshot icons fetch wallapop binance
+    ok    wallapop           Wallapop - Vende y compra (com.secondhanding.WallaPop)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/wallapop.png
+    ok    binance            Binance: Compra Bitcoin Crypto (com.czzhao.binance)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/binance.png
+
+    # The apps of a scene, Apple's own included: those are skipped, not failed
+    $ springshot icons fetch whatsapp calendar clock mail music
+    skip  calendar           Apple app, not on the App Store: the drawn icon is used
+    skip  clock              Apple app, not on the App Store: the drawn icon is used
+    skip  mail               Apple app: the drawn icon is used (--include-apple fetches it; render then takes it only from --icons-dir)
+    skip  music              Apple app, not on the App Store: the drawn icon is used
+    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
+    1 fetched, 0 failed, 4 skipped; icon cache: /home/me/.cache/springshot/icons
+
+    # Everything the catalog knows, skipping what is already cached
+    springshot icons fetch --all --skip-existing
+
+    # An app that is not in the catalog: fetch it under an id of your choice,
+    # then use that id in a scene: { "app": "duolingo", "label": "Duolingo" }
+    springshot icons fetch --search "Duolingo" --as duolingo
+    springshot icons fetch --bundle-id com.google.Maps --as google-maps
+
+The artwork belongs to its owners. It is cached on your machine and never
+committed or bundled.
+
+Network: HTTPS via rustls with the Mozilla root certificates. A proxy is
+taken from `ALL_PROXY` / `HTTPS_PROXY` / `HTTP_PROXY` (lower-case too;
+`NO_PROXY` is honoured), and certificates in the PEM file named by
+`SSL_CERT_FILE` are trusted in addition to the Mozilla roots, which is what a
+TLS-inspecting corporate proxy needs. Hosts contacted: `itunes.apple.com`
+and the artwork CDN the lookup points to (`is*-ssl.mzstatic.com`).
+
+### `springshot icons dirs`
+
+Prints the directories searched for real icons, in order (without
+`--icons-dir`):
+
+    $ springshot icons dirs
+    .springshot-cache/icons
+    /home/me/.cache/springshot/icons
+
+### `springshot list`
+
+    springshot list apps|devices|wallpapers|widgets [--json]
+
+| | Plain output | `--json` |
+|---|---|---|
+| `apps` | table: id, Home Screen name, `store` (`icons fetch` downloads the real artwork) or `drawn` (the drawn icon is what you get: Apple's own apps and apps that are not on the App Store), aliases | the catalog entries: `id`, `name`, `aliases`, `bundleId`, `appStoreId`, `icon` |
+| `devices` | table: id, name, size in points and pixels | every metric of each device (screen, grid, widget sizes, dock) |
+| `wallpapers` | one preset id per line | array of ids |
+| `widgets` | one kind per line; the engine's own `image` / `svg` / `color` come with a hint | `[{"kind", "source": "builtin" \| "engine"}]` |
+
+    springshot list devices
+    springshot list apps --json | jq -r '.[] | select(.bundleId) | .id'
+
+### `springshot widget`
+
+    springshot widget <kind> [--size small|medium|large] [--params <file.json>]
+        [--appearance light|dark] [--now <ISO>] [--device <id>] [--bare]
+        [--font-dir <DIR>]... -o <out.png> [--svg <out.svg>]
+
+Renders one widget, clipped to its shape with its shadow, on a neutral
+backdrop at 3x. Handy for iterating on widget parameters without a whole scene.
+
+| Option | |
+|---|---|
+| `<kind>` | A widget kind from `springshot list widgets`. |
+| `--size` | `small` (default), `medium`, `large`. |
+| `--params` | The widget's parameters: a JSON file, `-` for stdin, or inline JSON (`--params '{"city":"Madrid"}'`). It is the widget object of a scene without `"kind"`; a full `{"kind": ..., ...}` object or a scene item `{"widget": {...}}` is accepted too. Without it the widget draws its defaults. |
+| `--appearance` | `light` (default) or `dark`. |
+| `--now <ISO>` | The moment the widget shows. Default `2026-06-09T09:41`. |
+| `--device <id>` | The device whose widget size and corner radius are used. Default `iphone-17-pro`. |
+| `--bare` | Only the widget, transparent outside its shape: no backdrop, no shadow. |
+| `-o`, `--svg` | PNG and/or SVG output, as for `render`. |
+
+    springshot widget weather --size medium --appearance dark -o out/weather.png
+    springshot widget stat --size small --params examples/widgets/stat-steps-small.json -o out/steps.png
+    springshot widget calendar --size large --now 2026-12-24T18:30 -o out/calendar.png
+
+    # Preview how your own app's widget image will be cropped
+    springshot widget image --size medium --params '{"src":"my-widget.png"}' -o out/mine.png
+    # ... or letterboxed on a colour instead of cropped
+    springshot widget image --size medium --params '{"src":"my-widget.png","fit":"contain","background":"#101014"}' -o out/mine.png
+
+The engine's own kinds take the same parameters as in a scene
+(`docs/SCENE.md`): `image` / `svg` read `src`, `fit` (`cover` by default,
+`contain`, `stretch`) and `background` (`#hex`); `color` reads `color`
+(default white, `#1c1c1e` with `--appearance dark`).
+
+`src` paths in `--params` resolve against the params file's directory
+(the working directory for inline JSON and stdin).
+
+### Environment
+
+| Variable | Effect |
+|---|---|
+| `SPRINGSHOT_FONT_DIR` | Extra font directories (path list), as `--font-dir`. |
+| `XDG_CACHE_HOME` | Base of the user cache (`$XDG_CACHE_HOME/springshot/icons`). |
+| `HTTPS_PROXY`, `ALL_PROXY`, `HTTP_PROXY`, `NO_PROXY` | Proxy for `icons fetch` and `--allow-net`. |
+| `SSL_CERT_FILE` | PEM file with extra trusted root certificates. |
+
+## Id tables
+
+Generated from `springshot list ... --json`. The same data as JSON: https://juanluisrto.github.io/springshot/data/devices.json, https://juanluisrto.github.io/springshot/data/widgets.json, https://juanluisrto.github.io/springshot/data/wallpapers.json, https://juanluisrto.github.io/springshot/data/apps.json.
+
+### Devices
+
+| id | name | points | pixels |
+|---|---|---|---|
+| `iphone-17-pro` (default) | iPhone 17 Pro | 402 x 874 | 1206 x 2622 |
+| `iphone-17-pro-max` | iPhone 17 Pro Max | 440 x 956 | 1320 x 2868 |
+| `iphone-air` | iPhone Air | 420 x 912 | 1260 x 2736 |
+| `iphone-17` | iPhone 17 | 402 x 874 | 1206 x 2622 |
+| `iphone-16` | iPhone 16 | 393 x 852 | 1179 x 2556 |
+| `iphone-16-plus` | iPhone 16 Plus | 430 x 932 | 1290 x 2796 |
+| `iphone-16-pro` | iPhone 16 Pro | 402 x 874 | 1206 x 2622 |
+| `iphone-16-pro-max` | iPhone 16 Pro Max | 440 x 956 | 1320 x 2868 |
+| `iphone-15-pro` | iPhone 15 Pro | 393 x 852 | 1179 x 2556 |
+
+### Widget kinds
+
+| kind | source |
+|---|---|
+| `calendar` | built-in widget |
+| `weather` | built-in widget |
+| `clock` | built-in widget |
+| `batteries` | built-in widget |
+| `fitness` | built-in widget |
+| `reminders` | built-in widget |
+| `stocks` | built-in widget |
+| `music` | built-in widget |
+| `notes` | built-in widget |
+| `stat` | built-in widget |
+| `list` | built-in widget |
+| `text` | built-in widget |
+| `countdown` | built-in widget |
+| `ring` | built-in widget |
+| `image` | engine: any PNG/JPEG/WebP/SVG: {"kind":"image","src":"widget.png"} (+ "fit": cover\|contain\|stretch, "background": "#hex") |
+| `svg` | engine: alias of image for SVG sources |
+| `color` | engine: flat placeholder: {"kind":"color","color":"#1c1c1e"} |
+
+### Wallpaper presets
+
+`aurora`, `ember`, `glacier`, `graphite`, `lilac`, `meadow`, `midnight`, `ocean`, `sand`, `sunrise`, `glass-blue`
+
+### Apple's apps
+
+Always drawn with springshot's own icon (App Store artwork in the icon cache is ignored for them).
+
+| id | Home Screen name | aliases |
+|---|---|---|
+| `calendar` | Calendar | drawn by the engine from the scene's `now`; not in apps.json |
+| `clock` | Clock | drawn by the engine from the scene's `now`; not in apps.json |
+| `app-store` | App Store | appstore, app store |
+| `apple-store` | Apple Store | applestore, apple store app |
+| `books` | Books | apple-books, ibooks |
+| `calculator` | Calculator | calc |
+| `camera` | Camera | cam |
+| `compass` | Compass |  |
+| `contacts` | Contacts | address-book |
+| `facetime` | FaceTime | face-time |
+| `files` | Files | apple-files |
+| `find-my` | Find My | findmy, find-my-iphone |
+| `fitness` | Fitness | apple-fitness, activity |
+| `freeform` | Freeform |  |
+| `health` | Health | apple-health |
+| `home` | Home | homekit, apple-home |
+| `itunes-store` | iTunes Store | itunesstore, itunes store |
+| `journal` | Journal | apple journal |
+| `keynote` | Keynote | apple keynote |
+| `magnifier` | Magnifier | magnifying glass |
+| `mail` | Mail | email, apple-mail |
+| `maps` | Maps | apple-maps, apple maps |
+| `measure` | Measure | ruler, level |
+| `messages` | Messages | imessage, sms, texts |
+| `music` | Music | apple-music, applemusic, itunes |
+| `news` | News | apple news |
+| `notes` | Notes | apple-notes |
+| `numbers` | Numbers | apple numbers |
+| `pages` | Pages | apple pages |
+| `passwords` | Passwords | apple-passwords, keychain |
+| `phone` | Phone | telephone, dialer, calls |
+| `photos` | Photos | gallery, photo-library |
+| `podcasts` | Podcasts | apple-podcasts, podcast |
+| `reminders` | Reminders | apple-reminders |
+| `safari` | Safari | browser, web |
+| `settings` | Settings | preferences, prefs |
+| `shortcuts` | Shortcuts | shortcut |
+| `stocks` | Stocks | apple-stocks |
+| `testflight` | TestFlight | test flight |
+| `tips` | Tips | apple tips |
+| `translate` | Translate | apple-translate |
+| `tv` | TV | apple-tv, appletv |
+| `voice-memos` | Voice Memos | voicememos, voice-memo, memos |
+| `wallet` | Wallet | apple-wallet, passbook, apple-pay |
+| `watch` | Watch | apple watch, watch app |
+| `weather` | Weather | apple-weather |
+
+### Third-party apps
+
+Drawn icons by default; `springshot icons fetch <id>` caches the real App Store artwork locally.
+
+| id | Home Screen name | aliases |
+|---|---|---|
+| `1password` | 1Password | one password, onepassword, 1p |
+| `airbnb` | Airbnb | air bnb, abnb |
+| `amazon` | Amazon | amazon shopping, amzn |
+| `audible` | Audible | amazon audible, audiobooks |
+| `bbva` | BBVA | bbva spain, bbva espana, bbva es |
+| `bereal` | BeReal. | be real, bereal. |
+| `binance` | Binance | bnb, binance app |
+| `booking` | Booking.com | booking.com, booking com, bookingcom |
+| `bumble` | Bumble | bumble dating, bumble app |
+| `cabify` | Cabify | cabify rider |
+| `canva` | Canva | canva design |
+| `capcut` | CapCut | cap cut, capcut video editor |
+| `chatgpt` | ChatGPT | chat gpt, openai, gpt |
+| `chrome` | Chrome | google-chrome, googlechrome, google chrome |
+| `claude` | Claude | claude ai, anthropic, claude by anthropic |
+| `coinbase` | Coinbase | coin base |
+| `copilot` | Copilot | microsoft copilot, ms copilot, bing chat, microsoft 365 copilot |
+| `cursor` | Cursor | cursor ai, cursor editor, anysphere, grok build |
+| `discord` | Discord | discordapp |
+| `disney-plus` | Disney+ | disney, disneyplus, disney+ |
+| `dropbox` | Dropbox | drop box |
+| `duolingo` | Duolingo | duo, duo lingo |
+| `ebay` | eBay | e-bay, e bay |
+| `facebook` | Facebook | fb, meta facebook |
+| `figma` | Figma | figma mirror |
+| `gemini` | Gemini | google gemini, bard, gemini ai |
+| `github` | GitHub | gh, git hub, github mobile |
+| `glovo` | Glovo | glovoapp, glovo app |
+| `gmail` | Gmail | google-mail, googlemail, google mail |
+| `google` | Google | google-app, google-search, google search |
+| `google-calendar` | Google Calendar | googlecalendar, gcal, google calendar |
+| `google-docs` | Docs | docs, google docs, gdocs |
+| `google-drive` | Drive | drive, googledrive, gdrive, google drive |
+| `google-maps` | Google Maps | googlemaps, gmaps, google maps, maps-google |
+| `google-meet` | Meet | meet, google meet, gmeet, hangouts meet, google duo |
+| `google-photos` | Google Photos | googlephotos, gphotos, google photos |
+| `google-translate` | Translate | google translate, gtranslate |
+| `grok` | Grok | xai, x ai, grok ai |
+| `hbo-max` | HBO Max | hbo, max, hbomax, hbo max stream |
+| `instagram` | Instagram | ig, insta |
+| `kindle` | Kindle | amazon kindle, kindle app |
+| `linear` | Linear | linear mobile, linear app |
+| `linkedin` | LinkedIn | linked-in, li |
+| `mcdonalds` | McDonald's | mcdonald's, mcdonalds, mc donalds, mcd, mcdo, maccas |
+| `messenger` | Messenger | facebook messenger, fb messenger |
+| `n26` | N26 | n 26, number26, number 26 |
+| `netflix` | Netflix | nflx |
+| `nike-run-club` | NRC | nrc, nike run, nike running, nike+ run club |
+| `notion` | Notion | notion notes |
+| `outlook` | Outlook | microsoft outlook, ms outlook, hotmail |
+| `paypal` | PayPal | pay pal, pp |
+| `perplexity` | Perplexity | perplexity ai, pplx |
+| `pinterest` | Pinterest | pins |
+| `playstation` | PS App | playstation app, ps app, ps, psn, ps5 |
+| `prime-video` | Prime Video | prime, primevideo, amazon-prime-video, amazon-prime, amazon-video |
+| `proton-mail` | Proton Mail | protonmail, proton |
+| `reddit` | Reddit | snoo |
+| `revolut` | Revolut | revolut bank |
+| `roblox` | Roblox | rblx |
+| `ryanair` | Ryanair | ryan air |
+| `shazam` | Shazam | shazam music, song finder |
+| `shein` | SHEIN | she in |
+| `signal` | Signal | signal-messenger, signal-private-messenger |
+| `slack` | Slack | slack chat |
+| `snapchat` | Snapchat | snap, sc |
+| `soundcloud` | SoundCloud | sound cloud, sc music |
+| `spotify` | Spotify | spotify music |
+| `starbucks` | Starbucks | sbux, star bucks |
+| `steam` | Steam | steam mobile, valve steam |
+| `strava` | Strava | strava running, strava cycling |
+| `teams` | Teams | microsoft teams, ms teams |
+| `telegram` | Telegram | tg, telegram messenger |
+| `temu` | Temu |  |
+| `threads` | Threads | threads-app, instagram-threads, meta-threads |
+| `tiktok` | TikTok | tik tok, tt, musically |
+| `tinder` | Tinder | tinder dating |
+| `tripadvisor` | Tripadvisor | trip advisor |
+| `twitch` | Twitch | twitch-tv, twitchtv |
+| `uber` | Uber | uber-rides, ubercab |
+| `uber-eats` | Uber Eats | ubereats, uber eats, eats |
+| `vinted` | Vinted |  |
+| `vsco` | VSCO | vsco cam, vscocam |
+| `wallapop` | Wallapop | walla pop, walla |
+| `waze` | Waze | waze-navigation |
+| `whatsapp` | WhatsApp | wa, whats app, whatsapp messenger |
+| `wise` | Wise | transferwise, transfer wise |
+| `x` | X | twitter, x twitter, x.com |
+| `youtube` | YouTube | yt, you tube |
+| `youtube-music` | YT Music | youtubemusic, yt-music, ytmusic, youtube music, yt music |
+| `zoom` | Zoom | zoom workplace, zoom meetings, zoom.us |
+
+### Examples
+
+- [home-classic](https://juanluisrto.github.io/springshot/examples/home-classic.json): The stock first page: Apple apps, the Search pill, a light wallpaper with dark labels. Device `iphone-17-pro`.
+- [home-custom](https://juanluisrto.github.io/springshot/examples/home-custom.json): Bring your own: an app with its own `icon` file, `image` widgets from an SVG and a JPEG. Device `iphone-17-pro`.
+- [home-dark-icons](https://juanluisrto.github.io/springshot/examples/home-dark-icons.json): `"icons": {"appearance": "dark"}`: the dark variant of every icon. Device `iphone-17-pro`.
+- [home-dark](https://juanluisrto.github.io/springshot/examples/home-dark.json): Dark appearance: Music, Fitness and Stocks widgets, badges, battery percentage. Device `iphone-17-pro`.
+- [home-ios18](https://juanluisrto.github.io/springshot/examples/home-ios18.json): `"style": "ios18"`: flat icons, frosted dock, Batteries and Clock widgets. Device `iphone-16`.
+- [home-large-icons](https://juanluisrto.github.io/springshot/examples/home-large-icons.json): `"icons": {"size": "large"}`: bigger icons, no labels, a widget on the same grid. Device `iphone-17-pro`.
+- [home-photo](https://juanluisrto.github.io/springshot/examples/home-photo.json): A photo as wallpaper with `blur` and `dim`; icons pinned to the lower rows with `at`. Device `iphone-17-pro`.
+- [home-planner](https://juanluisrto.github.io/springshot/examples/home-planner.json): The other generic widgets (`countdown`, `ring`, `list`, `text`), rounded corners. Device `iphone-air`.
+- [home-promax-framed](https://juanluisrto.github.io/springshot/examples/home-promax-framed.json): A device frame in a colour, with a large Calendar widget. Device `iphone-17-pro-max`.
+- [home-social](https://juanluisrto.github.io/springshot/examples/home-social.json): A full page of third-party apps, numeric and text badges, a 5G status bar. Device `iphone-17-pro`.
+- [home-tinted](https://juanluisrto.github.io/springshot/examples/home-tinted.json): `"icons": {"appearance": "tinted"}`: every icon in one tint colour on dark tiles. Device `iphone-17-pro`.
+- [home-tracker](https://juanluisrto.github.io/springshot/examples/home-tracker.json): A habit tracker mocked up with the generic `stat` widget (bars, squares, steppers); page dots. Device `iphone-17-pro`.
+- [home-widgets](https://juanluisrto.github.io/springshot/examples/home-widgets.json): System widgets next to apps: Weather, Calendar, Reminders. Device `iphone-17-pro`.

@@ -1,0 +1,21 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": { "gradient": { "stops": ["#63b592", "#2c8a72", "#124a44"], "angle": 165 } },
+  "items": [
+    {
+      "widget": { "kind": "image", "src": "assets/fernway-widget-medium.svg" },
+      "size": "medium", "label": "Fernway"
+    },
+    {
+      "widget": { "kind": "image", "src": "assets/oeschinen-lake.jpg", "fit": "cover" },
+      "size": "small", "label": "Photos"
+    },
+    { "app": "fernway", "label": "Fernway", "icon": "assets/fernway-icon.svg", "badge": 2 },
+    "photos", "weather", "notes",
+    "maps", "calendar", "reminders", "settings",
+    "strava", "duolingo", "spotify", { "app": "whatsapp", "badge": 1 }
+  ],
+  "dock": ["phone", "safari", "messages", "camera"]
+}

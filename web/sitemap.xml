@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://juanluisrto.github.io/springshot/</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/playground/</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/llms.txt</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/llms-full.txt</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/docs/recipes.md</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/docs/scene.md</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/docs/cli.md</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/schema/scene.schema.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/data/apps.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/data/devices.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/data/widgets.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/data/wallpapers.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-classic.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-custom.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-dark-icons.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-dark.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-ios18.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-large-icons.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-photo.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-planner.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-promax-framed.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-social.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-tinted.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-tracker.json</loc></url>
+  <url><loc>https://juanluisrto.github.io/springshot/examples/home-widgets.json</loc></url>
+</urlset>

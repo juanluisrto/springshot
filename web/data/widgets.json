@@ -1,0 +1,73 @@
+[
+  {
+    "kind": "calendar",
+    "source": "builtin"
+  },
+  {
+    "kind": "weather",
+    "source": "builtin"
+  },
+  {
+    "kind": "clock",
+    "source": "builtin"
+  },
+  {
+    "kind": "batteries",
+    "source": "builtin"
+  },
+  {
+    "kind": "fitness",
+    "source": "builtin"
+  },
+  {
+    "kind": "reminders",
+    "source": "builtin"
+  },
+  {
+    "kind": "stocks",
+    "source": "builtin"
+  },
+  {
+    "kind": "music",
+    "source": "builtin"
+  },
+  {
+    "kind": "notes",
+    "source": "builtin"
+  },
+  {
+    "kind": "stat",
+    "source": "builtin"
+  },
+  {
+    "kind": "list",
+    "source": "builtin"
+  },
+  {
+    "kind": "text",
+    "source": "builtin"
+  },
+  {
+    "kind": "countdown",
+    "source": "builtin"
+  },
+  {
+    "kind": "ring",
+    "source": "builtin"
+  },
+  {
+    "about": "any PNG/JPEG/WebP/SVG: {\"kind\":\"image\",\"src\":\"widget.png\"} (+ \"fit\": cover|contain|stretch, \"background\": \"#hex\")",
+    "kind": "image",
+    "source": "engine"
+  },
+  {
+    "about": "alias of image for SVG sources",
+    "kind": "svg",
+    "source": "engine"
+  },
+  {
+    "about": "flat placeholder: {\"kind\":\"color\",\"color\":\"#1c1c1e\"}",
+    "kind": "color",
+    "source": "engine"
+  }
+]

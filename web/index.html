@@ -3,217 +3,582 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>springshot</title>
-<meta name="description" content="iOS Home Screens rendered to PNG in WebAssembly. No simulator, no browser engine.">
+<title>springshot: draw an iOS Home Screen from JSON</title>
+<meta name="description" content="springshot draws an iOS Home Screen from a JSON scene and writes a PNG the exact size of a real screenshot. No simulator, no browser. A Rust CLI and library, with a WebAssembly playground.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='23' fill='%23000'/%3E%3Cg fill='%23fff'%3E%3Crect x='24' y='24' width='22' height='22' rx='6'/%3E%3Crect x='54' y='24' width='22' height='22' rx='6'/%3E%3Crect x='24' y='54' width='22' height='22' rx='6'/%3E%3Crect x='54' y='54' width='22' height='22' rx='6' opacity='.45'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="app.js">
-<link rel="modulepreload" href="examples.js">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0d" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://juanluisrto.github.io/springshot/">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+<!-- For agents: everything on this page is also available as plain text. Start with llms.txt. -->
+<link rel="alternate" type="text/markdown" href="llms.txt" title="springshot for LLM agents (llms.txt)">
+<link rel="alternate" type="text/plain" href="llms-full.txt" title="springshot: the complete documentation in one file">
+<link rel="alternate" type="text/markdown" href="docs/scene.md" title="Scene JSON reference">
+<link rel="alternate" type="text/markdown" href="docs/cli.md" title="Command-line reference">
+<link rel="alternate" type="text/markdown" href="docs/recipes.md" title="Recipes">
+<link rel="describedby" type="application/schema+json" href="schema/scene.schema.json" title="JSON Schema of a scene">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="springshot">
+<meta property="og:title" content="springshot: draw an iOS Home Screen from JSON">
+<meta property="og:description" content="A JSON scene in, a PNG the exact size of a real screenshot out. No simulator, no browser.">
+<meta property="og:url" content="https://juanluisrto.github.io/springshot/">
+<meta property="og:image" content="https://juanluisrto.github.io/springshot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word springshot next to three iOS Home Screens rendered by it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="springshot: draw an iOS Home Screen from JSON">
+<meta name="twitter:description" content="A JSON scene in, a PNG the exact size of a real screenshot out. No simulator, no browser.">
+<meta name="twitter:image" content="https://juanluisrto.github.io/springshot/img/og.png">
+<meta name="twitter:image:alt" content="The word springshot next to three iOS Home Screens rendered by it.">
+
+<link rel="preload" href="img/fonts/inter-display-semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "springshot",
+  "description": "Draws an iOS Home Screen from a JSON scene to PNG. No simulator, no browser.",
+  "url": "https://juanluisrto.github.io/springshot/",
+  "codeRepository": "https://github.com/juanluisrto/springshot",
+  "programmingLanguage": "Rust",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "image": "https://juanluisrto.github.io/springshot/img/og.png"
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <h1>springshot</h1>
-  <p class="tagline">iOS Home Screens rendered to PNG in WebAssembly. No simulator, no browser engine.</p>
-  <nav>
-    <span class="version" id="version"></span>
-    <a href="https://github.com/juanluisrto/springshot" rel="noopener">GitHub</a>
-  </nav>
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="springshot, home">
+      <svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true"><rect width="100" height="100" rx="23" fill="currentColor"/><g class="brand-tiles"><rect x="24" y="24" width="22" height="22" rx="6"/><rect x="54" y="24" width="22" height="22" rx="6"/><rect x="24" y="54" width="22" height="22" rx="6"/><rect x="54" y="54" width="22" height="22" rx="6" opacity=".45"/></g></svg>
+      <span>springshot</span>
+    </a>
+    <nav class="top-nav" aria-label="Sections">
+      <a href="#gallery">Gallery</a>
+      <a href="#controls">Controls</a>
+      <a href="#quick-start">Quick start</a>
+      <a href="#agents">For agents</a>
+    </nav>
+    <nav class="top-links" aria-label="Elsewhere">
+      <a href="playground/">Playground</a>
+      <a href="https://github.com/juanluisrto/springshot" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <section class="pane left" aria-label="Scene">
+<main id="main">
 
-    <div class="block">
-      <div class="row">
-        <label class="field grow">
-          <span class="label">Example</span>
-          <select id="example"></select>
-        </label>
-        <button type="button" id="reset" class="btn" title="Reload the selected example">Reset</button>
+<!-- ================================================================ hero -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow"><span>springshot</span> open-source CLI, in Rust</p>
+      <h1 id="hero-title">Draw an iOS Home Screen from JSON. <span>No simulator, no browser.</span></h1>
+      <p class="lede">Name the apps, the widgets and the wallpaper in a small JSON file. springshot lays the page out and writes a PNG the exact size of a real screenshot, for a README, a landing page or a store listing draft.</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="playground/">Open the playground</a>
+        <a class="btn" href="https://github.com/juanluisrto/springshot" rel="noopener">View on GitHub</a>
+      </p>
+      <p class="hero-note">The playground runs the same engine in your browser. Nothing to install.</p>
+    </div>
+    <div class="hero-art">
+      <img class="hero-phone hero-phone--left" src="img/hero-left.webp" width="520" height="1086" alt="A dark Home Screen drawn by springshot: Music, Fitness and Stocks widgets above two rows of apps." decoding="async">
+      <img class="hero-phone hero-phone--center" src="img/hero-center.webp" width="660" height="1378" alt="An iPhone 18 Pro Home Screen drawn by springshot, in a silver device frame: Weather and Fitness widgets, eight apps, a Calendar widget and a dock, on a lilac wallpaper." fetchpriority="high" decoding="async">
+      <img class="hero-phone hero-phone--right" src="img/hero-right.webp" width="520" height="1086" alt="A Home Screen drawn by springshot: four habit-tracker widgets on a green wallpaper." decoding="async">
+    </div>
+  </div>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt><!-- gen:n-apps -->134<!-- /gen:n-apps --></dt><dd>app icons, drawn by hand</dd></div>
+      <div><dt><!-- gen:n-widgets -->14<!-- /gen:n-widgets --></dt><dd>widget kinds, plus your own image</dd></div>
+      <div><dt><!-- gen:n-devices -->12<!-- /gen:n-devices --></dt><dd>iPhones<!-- gen:device-range -->, from the iPhone 15 to the iPhone 18 line-up,<!-- /gen:device-range --> in <!-- gen:n-sizes -->6<!-- /gen:n-sizes --> screen sizes</dd></div>
+      <div><dt><!-- gen:n-wallpapers -->11<!-- /gen:n-wallpapers --></dt><dd>wallpapers, or bring a photo</dd></div>
+      <div><dt>0</dt><dd>simulators, browsers or network calls</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ================================================================ demo -->
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>01</span> Scene in, picture out</p>
+      <h2 id="how-title">A short JSON file is a whole Home Screen.</h2>
+      <p class="section-lede">A scene is one page. Apps are named by id and flow into the grid in order, the way iOS places them; a small widget takes two by two cells. There are no coordinates to work out.</p>
+    </header>
+
+    <div class="demo">
+      <div class="demo-code">
+        <figure class="code">
+          <figcaption><span class="file">scene.json</span></figcaption>
+          <pre tabindex="0" aria-label="scene.json"><code><!-- gen:demo-scene -->{
+  <span class="k">&quot;wallpaper&quot;</span>: <span class="s">&quot;aurora&quot;</span>,
+  <span class="k">&quot;items&quot;</span>: [
+    {
+      <span class="k">&quot;widget&quot;</span>: {
+        <span class="k">&quot;kind&quot;</span>: <span class="s">&quot;weather&quot;</span>,
+        <span class="k">&quot;city&quot;</span>: <span class="s">&quot;Lisbon&quot;</span>,
+        <span class="k">&quot;temp&quot;</span>: <span class="n">22</span>
+      },
+      <span class="k">&quot;size&quot;</span>: <span class="s">&quot;small&quot;</span>,
+      <span class="k">&quot;label&quot;</span>: <span class="s">&quot;Weather&quot;</span>
+    },
+    <span class="s">&quot;photos&quot;</span>, <span class="s">&quot;camera&quot;</span>,
+    { <span class="k">&quot;app&quot;</span>: <span class="s">&quot;messages&quot;</span>, <span class="k">&quot;badge&quot;</span>: <span class="n">3</span> },
+    <span class="s">&quot;maps&quot;</span>,
+    <span class="s">&quot;notes&quot;</span>, <span class="s">&quot;tv&quot;</span>, <span class="s">&quot;podcasts&quot;</span>, <span class="s">&quot;settings&quot;</span>
+  ],
+  <span class="k">&quot;dock&quot;</span>: [<span class="s">&quot;phone&quot;</span>, <span class="s">&quot;safari&quot;</span>, <span class="s">&quot;mail&quot;</span>, <span class="s">&quot;music&quot;</span>]
+}<!-- /gen:demo-scene --></code></pre>
+        </figure>
+        <figure class="code code--cmd">
+          <pre tabindex="0" aria-label="Render command"><code class="sh">springshot render scene.json -o home.png</code></pre>
+        </figure>
+        <p class="demo-note">The picture next to it is what that command wrote, scaled down: <code>home.png</code>, <!-- gen:demo-size -->1206 &times; 2622<!-- /gen:demo-size --> px, the size of a screenshot taken on the default device. The clock and the widgets follow the scene's <code>now</code>, not the day you run it, so the same scene always gives the same bytes.</p>
       </div>
+      <div class="demo-arrow" aria-hidden="true">
+        <svg viewBox="0 0 48 16" width="48" height="16"><path d="M0 8h45M39 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </div>
+      <figure class="demo-shot">
+        <img src="img/demo.webp" width="603" height="1311" loading="lazy" decoding="async" alt="The render of that scene: a Weather widget for Lisbon, eight apps with a badge on Messages, and a four-app dock on the aurora wallpaper.">
+        <figcaption>home.png</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= gallery -->
+<section class="section" id="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>02</span> Gallery</p>
+      <h2 id="gallery-title">Every picture here is a render.</h2>
+      <p class="section-lede">Each one comes from a scene in the repository, with the built-in drawn icons. Open a picture to see it larger, read its JSON, or load it in the playground and change it.</p>
+    </header>
+
+    <ul class="shots" id="shots">
+    <!-- gen:gallery -->
+      <li class="shot shot--cut">
+        <a class="shot-img" href="gallery/home-iphone-18@2x.webp" data-zoom="home-iphone-18" aria-label="iPhone 18 Pro: view larger">
+          <img src="gallery/home-iphone-18.webp" srcset="gallery/home-iphone-18@0.5x.webp 325w, gallery/home-iphone-18.webp 651w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="651" height="1359" loading="lazy" decoding="async" alt="Rendered Home Screen: The narrower Dynamic Island of the iPhone 18 Pro, in a silver frame, with Weather, Fitness and Calendar widgets.">
+        </a>
+        <h3>iPhone 18 Pro</h3>
+        <p>The narrower Dynamic Island of the iPhone 18 Pro, in a silver frame, with Weather, Fitness and Calendar widgets.</p>
+        <p class="shot-links"><a href="https://github.com/juanluisrto/springshot/blob/main/examples/home-iphone-18.json">home-iphone-18.json</a><a href="playground/?example=home-iphone-18">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-classic@2x.webp" data-zoom="home-classic" aria-label="The stock first page: view larger">
+          <img src="gallery/home-classic.webp" srcset="gallery/home-classic@0.5x.webp 301w, gallery/home-classic.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: Apple&#x27;s apps in their default order, the Search pill, a light wallpaper with dark labels.">
+        </a>
+        <h3>The stock first page</h3>
+        <p>Apple's apps in their default order, the Search pill, a light wallpaper with dark labels.</p>
+        <p class="shot-links"><a href="examples/home-classic.json">home-classic.json</a><a href="playground/?example=home-classic">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-widgets@2x.webp" data-zoom="home-widgets" aria-label="System widgets: view larger">
+          <img src="gallery/home-widgets.webp" srcset="gallery/home-widgets@0.5x.webp 301w, gallery/home-widgets.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: Weather, Calendar and Reminders next to apps, with a badge.">
+        </a>
+        <h3>System widgets</h3>
+        <p>Weather, Calendar and Reminders next to apps, with a badge.</p>
+        <p class="shot-links"><a href="examples/home-widgets.json">home-widgets.json</a><a href="playground/?example=home-widgets">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-tracker@2x.webp" data-zoom="home-tracker" aria-label="A habit tracker: view larger">
+          <img src="gallery/home-tracker.webp" srcset="gallery/home-tracker@0.5x.webp 301w, gallery/home-tracker.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: Four widgets built from the generic stat kind, with page dots.">
+        </a>
+        <h3>A habit tracker</h3>
+        <p>Four widgets built from the generic <code>stat</code> kind, with page dots.</p>
+        <p class="shot-links"><a href="examples/home-tracker.json">home-tracker.json</a><a href="playground/?example=home-tracker">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-dark@2x.webp" data-zoom="home-dark" aria-label="Dark appearance: view larger">
+          <img src="gallery/home-dark.webp" srcset="gallery/home-dark@0.5x.webp 301w, gallery/home-dark.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: Music, Fitness and Stocks widgets, badges, the battery percentage.">
+        </a>
+        <h3>Dark appearance</h3>
+        <p>Music, Fitness and Stocks widgets, badges, the battery percentage.</p>
+        <p class="shot-links"><a href="examples/home-dark.json">home-dark.json</a><a href="playground/?example=home-dark">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-social@2x.webp" data-zoom="home-social" aria-label="A full page: view larger">
+          <img src="gallery/home-social.webp" srcset="gallery/home-social@0.5x.webp 301w, gallery/home-social.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: Twenty-four third-party apps, numeric and text badges, a 5G status bar.">
+        </a>
+        <h3>A full page</h3>
+        <p>Twenty-four third-party apps, numeric and text badges, a 5G status bar.</p>
+        <p class="shot-links"><a href="examples/home-social.json">home-social.json</a><a href="playground/?example=home-social">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-photo@2x.webp" data-zoom="home-photo" aria-label="Your photo as wallpaper: view larger">
+          <img src="gallery/home-photo.webp" srcset="gallery/home-photo@0.5x.webp 301w, gallery/home-photo.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: With blur and dim; icons pinned to the lower rows with at.">
+        </a>
+        <h3>Your photo as wallpaper</h3>
+        <p>With <code>blur</code> and <code>dim</code>; icons pinned to the lower rows with <code>at</code>.</p>
+        <p class="shot-links"><a href="examples/home-photo.json">home-photo.json</a><a href="playground/?example=home-photo">Edit in playground</a></p>
+      </li>
+      <li class="shot shot--cut">
+        <a class="shot-img" href="gallery/home-promax-framed@2x.webp" data-zoom="home-promax-framed" aria-label="In a device frame: view larger">
+          <img src="gallery/home-promax-framed.webp" srcset="gallery/home-promax-framed@0.5x.webp 354w, gallery/home-promax-framed.webp 708w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="708" height="1482" loading="lazy" decoding="async" alt="Rendered Home Screen: The largest screen in an orange bezel, with a large Calendar widget.">
+        </a>
+        <h3>In a device frame</h3>
+        <p>The largest screen in an orange bezel, with a large Calendar widget.</p>
+        <p class="shot-links"><a href="examples/home-promax-framed.json">home-promax-framed.json</a><a href="playground/?example=home-promax-framed">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-ios18@2x.webp" data-zoom="home-ios18" aria-label="iOS 18 style: view larger">
+          <img src="gallery/home-ios18.webp" srcset="gallery/home-ios18@0.5x.webp 294w, gallery/home-ios18.webp 589w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="589" height="1278" loading="lazy" decoding="async" alt="Rendered Home Screen: &quot;style&quot;: &quot;ios18&quot;: flat icons, a frosted dock, Batteries and Clock widgets.">
+        </a>
+        <h3>iOS 18 style</h3>
+        <p><code>"style": "ios18"</code>: flat icons, a frosted dock, Batteries and Clock widgets.</p>
+        <p class="shot-links"><a href="examples/home-ios18.json">home-ios18.json</a><a href="playground/?example=home-ios18">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-custom@2x.webp" data-zoom="home-custom" aria-label="Bring your own: view larger">
+          <img src="gallery/home-custom.webp" srcset="gallery/home-custom@0.5x.webp 301w, gallery/home-custom.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: An app with its own icon file, and widgets made from an SVG and a JPEG.">
+        </a>
+        <h3>Bring your own</h3>
+        <p>An app with its own icon file, and widgets made from an SVG and a JPEG.</p>
+        <p class="shot-links"><a href="examples/home-custom.json">home-custom.json</a><a href="playground/?example=home-custom">Edit in playground</a></p>
+      </li>
+      <li class="shot shot--cut">
+        <a class="shot-img" href="gallery/home-planner@2x.webp" data-zoom="home-planner" aria-label="Generic widgets: view larger">
+          <img src="gallery/home-planner.webp" srcset="gallery/home-planner@0.5x.webp 315w, gallery/home-planner.webp 630w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="630" height="1368" loading="lazy" decoding="async" alt="Rendered Home Screen: countdown, ring, list and text, dark, with rounded corners.">
+        </a>
+        <h3>Generic widgets</h3>
+        <p><code>countdown</code>, <code>ring</code>, <code>list</code> and <code>text</code>, dark, with rounded corners.</p>
+        <p class="shot-links"><a href="examples/home-planner.json">home-planner.json</a><a href="playground/?example=home-planner">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-large-icons@2x.webp" data-zoom="home-large-icons" aria-label="Large icons: view larger">
+          <img src="gallery/home-large-icons.webp" srcset="gallery/home-large-icons@0.5x.webp 301w, gallery/home-large-icons.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: &quot;icons&quot;: {&quot;size&quot;: &quot;large&quot;}: bigger icons, no labels, a widget on the same grid.">
+        </a>
+        <h3>Large icons</h3>
+        <p><code>"icons": {"size": "large"}</code>: bigger icons, no labels, a widget on the same grid.</p>
+        <p class="shot-links"><a href="examples/home-large-icons.json">home-large-icons.json</a><a href="playground/?example=home-large-icons">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-dark-icons@2x.webp" data-zoom="home-dark-icons" aria-label="Dark icons: view larger">
+          <img src="gallery/home-dark-icons.webp" srcset="gallery/home-dark-icons@0.5x.webp 301w, gallery/home-dark-icons.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: &quot;icons&quot;: {&quot;appearance&quot;: &quot;dark&quot;}: the dark variant of every icon.">
+        </a>
+        <h3>Dark icons</h3>
+        <p><code>"icons": {"appearance": "dark"}</code>: the dark variant of every icon.</p>
+        <p class="shot-links"><a href="examples/home-dark-icons.json">home-dark-icons.json</a><a href="playground/?example=home-dark-icons">Edit in playground</a></p>
+      </li>
+      <li class="shot">
+        <a class="shot-img" href="gallery/home-tinted@2x.webp" data-zoom="home-tinted" aria-label="Tinted icons: view larger">
+          <img src="gallery/home-tinted.webp" srcset="gallery/home-tinted@0.5x.webp 301w, gallery/home-tinted.webp 603w" sizes="(min-width: 1100px) 220px, (min-width: 700px) 23vw, 45vw" width="603" height="1311" loading="lazy" decoding="async" alt="Rendered Home Screen: &quot;icons&quot;: {&quot;appearance&quot;: &quot;tinted&quot;}: every icon in one colour on dark tiles.">
+        </a>
+        <h3>Tinted icons</h3>
+        <p><code>"icons": {"appearance": "tinted"}</code>: every icon in one colour on dark tiles.</p>
+        <p class="shot-links"><a href="examples/home-tinted.json">home-tinted.json</a><a href="playground/?example=home-tinted">Edit in playground</a></p>
+      </li>
+    <!-- /gen:gallery -->
+      <li class="shot-cta">
+        <a href="playground/">
+          <span class="shot-cta-title">Yours next.</span>
+          <span>Start from any of these in the playground, or from an empty scene.</span>
+          <span class="shot-cta-go">Open the playground <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ controls -->
+<section class="section" id="controls" aria-labelledby="controls-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>03</span> What you can control</p>
+      <h2 id="controls-title">One field each. Change it and render again.</h2>
+      <p class="section-lede">Everything below is a field of the scene and a flag of <code>springshot render</code>. A flag changes only its own field and wins over the scene.</p>
+    </header>
+
+    <div class="plates">
+
+      <article class="plate plate--7">
+        <header><p class="tag">wallpaper</p><h3>Your image, blurred and dimmed</h3></header>
+        <div class="row">
+          <figure><img src="img/wall-blur-0.webp" width="402" height="874" loading="lazy" decoding="async" alt="A mountain lake photo as wallpaper, sharp."><figcaption><code>"blur": 0</code></figcaption></figure>
+          <figure><img src="img/wall-blur-8.webp" width="402" height="874" loading="lazy" decoding="async" alt="The same wallpaper blurred by 8 points."><figcaption><code>"blur": 8</code></figcaption></figure>
+          <figure><img src="img/wall-blur-24.webp" width="402" height="874" loading="lazy" decoding="async" alt="The same wallpaper blurred by 24 points."><figcaption><code>"blur": 24</code></figcaption></figure>
+        </div>
+        <p>A preset, a colour, a gradient or your own picture. <code>blur</code> is in points, like the Blur option in the iOS wallpaper editor; <code>dim</code> is a black overlay from 0 to 1. Labels turn dark on a very light wallpaper.</p>
+        <p class="flag"><code>--wallpaper photo.jpg --wallpaper-blur 8 --wallpaper-dim 0.15</code></p>
+      </article>
+
+      <article class="plate plate--5">
+        <header><p class="tag">icons.size</p><h3>Regular with labels, large without</h3></header>
+        <div class="row">
+          <figure><img src="img/size-regular.webp" width="402" height="874" loading="lazy" decoding="async" alt="Sixteen apps at the regular size, each with its name underneath."><figcaption><code>"size": "regular"</code></figcaption></figure>
+          <figure><img src="img/size-large.webp" width="402" height="874" loading="lazy" decoding="async" alt="The same sixteen apps as large icons with no labels."><figcaption><code>"size": "large"</code></figcaption></figure>
+        </div>
+        <p>The two sizes of the iOS Customize sheet, each with its own measured grid. <code>"labels": false</code> hides the names at the regular size.</p>
+        <p class="flag"><code>--icon-size large</code> <code>--no-labels</code></p>
+      </article>
+
+      <article class="plate plate--7">
+        <header><p class="tag">icons.appearance</p><h3>Light, dark or tinted icons</h3></header>
+        <div class="row">
+          <figure><img src="img/size-regular.webp" width="402" height="874" loading="lazy" decoding="async" alt="Apple's apps with their normal light icons."><figcaption><code>"light"</code></figcaption></figure>
+          <figure><img src="img/theme-dark.webp" width="402" height="874" loading="lazy" decoding="async" alt="The same apps with dark icons: dark tiles, glyphs in each app's colour."><figcaption><code>"dark"</code></figcaption></figure>
+          <figure><img src="img/theme-tinted.webp" width="402" height="874" loading="lazy" decoding="async" alt="The same apps tinted: every icon drawn in one orange on dark tiles."><figcaption><code>"tinted"</code>, <code>"tint": "#ff9500"</code></figcaption></figure>
+        </div>
+        <p>Every drawn icon has a dark variant; tinted redraws it in one colour. As on iOS this is separate from the scene's <code>appearance</code>, which is what the widgets, the dock and the other glass follow. <code>"auto"</code> ties the two together.</p>
+        <p class="flag"><code>--icons dark</code> <code>--tint ff9500</code></p>
+      </article>
+
+      <article class="plate plate--5">
+        <header><p class="tag">style</p><h3>iOS 26 or iOS 18</h3></header>
+        <div class="stack">
+          <figure><img src="img/style-ios26.webp" width="804" height="463" loading="lazy" decoding="async" alt="The foot of a Home Screen in the iOS 26 style: a clear glass dock with a bright rim, glass edges on its icons, a glass Search pill."><figcaption><code>"ios26"</code> Liquid Glass</figcaption></figure>
+          <figure><img src="img/style-ios18.webp" width="804" height="463" loading="lazy" decoding="async" alt="The same in the iOS 18 style: flat icons and a frosted dock."><figcaption><code>"ios18"</code></figcaption></figure>
+        </div>
+        <p><code>ios26</code> draws a clear dock with a specular rim, an edge highlight on every icon and a glass Search pill. <code>ios18</code> is the flatter look: flat icons, a frosted dock, no rims.</p>
+        <p class="flag"><code>--style ios18</code></p>
+      </article>
+
+      <article class="plate plate--7">
+        <header><p class="tag">items[].widget</p><h3>Widgets: system, generic, or your own image</h3></header>
+        <div class="widgets">
+          <figure class="widgets-pair">
+            <div><img src="img/widget-weather.webp" width="328" height="328" loading="lazy" decoding="async" alt="A small Weather widget: Lisbon, 22 degrees, partly cloudy."><img src="img/widget-fitness.webp" width="328" height="328" loading="lazy" decoding="async" alt="A small Fitness widget with three activity rings."></div>
+            <figcaption><b>System look-alikes</b> <code>calendar</code> <code>weather</code> <code>clock</code> <code>batteries</code> <code>fitness</code> <code>reminders</code> <code>stocks</code> <code>music</code> <code>notes</code></figcaption>
+          </figure>
+          <figure class="widgets-pair">
+            <div><img src="img/widget-stat.webp" width="328" height="328" loading="lazy" decoding="async" alt="A small stat widget: 6,482 of 10k steps with a progress bar."><img src="img/widget-text.webp" width="328" height="328" loading="lazy" decoding="async" alt="A small text widget: a quotation on an orange gradient."></div>
+            <figcaption><b>Generic building blocks</b> <code>stat</code> <code>list</code> <code>text</code> <code>countdown</code> <code>ring</code>, for a widget you have not built yet</figcaption>
+          </figure>
+          <figure class="widgets-wide">
+            <div><img src="img/widget-own.webp" width="698" height="328" loading="lazy" decoding="async" alt="A medium widget made from an SVG file of a plant-watering app."></div>
+            <figcaption><b>Your own picture</b> <code>{ "kind": "image", "src": "my-widget.png" }</code>: a screenshot, a Figma export or an SVG. springshot adds the corner shape, the shadow and the label.</figcaption>
+          </figure>
+        </div>
+        <p class="flag"><code>springshot widget stat --size small --params steps.json -o steps.png</code></p>
+      </article>
+
+      <article class="plate plate--5">
+        <header><p class="tag">statusBar</p><h3>Time, battery, Wi-Fi, network</h3></header>
+        <div class="strips">
+          <figure><img src="img/status-1.webp" width="603" height="93" loading="lazy" decoding="async" alt="Status bar: 9:41, full signal, Wi-Fi, full battery."><figcaption>the default</figcaption></figure>
+          <figure><img src="img/status-2.webp" width="603" height="93" loading="lazy" decoding="async" alt="Status bar: 21:41, 5G, a red battery at 15 percent."><figcaption><code>--now 2026-06-09T21:41 --hour24 --network 5G --battery 15</code></figcaption></figure>
+          <figure><img src="img/status-3.webp" width="603" height="93" loading="lazy" decoding="async" alt="Status bar: two signal bars, weak Wi-Fi, a green charging battery showing 80."><figcaption><code>--battery 80 --charging --battery-percentage --signal 2 --wifi 1</code></figcaption></figure>
+          <figure><img src="img/status-4.webp" width="603" height="93" loading="lazy" decoding="async" alt="Status bar: 12:30, three bars, LTE, battery showing 35."><figcaption><code>--time 12:30 --network LTE --signal 3 --battery 35 --battery-percentage</code></figcaption></figure>
+        </div>
+        <p>The clock comes from <code>now</code>, which also sets the Calendar and Clock icons. A battery at 20% or less is drawn red.</p>
+      </article>
+
+      <article class="plate plate--7">
+        <header><p class="tag">device</p><h3>Every screen size, at its real pixel size</h3></header>
+        <div class="devices">
+        <!-- gen:devices -->
+          <figure class="device" style="--w:393;--max:466">
+            <img src="img/device-iphone-16.webp" width="255" height="530" loading="lazy" decoding="async" alt="The same scene on a 393 by 852 point screen (iPhone 16)">
+            <figcaption><span class="pt">393 &times; 852 pt</span><span class="fam">iPhone</span><ul><li>16</li><li>15 Pro</li></ul></figcaption>
+          </figure>
+          <figure class="device" style="--w:402;--max:466">
+            <img src="img/device-iphone-18-pro.webp" width="260" height="543" loading="lazy" decoding="async" alt="The same scene on a 402 by 874 point screen (iPhone 18 Pro)">
+            <figcaption><span class="pt">402 &times; 874 pt</span><span class="fam">iPhone</span><ul><li>18 Pro</li><li>17 Pro</li><li>17</li><li>16 Pro</li></ul></figcaption>
+          </figure>
+          <figure class="device" style="--w:420;--max:466">
+            <img src="img/device-iphone-air.webp" width="271" height="566" loading="lazy" decoding="async" alt="The same scene on a 420 by 912 point screen (iPhone Air)">
+            <figcaption><span class="pt">420 &times; 912 pt</span><span class="fam">iPhone</span><ul><li>Air</li></ul></figcaption>
+          </figure>
+          <figure class="device" style="--w:430;--max:466">
+            <img src="img/device-iphone-16-plus.webp" width="277" height="578" loading="lazy" decoding="async" alt="The same scene on a 430 by 932 point screen (iPhone 16 Plus)">
+            <figcaption><span class="pt">430 &times; 932 pt</span><span class="fam">iPhone</span><ul><li>16 Plus</li></ul></figcaption>
+          </figure>
+          <figure class="device" style="--w:440;--max:466">
+            <img src="img/device-iphone-18-pro-max.webp" width="283" height="592" loading="lazy" decoding="async" alt="The same scene on a 440 by 956 point screen (iPhone 18 Pro Max)">
+            <figcaption><span class="pt">440 &times; 956 pt</span><span class="fam">iPhone</span><ul><li>18 Pro Max</li><li>17 Pro Max</li><li>16 Pro Max</li></ul></figcaption>
+          </figure>
+          <figure class="device" style="--w:466;--max:466">
+            <img src="img/device-iphone-duo.webp" width="299" height="426" loading="lazy" decoding="async" alt="The same scene on a 466 by 678 point screen (iPhone Duo (cover display))">
+            <figcaption><span class="pt">466 &times; 678 pt</span><span class="fam">iPhone</span><ul><li>Duo (cover display)</li></ul><span class="prov">layout approximate</span></figcaption>
+          </figure>
+        <!-- /gen:devices -->
+        </div>
+        <p>The same scene on each screen size, drawn to one scale, with the iPhones that have it. Geometry (grid, icon and widget sizes, dock) comes from a table per device; output is always 3&times;. Where a screen size is published but its Home Screen geometry is not, the layout is marked approximate. <code>springshot list devices</code> prints them all.</p>
+        <p class="flag"><code>--device <!-- gen:device-flag -->iphone-18-pro-max<!-- /gen:device-flag --></code></p>
+      </article>
+
+      <article class="plate plate--5">
+        <header><p class="tag">frame</p><h3>A bare screenshot, or a device frame</h3></header>
+        <div class="row row--top">
+          <figure><img class="square" src="img/frame-none.webp" width="402" height="612" loading="lazy" decoding="async" alt="The top of a render with no frame: a plain rectangle."><figcaption><code>"frame": false</code></figcaption></figure>
+          <figure><img class="cut" src="img/frame-rounded.webp" width="402" height="612" loading="lazy" decoding="async" alt="The same with rounded display corners and the Dynamic Island."><figcaption><code>"roundedCorners": true</code></figcaption></figure>
+          <figure><img class="cut" src="img/frame-bezel.webp" width="402" height="588" loading="lazy" decoding="async" alt="The same inside an orange phone bezel."><figcaption><code>"frame": "orange"</code></figcaption></figure>
+        </div>
+        <p>By default the output is exactly the screen, a rectangle like a real screenshot. A frame is a generic bezel on a transparent canvas, in a named colour or any <code>#hex</code>.</p>
+        <p class="flag"><code>--frame=orange</code></p>
+      </article>
+
     </div>
 
-    <fieldset class="block controls" id="controls">
-      <legend class="sr">Quick controls</legend>
-      <label class="field">
-        <span class="label">Device</span>
-        <select id="device"></select>
-      </label>
-      <label class="field">
-        <span class="label">Wallpaper</span>
-        <select id="wallpaper"></select>
-      </label>
-      <div class="field">
-        <span class="label" id="appearance-label">Appearance</span>
-        <div class="seg" role="radiogroup" aria-labelledby="appearance-label">
-          <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
-          <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label" id="style-label">Style</span>
-        <div class="seg" role="radiogroup" aria-labelledby="style-label">
-          <label><input type="radio" name="style" value="ios26"><span>iOS 26</span></label>
-          <label><input type="radio" name="style" value="ios18"><span>iOS 18</span></label>
-        </div>
-      </div>
-      <label class="field">
-        <span class="label">Wallpaper blur <output class="val" id="wall-blur-val" for="wall-blur"></output></span>
-        <input type="range" id="wall-blur" min="0" max="30" step="1" value="0">
-      </label>
-      <label class="field">
-        <span class="label">Wallpaper dim <output class="val" id="wall-dim-val" for="wall-dim"></output></span>
-        <input type="range" id="wall-dim" min="0" max="0.6" step="0.02" value="0">
-      </label>
-      <div class="field">
-        <span class="label" id="icon-size-label">Icon size</span>
-        <div class="seg" role="radiogroup" aria-labelledby="icon-size-label">
-          <label><input type="radio" name="icon-size" value="regular"><span>Regular</span></label>
-          <label><input type="radio" name="icon-size" value="large"><span>Large</span></label>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">Labels</span>
-        <label class="switch">
-          <input type="checkbox" id="labels">
-          <span class="track" aria-hidden="true"></span>
-          <span class="switch-text" id="labels-text">App names</span>
-        </label>
-      </div>
-      <div class="field wide">
-        <span class="label" id="icon-theme-label">Icon theme</span>
-        <div class="with-swatch">
-          <div class="seg" role="radiogroup" aria-labelledby="icon-theme-label">
-            <label><input type="radio" name="icon-theme" value="light"><span>Light</span></label>
-            <label><input type="radio" name="icon-theme" value="dark"><span>Dark</span></label>
-            <label title="Dark icons when Appearance is Dark"><input type="radio" name="icon-theme" value="auto"><span>Auto</span></label>
-            <label><input type="radio" name="icon-theme" value="tinted"><span>Tinted</span></label>
-          </div>
-          <input type="color" id="icon-tint" value="#4f8cff" title="Tint colour" aria-label="Tint colour" hidden>
-        </div>
-      </div>
-      <label class="field half-wide">
-        <span class="label">Time and date</span>
-        <input type="datetime-local" id="now" step="60">
-      </label>
-      <div class="field half-wide">
-        <span class="label">Frame</span>
-        <label class="switch">
-          <input type="checkbox" id="frame">
-          <span class="track" aria-hidden="true"></span>
-          <span class="switch-text">Device bezel</span>
-        </label>
-      </div>
-      <details class="field wide group" id="statusbar" open>
-        <summary><span class="label">Status bar</span></summary>
-        <div class="group-grid">
-          <label class="field">
-            <span class="label">Battery <output class="val" id="battery-val" for="battery"></output></span>
-            <input type="range" id="battery" min="0" max="100" step="1" value="100">
-          </label>
-          <div class="field">
-            <span class="label">Battery options</span>
-            <div class="checks">
-              <label class="check"><input type="checkbox" id="charging"><span>Charging</span></label>
-              <label class="check"><input type="checkbox" id="show-percentage"><span>Percentage</span></label>
-            </div>
-          </div>
-          <div class="field">
-            <span class="label" id="signal-label">Signal bars</span>
-            <div class="seg" role="radiogroup" aria-labelledby="signal-label">
-              <label><input type="radio" name="signal" value="0"><span>0</span></label>
-              <label><input type="radio" name="signal" value="1"><span>1</span></label>
-              <label><input type="radio" name="signal" value="2"><span>2</span></label>
-              <label><input type="radio" name="signal" value="3"><span>3</span></label>
-              <label><input type="radio" name="signal" value="4"><span>4</span></label>
-            </div>
-          </div>
-          <div class="field">
-            <span class="label" id="wifi-label">Wi-Fi arcs</span>
-            <div class="seg" role="radiogroup" aria-labelledby="wifi-label">
-              <label title="No Wi-Fi glyph"><input type="radio" name="wifi" value="0"><span>Off</span></label>
-              <label><input type="radio" name="wifi" value="1"><span>1</span></label>
-              <label><input type="radio" name="wifi" value="2"><span>2</span></label>
-              <label><input type="radio" name="wifi" value="3"><span>3</span></label>
-            </div>
-          </div>
-          <label class="field">
-            <span class="label">Network <span class="val">replaces Wi-Fi</span></span>
-            <input type="text" id="network" placeholder="5G, LTE" maxlength="8" autocomplete="off" spellcheck="false" autocapitalize="characters">
-          </label>
-          <div class="field">
-            <span class="label">Clock</span>
-            <label class="switch">
-              <input type="checkbox" id="hour24">
-              <span class="track" aria-hidden="true"></span>
-              <span class="switch-text">24-hour</span>
-            </label>
-          </div>
-        </div>
-      </details>
-      <div class="field wide">
-        <span class="label">Dock</span>
-        <div class="dock" id="dock">
-          <ul class="chips" id="dock-chips" aria-label="Dock apps"></ul>
-          <input type="text" id="dock-add" list="apps" placeholder="Add app" autocomplete="off" spellcheck="false" aria-label="Add an app to the dock">
-          <datalist id="apps"></datalist>
-        </div>
-      </div>
-    </fieldset>
+    <p class="after">Also in the scene: badges, pinned positions, page dots, your own app icon, real App Store artwork fetched to a local cache. Every field is in the <a href="docs/scene.md">scene reference</a>, every flag in the <a href="docs/cli.md">command-line reference</a>, and the same controls are in the <a href="playground/">playground</a>.</p>
+  </div>
+</section>
 
-    <div class="block assets">
-      <div class="row head">
-        <span class="label">Assets</span>
-        <span class="hint">Reference by name: wallpaper image, widget <code>src</code>, app <code>icon</code></span>
+<!-- ========================================================= quick start -->
+<section class="section" id="quick-start" aria-labelledby="quick-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>04</span> Quick start</p>
+      <h2 id="quick-title">A Rust toolchain and nothing else.</h2>
+      <p class="section-lede">No Xcode, no Node, no headless browser. The fonts and the icons are compiled into the binary, so a render looks the same on your machine and in CI.</p>
+    </header>
+
+    <ol class="steps">
+      <li>
+        <h3>Build</h3>
+        <figure class="code">
+          <pre tabindex="0" aria-label="Build commands"><code class="sh">git clone https://github.com/juanluisrto/springshot
+cd springshot
+cargo build --release -p springshot-cli     <span class="c"># binary: target/release/springshot</span></code></pre>
+        </figure>
+      </li>
+      <li>
+        <h3>Render</h3>
+        <figure class="code">
+          <pre tabindex="0" aria-label="Render command"><code class="sh">./target/release/springshot render examples/home-classic.json -o home.png</code></pre>
+        </figure>
+      </li>
+      <li>
+        <h3>Vary</h3>
+        <figure class="code">
+          <pre tabindex="0" aria-label="Variations"><code class="sh"><span class="c"># another phone, dark, in a device frame</span>
+springshot render examples/home-classic.json -o dark.png \
+    --device iphone-16 --appearance dark --wallpaper midnight --frame
+
+<span class="c"># the SVG the PNG is made from, with text converted to paths</span>
+springshot render examples/home-classic.json --svg home.svg --flatten-text
+
+<span class="c"># a scene from a pipe</span>
+echo '{"items":["phone","safari","mail"],"dock":["messages"]}' | springshot render - -o home.png</code></pre>
+        </figure>
+      </li>
+    </ol>
+    <p class="after">No toolchain at hand? The <a href="playground/">playground</a> is the same engine compiled to WebAssembly: edit a scene, download the PNG or the SVG. In Rust, <code>springshot_core::render_png(&amp;scene, &amp;host)</code> is the whole API.</p>
+  </div>
+</section>
+
+<!-- ============================================================== agents -->
+<section class="section" id="agents" aria-labelledby="agents-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span>05</span> For agents</p>
+      <h2 id="agents-title">An LLM agent can drive it.</h2>
+      <p class="section-lede">Ask your coding agent for a Home Screen with your app on it. A scene is plain JSON with no coordinates, and everything the agent needs to write one is published here as plain text.</p>
+    </header>
+
+    <div class="agents">
+      <div class="agents-why">
+        <ul class="why">
+          <li><b>A pure function.</b> The same scene and the same input files give the same bytes. It reads no clock and goes online only when a flag says so.</li>
+          <li><b>Errors an agent can act on.</b> A bad scene exits with code 3 and names the line and column; an item that does not fit is named. An unknown app is drawn as a placeholder and reported as a warning.</li>
+          <li><b>Pipes.</b> The scene can come from stdin and the PNG can go to stdout.</li>
+          <li><b>Lists as JSON.</b> <code>springshot list apps|devices|widgets|wallpapers --json</code> prints what this build can draw.</li>
+        </ul>
+        <figure class="code">
+          <pre tabindex="0" aria-label="Agent example"><code class="sh"><span class="c"># read the instructions, write a scene, get a picture</span>
+curl -s https://juanluisrto.github.io/springshot/llms.txt
+echo '{"items":["phone","safari","mail"],"dock":["messages"]}' \
+    | springshot render - -o home.png</code></pre>
+        </figure>
       </div>
-      <label class="drop" id="drop">
-        <input type="file" id="file" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg,.otf,.ttf,.ttc,.json">
-        <span>Drop images here, or <u>choose files</u></span>
-      </label>
-      <ul class="asset-list" id="asset-list"></ul>
-    </div>
-
-    <div class="block editor">
-      <div class="row head">
-        <label class="label" for="scene">Scene JSON</label>
-        <span class="status" id="status" role="status">Loading</span>
-        <button type="button" id="format" class="btn small" title="Re-indent the JSON">Format</button>
-      </div>
-      <textarea id="scene" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="problem"></textarea>
-      <button type="button" class="problem" id="problem" hidden title="Go to the error"></button>
-    </div>
-
-  </section>
-
-  <section class="pane right" aria-label="Render">
-    <div class="bar">
-      <output class="readout" id="readout" for="scene">Loading renderer</output>
-      <div class="actions">
-        <button type="button" class="btn primary" id="download-png" disabled>Download PNG</button>
-        <button type="button" class="btn" id="copy-svg" disabled>Copy SVG</button>
-        <button type="button" class="btn" id="download-svg" disabled>Download SVG</button>
-        <label class="check" title="Convert text to outlines so the SVG looks the same without the fonts installed">
-          <input type="checkbox" id="flatten" checked>
-          <span>Text as paths</span>
-        </label>
+      <div class="agents-files">
+        <table class="files">
+          <caption>Machine-readable files on this site</caption>
+          <tbody>
+            <tr><th scope="row"><a href="llms.txt">llms.txt</a></th><td>Where to start: what springshot is and a map of the files below.</td></tr>
+            <tr><th scope="row"><a href="llms-full.txt">llms-full.txt</a></th><td>The complete documentation in one file.</td></tr>
+            <tr><th scope="row"><a href="schema/scene.schema.json">schema/scene.schema.json</a></th><td>JSON Schema of the scene format, to validate before rendering.</td></tr>
+            <tr><th scope="row"><a href="data/apps.json">data/apps.json</a></th><td>Every app id, with its Home Screen name and aliases.</td></tr>
+            <tr><th scope="row"><a href="data/devices.json">data/devices.json</a></th><td>Device ids with their point and pixel sizes.</td></tr>
+            <tr><th scope="row"><a href="data/widgets.json">data/widgets.json</a></th><td>Widget kinds.</td></tr>
+            <tr><th scope="row"><a href="data/wallpapers.json">data/wallpapers.json</a></th><td>Wallpaper presets.</td></tr>
+            <tr><th scope="row"><a href="docs/scene.md">docs/scene.md</a></th><td>The scene reference, as Markdown.</td></tr>
+            <tr><th scope="row"><a href="docs/cli.md">docs/cli.md</a></th><td>Commands, flags and exit codes.</td></tr>
+            <tr><th scope="row"><a href="docs/recipes.md">docs/recipes.md</a></th><td>Worked scenes for common requests.</td></tr>
+            <tr><th scope="row"><a href="examples/home-classic.json">examples/*.json</a></th><td>The scenes of the gallery above.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-    <div class="stage" id="stage">
-      <div class="fit">
-        <img id="shot" alt="Rendered Home Screen" hidden>
-        <p class="placeholder" id="placeholder">Loading renderer</p>
+  </div>
+</section>
+
+<!-- ========================================================== fine print -->
+<section class="section section--fine" id="fine-print" aria-labelledby="fine-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">Fine print</p>
+      <h2 id="fine-title">What it is not.</h2>
+    </header>
+    <div class="fine">
+      <div>
+        <h3>Convincing, not identical</h3>
+        <p>The goal is a picture that passes for a real screenshot at a glance, not one that matches a device pixel for pixel. Geometry comes from Apple's published numbers and from measured reference images, good to about a point. The default font is Inter, not SF Pro. Put a render next to a real screenshot and you will find differences. Emoji do not render.</p>
+      </div>
+      <div>
+        <h3>The icons are drawings</h3>
+        <p>The app icons are hand-drawn approximations of logos that are trademarks of their respective companies and of Apple. They are there for mock-ups, so that a rendered Home Screen is recognisable. No right to those marks is granted; check the owner's brand guidelines before you publish a picture that shows them.</p>
+      </div>
+      <div>
+        <h3>Not Apple's</h3>
+        <p>Apple, iPhone, iOS and the names of Apple's apps are trademarks of Apple Inc. springshot is not affiliated with or endorsed by Apple or by any app publisher. The wallpapers are original artwork, not Apple's.</p>
+      </div>
+      <div>
+        <h3>Licence</h3>
+        <p>The source code is under the <a href="https://github.com/juanluisrto/springshot/blob/main/LICENSE" rel="noopener">Apache License 2.0</a>. Inter is embedded under the SIL Open Font License 1.1; the icons are not covered by the Apache licence. The details are in <a href="https://github.com/juanluisrto/springshot/blob/main/NOTICE" rel="noopener">NOTICE</a>.</p>
       </div>
     </div>
-    <ul class="warnings" id="warnings" hidden></ul>
-  </section>
+  </div>
+</section>
+
 </main>
 
-<div class="dropveil" id="dropveil" hidden><span>Drop to add as assets</span></div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-brand">springshot</p>
+    <nav aria-label="Footer">
+      <a href="playground/">Playground</a>
+      <a href="https://github.com/juanluisrto/springshot" rel="noopener">GitHub</a>
+      <a href="docs/scene.md">Scene reference</a>
+      <a href="docs/cli.md">CLI reference</a>
+      <a href="llms.txt">llms.txt</a>
+    </nav>
+    <p class="foot-note">This page makes no requests to any other site. The idea is xeet's, applied to the Home Screen; the <a href="https://github.com/juanluisrto/springshot#readme">README</a> says how.</p>
+  </div>
+</footer>
 
-<script type="module" src="app.js"></script>
+<dialog class="zoom" id="zoom" aria-labelledby="zoom-title">
+  <form method="dialog" class="zoom-bar">
+    <p class="zoom-count" id="zoom-count"></p>
+    <button type="button" class="zoom-btn" id="zoom-prev" aria-label="Previous picture">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button type="button" class="zoom-btn" id="zoom-next" aria-label="Next picture">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button class="zoom-btn zoom-close" aria-label="Close">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </form>
+  <div class="zoom-body">
+    <img id="zoom-img" alt="">
+    <div class="zoom-text">
+      <h2 id="zoom-title"></h2>
+      <p id="zoom-desc"></p>
+      <p class="zoom-links" id="zoom-links"></p>
+    </div>
+  </div>
+</dialog>
+
+<script src="site.js" defer></script>
 </body>
 </html>

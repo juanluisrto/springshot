@@ -1,9 +1,10 @@
 // End-to-end smoke test of the playground in headless Chromium.
 //
-//   node web/test/smoke.mjs            (after tools/build-wasm.sh)
+//   node web/playground/test/smoke.mjs     (after tools/build-wasm.sh)
 //
-// Serves web/ with `python3 -m http.server`, drives the page with Playwright,
-// and writes screenshots to out/wasm/. Exits non-zero on the first failure.
+// Serves web/ (the whole site) with `python3 -m http.server`, drives the page
+// at /playground/ with Playwright, as it is deployed under a sub-path, and
+// writes screenshots to out/wasm/. Exits non-zero on the first failure.
 // Needs the `playwright` package and its Chromium (not installed by this repo).
 
 import { spawn } from "node:child_process";
@@ -17,8 +18,8 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const here = dirname(fileURLToPath(import.meta.url));
-const webDir = resolve(here, "..");
-const outDir = resolve(here, "../../out/wasm");
+const webDir = resolve(here, "../..");
+const outDir = resolve(here, "../../../out/wasm");
 mkdirSync(outDir, { recursive: true });
 
 let failures = 0;
@@ -112,7 +113,7 @@ const port = await freePort();
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", webDir], {
   stdio: "ignore",
 });
-const base = `http://127.0.0.1:${port}/`;
+const base = `http://127.0.0.1:${port}/playground/`;
 let browser;
 const errors = [];
 
@@ -132,7 +133,8 @@ try {
   let r = await nextRender(page, 0);
   check(previewWidth > 0, "a preview appears first", `${previewWidth} px wide, ${firstPaint} ms after navigation`);
   check(true, "the full-size render follows", `${Date.now() - t0} ms after navigation, render ${Math.round(r.ms)} ms`);
-  check((await page.title()) === "springshot", "page title is springshot");
+  check((await page.title()) === "springshot playground", "page title is springshot playground");
+  check((await page.locator('.top a[href="../"]').count()) >= 1, "links back to the landing page");
   check((await page.locator('a[href="https://github.com/juanluisrto/springshot"]').count()) === 1, "links to the repository");
 
   const info = await page.evaluate(() => {
@@ -501,6 +503,27 @@ try {
   check(withIcon.includes("icon.svg") && r.warnings.length === 0, "a dropped file works as a custom app icon", r.warnings.join(" | "));
   await page.screenshot({ path: join(outDir, "desktop-assets.png") });
   await desktop.close();
+
+  // ------------------------------------------------------------ deep link ----
+  // The landing page's gallery links to playground/?example=<name>.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const linked = await ctx.newPage();
+    watch(linked, errors, "deep link");
+    await linked.goto(`${base}?example=home-tracker`);
+    await nextRender(linked, 0);
+    const got = await linked.evaluate(() => ({
+      example: document.getElementById("example").value,
+      scene: document.getElementById("scene").value,
+      search: location.search,
+    }));
+    check(got.example === "home-tracker" && got.scene.includes('"stat"'), "?example=<name> opens that example", got.example);
+    check(got.search === "", "the query is removed once the example is loaded", got.search || "no query");
+    await linked.goto(`${base}?example=no-such-scene`);
+    await nextRender(linked, 0);
+    check((await linked.evaluate(() => document.getElementById("scene").value.length)) > 2, "an unknown ?example falls back to a scene");
+    await ctx.close();
+  }
 
   // -------------------------------------------------- dark colour scheme ----
   const dark = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });

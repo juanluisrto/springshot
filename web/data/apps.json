@@ -1,0 +1,1465 @@
+[
+  {
+    "aliases": [
+      "one password",
+      "onepassword",
+      "1p"
+    ],
+    "appStoreId": 1511601750,
+    "bundleId": "com.1password.1password",
+    "icon": "brands/1password.svg",
+    "id": "1password",
+    "name": "1Password"
+  },
+  {
+    "aliases": [
+      "air bnb",
+      "abnb"
+    ],
+    "appStoreId": 401626263,
+    "bundleId": "com.airbnb.app",
+    "icon": "brands/airbnb.svg",
+    "id": "airbnb",
+    "name": "Airbnb"
+  },
+  {
+    "aliases": [
+      "amazon shopping",
+      "amzn"
+    ],
+    "appStoreId": 297606951,
+    "bundleId": "com.amazon.Amazon",
+    "icon": "brands/amazon.svg",
+    "id": "amazon",
+    "name": "Amazon"
+  },
+  {
+    "aliases": [
+      "appstore",
+      "app store"
+    ],
+    "icon": "apple/app-store.svg",
+    "id": "app-store",
+    "name": "App Store"
+  },
+  {
+    "aliases": [
+      "applestore",
+      "apple store app"
+    ],
+    "appStoreId": 375380948,
+    "bundleId": "com.apple.store.Jolly",
+    "icon": "apple/apple-store.svg",
+    "id": "apple-store",
+    "name": "Apple Store"
+  },
+  {
+    "aliases": [
+      "amazon audible",
+      "audiobooks"
+    ],
+    "appStoreId": 379693831,
+    "bundleId": "com.audible.iphone",
+    "icon": "brands/audible.svg",
+    "id": "audible",
+    "name": "Audible"
+  },
+  {
+    "aliases": [
+      "bbva spain",
+      "bbva espana",
+      "bbva es"
+    ],
+    "appStoreId": 325813155,
+    "bundleId": "com.bbva.BBVAMovil",
+    "icon": "brands/bbva.svg",
+    "id": "bbva",
+    "name": "BBVA"
+  },
+  {
+    "aliases": [
+      "be real",
+      "bereal."
+    ],
+    "appStoreId": 1459645446,
+    "bundleId": "AlexisBarreyat.BeReal",
+    "icon": "brands/bereal.svg",
+    "id": "bereal",
+    "name": "BeReal."
+  },
+  {
+    "aliases": [
+      "bnb",
+      "binance app"
+    ],
+    "appStoreId": 1436799971,
+    "bundleId": "com.czzhao.binance",
+    "icon": "brands/binance.svg",
+    "id": "binance",
+    "name": "Binance"
+  },
+  {
+    "aliases": [
+      "booking.com",
+      "booking com",
+      "bookingcom"
+    ],
+    "appStoreId": 367003839,
+    "bundleId": "com.booking.BookingApp",
+    "icon": "brands/booking.svg",
+    "id": "booking",
+    "name": "Booking.com"
+  },
+  {
+    "aliases": [
+      "apple-books",
+      "ibooks"
+    ],
+    "appStoreId": 364709193,
+    "bundleId": "com.apple.iBooks",
+    "icon": "apple/books.svg",
+    "id": "books",
+    "name": "Books"
+  },
+  {
+    "aliases": [
+      "bumble dating",
+      "bumble app"
+    ],
+    "appStoreId": 930441707,
+    "bundleId": "com.moxco.bumble",
+    "icon": "brands/bumble.svg",
+    "id": "bumble",
+    "name": "Bumble"
+  },
+  {
+    "aliases": [
+      "cabify rider"
+    ],
+    "appStoreId": 476087442,
+    "bundleId": "com.cabify.iosrider",
+    "icon": "brands/cabify.svg",
+    "id": "cabify",
+    "name": "Cabify"
+  },
+  {
+    "aliases": [
+      "calc"
+    ],
+    "appStoreId": 1069511488,
+    "bundleId": "com.apple.calculator",
+    "icon": "apple/calculator.svg",
+    "id": "calculator",
+    "name": "Calculator"
+  },
+  {
+    "aliases": [
+      "cam"
+    ],
+    "icon": "apple/camera.svg",
+    "id": "camera",
+    "name": "Camera"
+  },
+  {
+    "aliases": [
+      "canva design"
+    ],
+    "appStoreId": 897446215,
+    "bundleId": "com.canva.canvaeditor",
+    "icon": "brands/canva.svg",
+    "id": "canva",
+    "name": "Canva"
+  },
+  {
+    "aliases": [
+      "cap cut",
+      "capcut video editor"
+    ],
+    "appStoreId": 1500855883,
+    "bundleId": "com.lemon.lvoverseas",
+    "icon": "brands/capcut.svg",
+    "id": "capcut",
+    "name": "CapCut"
+  },
+  {
+    "aliases": [
+      "chat gpt",
+      "openai",
+      "gpt"
+    ],
+    "appStoreId": 6448311069,
+    "bundleId": "com.openai.chat",
+    "icon": "brands/chatgpt.svg",
+    "id": "chatgpt",
+    "name": "ChatGPT"
+  },
+  {
+    "aliases": [
+      "google-chrome",
+      "googlechrome",
+      "google chrome"
+    ],
+    "appStoreId": 535886823,
+    "bundleId": "com.google.chrome.ios",
+    "icon": "brands/chrome.svg",
+    "id": "chrome",
+    "name": "Chrome"
+  },
+  {
+    "aliases": [
+      "claude ai",
+      "anthropic",
+      "claude by anthropic"
+    ],
+    "appStoreId": 6473753684,
+    "bundleId": "com.anthropic.claude",
+    "icon": "brands/claude.svg",
+    "id": "claude",
+    "name": "Claude"
+  },
+  {
+    "aliases": [
+      "coin base"
+    ],
+    "appStoreId": 886427730,
+    "bundleId": "com.vilcsak.bitcoin2",
+    "icon": "brands/coinbase.svg",
+    "id": "coinbase",
+    "name": "Coinbase"
+  },
+  {
+    "aliases": [],
+    "appStoreId": 1067456176,
+    "bundleId": "com.apple.compass",
+    "icon": "apple/compass.svg",
+    "id": "compass",
+    "name": "Compass"
+  },
+  {
+    "aliases": [
+      "address-book"
+    ],
+    "appStoreId": 1069512615,
+    "bundleId": "com.apple.MobileAddressBook",
+    "icon": "apple/contacts.svg",
+    "id": "contacts",
+    "name": "Contacts"
+  },
+  {
+    "aliases": [
+      "microsoft copilot",
+      "ms copilot",
+      "bing chat",
+      "microsoft 365 copilot"
+    ],
+    "appStoreId": 541164041,
+    "bundleId": "com.microsoft.officemobile",
+    "icon": "brands/copilot.svg",
+    "id": "copilot",
+    "name": "Copilot"
+  },
+  {
+    "aliases": [
+      "cursor ai",
+      "cursor editor",
+      "anysphere",
+      "grok build"
+    ],
+    "appStoreId": 6767085653,
+    "bundleId": "co.anysphere.cursor",
+    "icon": "brands/cursor.svg",
+    "id": "cursor",
+    "name": "Cursor"
+  },
+  {
+    "aliases": [
+      "discordapp"
+    ],
+    "appStoreId": 985746746,
+    "bundleId": "com.hammerandchisel.discord",
+    "icon": "brands/discord.svg",
+    "id": "discord",
+    "name": "Discord"
+  },
+  {
+    "aliases": [
+      "disney",
+      "disneyplus",
+      "disney+"
+    ],
+    "appStoreId": 1446075923,
+    "bundleId": "com.disney.disneyplus",
+    "icon": "brands/disney-plus.svg",
+    "id": "disney-plus",
+    "name": "Disney+"
+  },
+  {
+    "aliases": [
+      "drop box"
+    ],
+    "appStoreId": 327630330,
+    "bundleId": "com.getdropbox.Dropbox",
+    "icon": "brands/dropbox.svg",
+    "id": "dropbox",
+    "name": "Dropbox"
+  },
+  {
+    "aliases": [
+      "duo",
+      "duo lingo"
+    ],
+    "appStoreId": 570060128,
+    "bundleId": "com.duolingo.DuolingoMobile",
+    "icon": "brands/duolingo.svg",
+    "id": "duolingo",
+    "name": "Duolingo"
+  },
+  {
+    "aliases": [
+      "e-bay",
+      "e bay"
+    ],
+    "appStoreId": 282614216,
+    "bundleId": "com.ebay.iphone",
+    "icon": "brands/ebay.svg",
+    "id": "ebay",
+    "name": "eBay"
+  },
+  {
+    "aliases": [
+      "fb",
+      "meta facebook"
+    ],
+    "appStoreId": 284882215,
+    "bundleId": "com.facebook.Facebook",
+    "icon": "brands/facebook.svg",
+    "id": "facebook",
+    "name": "Facebook"
+  },
+  {
+    "aliases": [
+      "face-time"
+    ],
+    "appStoreId": 1110145091,
+    "bundleId": "com.apple.facetime",
+    "icon": "apple/facetime.svg",
+    "id": "facetime",
+    "name": "FaceTime"
+  },
+  {
+    "aliases": [
+      "figma mirror"
+    ],
+    "appStoreId": 1152747299,
+    "bundleId": "com.figma.FigmaMirror",
+    "icon": "brands/figma.svg",
+    "id": "figma",
+    "name": "Figma"
+  },
+  {
+    "aliases": [
+      "apple-files"
+    ],
+    "appStoreId": 1232058109,
+    "bundleId": "com.apple.DocumentsApp",
+    "icon": "apple/files.svg",
+    "id": "files",
+    "name": "Files"
+  },
+  {
+    "aliases": [
+      "findmy",
+      "find-my-iphone"
+    ],
+    "appStoreId": 1514844621,
+    "bundleId": "com.apple.findmy",
+    "icon": "apple/find-my.svg",
+    "id": "find-my",
+    "name": "Find My"
+  },
+  {
+    "aliases": [
+      "apple-fitness",
+      "activity"
+    ],
+    "appStoreId": 1208224953,
+    "bundleId": "com.apple.Fitness",
+    "icon": "apple/fitness.svg",
+    "id": "fitness",
+    "name": "Fitness"
+  },
+  {
+    "aliases": [],
+    "appStoreId": 6443742539,
+    "bundleId": "com.apple.freeform",
+    "icon": "apple/freeform.svg",
+    "id": "freeform",
+    "name": "Freeform"
+  },
+  {
+    "aliases": [
+      "google gemini",
+      "bard",
+      "gemini ai"
+    ],
+    "appStoreId": 6477489729,
+    "bundleId": "com.google.gemini",
+    "icon": "brands/gemini.svg",
+    "id": "gemini",
+    "name": "Gemini"
+  },
+  {
+    "aliases": [
+      "gh",
+      "git hub",
+      "github mobile"
+    ],
+    "appStoreId": 1477376905,
+    "bundleId": "com.github.stormbreaker.prod",
+    "icon": "brands/github.svg",
+    "id": "github",
+    "name": "GitHub"
+  },
+  {
+    "aliases": [
+      "glovoapp",
+      "glovo app"
+    ],
+    "appStoreId": 951812684,
+    "bundleId": "com.glovo.glovo",
+    "icon": "brands/glovo.svg",
+    "id": "glovo",
+    "name": "Glovo"
+  },
+  {
+    "aliases": [
+      "google-mail",
+      "googlemail",
+      "google mail"
+    ],
+    "appStoreId": 422689480,
+    "bundleId": "com.google.Gmail",
+    "icon": "brands/gmail.svg",
+    "id": "gmail",
+    "name": "Gmail"
+  },
+  {
+    "aliases": [
+      "google-app",
+      "google-search",
+      "google search"
+    ],
+    "appStoreId": 284815942,
+    "bundleId": "com.google.GoogleMobile",
+    "icon": "brands/google.svg",
+    "id": "google",
+    "name": "Google"
+  },
+  {
+    "aliases": [
+      "googlecalendar",
+      "gcal",
+      "google calendar"
+    ],
+    "appStoreId": 909319292,
+    "bundleId": "com.google.calendar",
+    "icon": "brands/google-calendar.svg",
+    "id": "google-calendar",
+    "name": "Google Calendar"
+  },
+  {
+    "aliases": [
+      "docs",
+      "google docs",
+      "gdocs"
+    ],
+    "appStoreId": 842842640,
+    "bundleId": "com.google.Docs",
+    "icon": "brands/google-docs.svg",
+    "id": "google-docs",
+    "name": "Docs"
+  },
+  {
+    "aliases": [
+      "drive",
+      "googledrive",
+      "gdrive",
+      "google drive"
+    ],
+    "appStoreId": 507874739,
+    "bundleId": "com.google.Drive",
+    "icon": "brands/google-drive.svg",
+    "id": "google-drive",
+    "name": "Drive"
+  },
+  {
+    "aliases": [
+      "googlemaps",
+      "gmaps",
+      "google maps",
+      "maps-google"
+    ],
+    "appStoreId": 585027354,
+    "bundleId": "com.google.Maps",
+    "icon": "brands/google-maps.svg",
+    "id": "google-maps",
+    "name": "Google Maps"
+  },
+  {
+    "aliases": [
+      "meet",
+      "google meet",
+      "gmeet",
+      "hangouts meet",
+      "google duo"
+    ],
+    "appStoreId": 1096918571,
+    "bundleId": "com.google.Tachyon",
+    "icon": "brands/google-meet.svg",
+    "id": "google-meet",
+    "name": "Meet"
+  },
+  {
+    "aliases": [
+      "googlephotos",
+      "gphotos",
+      "google photos"
+    ],
+    "appStoreId": 962194608,
+    "bundleId": "com.google.photos",
+    "icon": "brands/google-photos.svg",
+    "id": "google-photos",
+    "name": "Google Photos"
+  },
+  {
+    "aliases": [
+      "google translate",
+      "gtranslate"
+    ],
+    "appStoreId": 414706506,
+    "bundleId": "com.google.Translate",
+    "icon": "brands/google-translate.svg",
+    "id": "google-translate",
+    "name": "Translate"
+  },
+  {
+    "aliases": [
+      "xai",
+      "x ai",
+      "grok ai"
+    ],
+    "appStoreId": 6670324846,
+    "bundleId": "ai.x.GrokApp",
+    "icon": "brands/grok.svg",
+    "id": "grok",
+    "name": "Grok"
+  },
+  {
+    "aliases": [
+      "hbo",
+      "max",
+      "hbomax",
+      "hbo max stream"
+    ],
+    "appStoreId": 1666653815,
+    "bundleId": "com.wbd.stream",
+    "icon": "brands/hbo-max.svg",
+    "id": "hbo-max",
+    "name": "HBO Max"
+  },
+  {
+    "aliases": [
+      "apple-health"
+    ],
+    "appStoreId": 1242545199,
+    "bundleId": "com.apple.Health",
+    "icon": "apple/health.svg",
+    "id": "health",
+    "name": "Health"
+  },
+  {
+    "aliases": [
+      "homekit",
+      "apple-home"
+    ],
+    "appStoreId": 1110145103,
+    "bundleId": "com.apple.Home",
+    "icon": "apple/home.svg",
+    "id": "home",
+    "name": "Home"
+  },
+  {
+    "aliases": [
+      "ig",
+      "insta"
+    ],
+    "appStoreId": 389801252,
+    "bundleId": "com.burbn.instagram",
+    "icon": "brands/instagram.svg",
+    "id": "instagram",
+    "name": "Instagram"
+  },
+  {
+    "aliases": [
+      "itunesstore",
+      "itunes store"
+    ],
+    "appStoreId": 915061235,
+    "bundleId": "com.apple.MobileStore",
+    "icon": "apple/itunes-store.svg",
+    "id": "itunes-store",
+    "name": "iTunes Store"
+  },
+  {
+    "aliases": [
+      "apple journal"
+    ],
+    "appStoreId": 6447391597,
+    "bundleId": "com.apple.journal",
+    "icon": "apple/journal.svg",
+    "id": "journal",
+    "name": "Journal"
+  },
+  {
+    "aliases": [
+      "apple keynote"
+    ],
+    "appStoreId": 361285480,
+    "bundleId": "com.apple.Keynote",
+    "icon": "apple/keynote.svg",
+    "id": "keynote",
+    "name": "Keynote"
+  },
+  {
+    "aliases": [
+      "amazon kindle",
+      "kindle app"
+    ],
+    "appStoreId": 302584613,
+    "bundleId": "com.amazon.Lassen",
+    "icon": "brands/kindle.svg",
+    "id": "kindle",
+    "name": "Kindle"
+  },
+  {
+    "aliases": [
+      "linear mobile",
+      "linear app"
+    ],
+    "appStoreId": 1645587184,
+    "bundleId": "com.linear.ios",
+    "icon": "brands/linear.svg",
+    "id": "linear",
+    "name": "Linear"
+  },
+  {
+    "aliases": [
+      "linked-in",
+      "li"
+    ],
+    "appStoreId": 288429040,
+    "bundleId": "com.linkedin.LinkedIn",
+    "icon": "brands/linkedin.svg",
+    "id": "linkedin",
+    "name": "LinkedIn"
+  },
+  {
+    "aliases": [
+      "magnifying glass"
+    ],
+    "appStoreId": 1563316278,
+    "bundleId": "com.apple.Magnifier",
+    "icon": "apple/magnifier.svg",
+    "id": "magnifier",
+    "name": "Magnifier"
+  },
+  {
+    "aliases": [
+      "email",
+      "apple-mail"
+    ],
+    "appStoreId": 1108187098,
+    "bundleId": "com.apple.mobilemail",
+    "icon": "apple/mail.svg",
+    "id": "mail",
+    "name": "Mail"
+  },
+  {
+    "aliases": [
+      "apple-maps",
+      "apple maps"
+    ],
+    "appStoreId": 915056765,
+    "bundleId": "com.apple.Maps",
+    "icon": "apple/maps.svg",
+    "id": "maps",
+    "name": "Maps"
+  },
+  {
+    "aliases": [
+      "mcdonald's",
+      "mcdonalds",
+      "mc donalds",
+      "mcd",
+      "mcdo",
+      "maccas"
+    ],
+    "appStoreId": 1217507712,
+    "bundleId": "com.mcdonalds.mobileapp",
+    "icon": "brands/mcdonalds.svg",
+    "id": "mcdonalds",
+    "name": "McDonald's"
+  },
+  {
+    "aliases": [
+      "ruler",
+      "level"
+    ],
+    "appStoreId": 1383426740,
+    "bundleId": "com.apple.measure",
+    "icon": "apple/measure.svg",
+    "id": "measure",
+    "name": "Measure"
+  },
+  {
+    "aliases": [
+      "imessage",
+      "sms",
+      "texts"
+    ],
+    "icon": "apple/messages.svg",
+    "id": "messages",
+    "name": "Messages"
+  },
+  {
+    "aliases": [
+      "facebook messenger",
+      "fb messenger"
+    ],
+    "appStoreId": 454638411,
+    "bundleId": "com.facebook.Messenger",
+    "icon": "brands/messenger.svg",
+    "id": "messenger",
+    "name": "Messenger"
+  },
+  {
+    "aliases": [
+      "apple-music",
+      "applemusic",
+      "itunes"
+    ],
+    "icon": "apple/music.svg",
+    "id": "music",
+    "name": "Music"
+  },
+  {
+    "aliases": [
+      "n 26",
+      "number26",
+      "number 26"
+    ],
+    "appStoreId": 956857223,
+    "bundleId": "de.no26.Number26",
+    "icon": "brands/n26.svg",
+    "id": "n26",
+    "name": "N26"
+  },
+  {
+    "aliases": [
+      "nflx"
+    ],
+    "appStoreId": 363590051,
+    "bundleId": "com.netflix.Netflix",
+    "icon": "brands/netflix.svg",
+    "id": "netflix",
+    "name": "Netflix"
+  },
+  {
+    "aliases": [
+      "apple news"
+    ],
+    "appStoreId": 1066498020,
+    "bundleId": "com.apple.news",
+    "icon": "apple/news.svg",
+    "id": "news",
+    "name": "News"
+  },
+  {
+    "aliases": [
+      "nrc",
+      "nike run",
+      "nike running",
+      "nike+ run club"
+    ],
+    "appStoreId": 387771637,
+    "bundleId": "com.nike.nikeplus-gps",
+    "icon": "brands/nike-run-club.svg",
+    "id": "nike-run-club",
+    "name": "NRC"
+  },
+  {
+    "aliases": [
+      "apple-notes"
+    ],
+    "appStoreId": 1110145109,
+    "bundleId": "com.apple.mobilenotes",
+    "icon": "apple/notes.svg",
+    "id": "notes",
+    "name": "Notes"
+  },
+  {
+    "aliases": [
+      "notion notes"
+    ],
+    "appStoreId": 1232780281,
+    "bundleId": "notion.id",
+    "icon": "brands/notion.svg",
+    "id": "notion",
+    "name": "Notion"
+  },
+  {
+    "aliases": [
+      "apple numbers"
+    ],
+    "appStoreId": 361304891,
+    "bundleId": "com.apple.Numbers",
+    "icon": "apple/numbers.svg",
+    "id": "numbers",
+    "name": "Numbers"
+  },
+  {
+    "aliases": [
+      "microsoft outlook",
+      "ms outlook",
+      "hotmail"
+    ],
+    "appStoreId": 951937596,
+    "bundleId": "com.microsoft.Office.Outlook",
+    "icon": "brands/outlook.svg",
+    "id": "outlook",
+    "name": "Outlook"
+  },
+  {
+    "aliases": [
+      "apple pages"
+    ],
+    "appStoreId": 361309726,
+    "bundleId": "com.apple.Pages",
+    "icon": "apple/pages.svg",
+    "id": "pages",
+    "name": "Pages"
+  },
+  {
+    "aliases": [
+      "apple-passwords",
+      "keychain"
+    ],
+    "appStoreId": 6473799789,
+    "bundleId": "com.apple.Passwords",
+    "icon": "apple/passwords.svg",
+    "id": "passwords",
+    "name": "Passwords"
+  },
+  {
+    "aliases": [
+      "pay pal",
+      "pp"
+    ],
+    "appStoreId": 283646709,
+    "bundleId": "com.yourcompany.PPClient",
+    "icon": "brands/paypal.svg",
+    "id": "paypal",
+    "name": "PayPal"
+  },
+  {
+    "aliases": [
+      "perplexity ai",
+      "pplx"
+    ],
+    "appStoreId": 1668000334,
+    "bundleId": "ai.perplexity.app",
+    "icon": "brands/perplexity.svg",
+    "id": "perplexity",
+    "name": "Perplexity"
+  },
+  {
+    "aliases": [
+      "telephone",
+      "dialer",
+      "calls"
+    ],
+    "icon": "apple/phone.svg",
+    "id": "phone",
+    "name": "Phone"
+  },
+  {
+    "aliases": [
+      "gallery",
+      "photo-library"
+    ],
+    "icon": "apple/photos.svg",
+    "id": "photos",
+    "name": "Photos"
+  },
+  {
+    "aliases": [
+      "pins"
+    ],
+    "appStoreId": 429047995,
+    "bundleId": "pinterest",
+    "icon": "brands/pinterest.svg",
+    "id": "pinterest",
+    "name": "Pinterest"
+  },
+  {
+    "aliases": [
+      "playstation app",
+      "ps app",
+      "ps",
+      "psn",
+      "ps5"
+    ],
+    "appStoreId": 410896080,
+    "bundleId": "com.playstation.eu.playstationadhoc",
+    "icon": "brands/playstation.svg",
+    "id": "playstation",
+    "name": "PS App"
+  },
+  {
+    "aliases": [
+      "apple-podcasts",
+      "podcast"
+    ],
+    "appStoreId": 525463029,
+    "bundleId": "com.apple.podcasts",
+    "icon": "apple/podcasts.svg",
+    "id": "podcasts",
+    "name": "Podcasts"
+  },
+  {
+    "aliases": [
+      "prime",
+      "primevideo",
+      "amazon-prime-video",
+      "amazon-prime",
+      "amazon-video"
+    ],
+    "appStoreId": 545519333,
+    "bundleId": "com.amazon.aiv.AIVApp",
+    "icon": "brands/prime-video.svg",
+    "id": "prime-video",
+    "name": "Prime Video"
+  },
+  {
+    "aliases": [
+      "protonmail",
+      "proton"
+    ],
+    "appStoreId": 979659905,
+    "bundleId": "ch.protonmail.protonmail",
+    "icon": "brands/proton-mail.svg",
+    "id": "proton-mail",
+    "name": "Proton Mail"
+  },
+  {
+    "aliases": [
+      "snoo"
+    ],
+    "appStoreId": 1064216828,
+    "bundleId": "com.reddit.Reddit",
+    "icon": "brands/reddit.svg",
+    "id": "reddit",
+    "name": "Reddit"
+  },
+  {
+    "aliases": [
+      "apple-reminders"
+    ],
+    "appStoreId": 1108187841,
+    "bundleId": "com.apple.reminders",
+    "icon": "apple/reminders.svg",
+    "id": "reminders",
+    "name": "Reminders"
+  },
+  {
+    "aliases": [
+      "revolut bank"
+    ],
+    "appStoreId": 932493382,
+    "bundleId": "com.revolut.revolut",
+    "icon": "brands/revolut.svg",
+    "id": "revolut",
+    "name": "Revolut"
+  },
+  {
+    "aliases": [
+      "rblx"
+    ],
+    "appStoreId": 431946152,
+    "bundleId": "com.roblox.robloxmobile",
+    "icon": "brands/roblox.svg",
+    "id": "roblox",
+    "name": "Roblox"
+  },
+  {
+    "aliases": [
+      "ryan air"
+    ],
+    "appStoreId": 504270602,
+    "bundleId": "com.ryanair.cheapflights",
+    "icon": "brands/ryanair.svg",
+    "id": "ryanair",
+    "name": "Ryanair"
+  },
+  {
+    "aliases": [
+      "browser",
+      "web"
+    ],
+    "icon": "apple/safari.svg",
+    "id": "safari",
+    "name": "Safari"
+  },
+  {
+    "aliases": [
+      "preferences",
+      "prefs"
+    ],
+    "icon": "apple/settings.svg",
+    "id": "settings",
+    "name": "Settings"
+  },
+  {
+    "aliases": [
+      "shazam music",
+      "song finder"
+    ],
+    "appStoreId": 284993459,
+    "bundleId": "com.shazam.Shazam",
+    "icon": "brands/shazam.svg",
+    "id": "shazam",
+    "name": "Shazam"
+  },
+  {
+    "aliases": [
+      "she in"
+    ],
+    "appStoreId": 878577184,
+    "bundleId": "zzkko.com.ZZKKO",
+    "icon": "brands/shein.svg",
+    "id": "shein",
+    "name": "SHEIN"
+  },
+  {
+    "aliases": [
+      "shortcut"
+    ],
+    "appStoreId": 1462947752,
+    "bundleId": "com.apple.shortcuts",
+    "icon": "apple/shortcuts.svg",
+    "id": "shortcuts",
+    "name": "Shortcuts"
+  },
+  {
+    "aliases": [
+      "signal-messenger",
+      "signal-private-messenger"
+    ],
+    "appStoreId": 874139669,
+    "bundleId": "org.whispersystems.signal",
+    "icon": "brands/signal.svg",
+    "id": "signal",
+    "name": "Signal"
+  },
+  {
+    "aliases": [
+      "slack chat"
+    ],
+    "appStoreId": 618783545,
+    "bundleId": "com.tinyspeck.chatlyio",
+    "icon": "brands/slack.svg",
+    "id": "slack",
+    "name": "Slack"
+  },
+  {
+    "aliases": [
+      "snap",
+      "sc"
+    ],
+    "appStoreId": 447188370,
+    "bundleId": "com.toyopagroup.picaboo",
+    "icon": "brands/snapchat.svg",
+    "id": "snapchat",
+    "name": "Snapchat"
+  },
+  {
+    "aliases": [
+      "sound cloud",
+      "sc music"
+    ],
+    "appStoreId": 336353151,
+    "bundleId": "com.soundcloud.TouchApp",
+    "icon": "brands/soundcloud.svg",
+    "id": "soundcloud",
+    "name": "SoundCloud"
+  },
+  {
+    "aliases": [
+      "spotify music"
+    ],
+    "appStoreId": 324684580,
+    "bundleId": "com.spotify.client",
+    "icon": "brands/spotify.svg",
+    "id": "spotify",
+    "name": "Spotify"
+  },
+  {
+    "aliases": [
+      "sbux",
+      "star bucks"
+    ],
+    "appStoreId": 331177714,
+    "bundleId": "com.starbucks.mystarbucks",
+    "icon": "brands/starbucks.svg",
+    "id": "starbucks",
+    "name": "Starbucks"
+  },
+  {
+    "aliases": [
+      "steam mobile",
+      "valve steam"
+    ],
+    "appStoreId": 495369748,
+    "bundleId": "com.valvesoftware.Steam",
+    "icon": "brands/steam.svg",
+    "id": "steam",
+    "name": "Steam"
+  },
+  {
+    "aliases": [
+      "apple-stocks"
+    ],
+    "appStoreId": 1069512882,
+    "bundleId": "com.apple.stocks",
+    "icon": "apple/stocks.svg",
+    "id": "stocks",
+    "name": "Stocks"
+  },
+  {
+    "aliases": [
+      "strava running",
+      "strava cycling"
+    ],
+    "appStoreId": 426826309,
+    "bundleId": "com.strava.stravaride",
+    "icon": "brands/strava.svg",
+    "id": "strava",
+    "name": "Strava"
+  },
+  {
+    "aliases": [
+      "microsoft teams",
+      "ms teams"
+    ],
+    "appStoreId": 1113153706,
+    "bundleId": "com.microsoft.skype.teams",
+    "icon": "brands/teams.svg",
+    "id": "teams",
+    "name": "Teams"
+  },
+  {
+    "aliases": [
+      "tg",
+      "telegram messenger"
+    ],
+    "appStoreId": 686449807,
+    "bundleId": "ph.telegra.Telegraph",
+    "icon": "brands/telegram.svg",
+    "id": "telegram",
+    "name": "Telegram"
+  },
+  {
+    "aliases": [],
+    "appStoreId": 1641486558,
+    "bundleId": "com.einnovation.temu",
+    "icon": "brands/temu.svg",
+    "id": "temu",
+    "name": "Temu"
+  },
+  {
+    "aliases": [
+      "test flight"
+    ],
+    "appStoreId": 899247664,
+    "bundleId": "com.apple.TestFlight",
+    "icon": "apple/testflight.svg",
+    "id": "testflight",
+    "name": "TestFlight"
+  },
+  {
+    "aliases": [
+      "threads-app",
+      "instagram-threads",
+      "meta-threads"
+    ],
+    "appStoreId": 6446901002,
+    "bundleId": "com.burbn.barcelona",
+    "icon": "brands/threads.svg",
+    "id": "threads",
+    "name": "Threads"
+  },
+  {
+    "aliases": [
+      "tik tok",
+      "tt",
+      "musically"
+    ],
+    "appStoreId": 835599320,
+    "bundleId": "com.zhiliaoapp.musically",
+    "icon": "brands/tiktok.svg",
+    "id": "tiktok",
+    "name": "TikTok"
+  },
+  {
+    "aliases": [
+      "tinder dating"
+    ],
+    "appStoreId": 547702041,
+    "bundleId": "com.cardify.tinder",
+    "icon": "brands/tinder.svg",
+    "id": "tinder",
+    "name": "Tinder"
+  },
+  {
+    "aliases": [
+      "apple tips"
+    ],
+    "appStoreId": 1069509450,
+    "bundleId": "com.apple.tips",
+    "icon": "apple/tips.svg",
+    "id": "tips",
+    "name": "Tips"
+  },
+  {
+    "aliases": [
+      "apple-translate"
+    ],
+    "appStoreId": 1514844618,
+    "bundleId": "com.apple.Translate",
+    "icon": "apple/translate.svg",
+    "id": "translate",
+    "name": "Translate"
+  },
+  {
+    "aliases": [
+      "trip advisor"
+    ],
+    "appStoreId": 284876795,
+    "bundleId": "com.tripadvisor.LocalPicks",
+    "icon": "brands/tripadvisor.svg",
+    "id": "tripadvisor",
+    "name": "Tripadvisor"
+  },
+  {
+    "aliases": [
+      "apple-tv",
+      "appletv"
+    ],
+    "appStoreId": 1174078549,
+    "bundleId": "com.apple.tv",
+    "icon": "apple/tv.svg",
+    "id": "tv",
+    "name": "TV"
+  },
+  {
+    "aliases": [
+      "twitch-tv",
+      "twitchtv"
+    ],
+    "appStoreId": 460177396,
+    "bundleId": "tv.twitch",
+    "icon": "brands/twitch.svg",
+    "id": "twitch",
+    "name": "Twitch"
+  },
+  {
+    "aliases": [
+      "uber-rides",
+      "ubercab"
+    ],
+    "appStoreId": 368677368,
+    "bundleId": "com.ubercab.UberClient",
+    "icon": "brands/uber.svg",
+    "id": "uber",
+    "name": "Uber"
+  },
+  {
+    "aliases": [
+      "ubereats",
+      "uber eats",
+      "eats"
+    ],
+    "appStoreId": 1058959277,
+    "bundleId": "com.ubercab.UberEats",
+    "icon": "brands/uber-eats.svg",
+    "id": "uber-eats",
+    "name": "Uber Eats"
+  },
+  {
+    "aliases": [],
+    "appStoreId": 632064380,
+    "bundleId": "lt.manodrabuziai.fr",
+    "icon": "brands/vinted.svg",
+    "id": "vinted",
+    "name": "Vinted"
+  },
+  {
+    "aliases": [
+      "voicememos",
+      "voice-memo",
+      "memos"
+    ],
+    "appStoreId": 1069512134,
+    "bundleId": "com.apple.VoiceMemos",
+    "icon": "apple/voice-memos.svg",
+    "id": "voice-memos",
+    "name": "Voice Memos"
+  },
+  {
+    "aliases": [
+      "vsco cam",
+      "vscocam"
+    ],
+    "appStoreId": 588013838,
+    "bundleId": "co.visualsupply.cam",
+    "icon": "brands/vsco.svg",
+    "id": "vsco",
+    "name": "VSCO"
+  },
+  {
+    "aliases": [
+      "walla pop",
+      "walla"
+    ],
+    "appStoreId": 692753615,
+    "bundleId": "com.secondhanding.WallaPop",
+    "icon": "brands/wallapop.svg",
+    "id": "wallapop",
+    "name": "Wallapop"
+  },
+  {
+    "aliases": [
+      "apple-wallet",
+      "passbook",
+      "apple-pay"
+    ],
+    "appStoreId": 1160481993,
+    "bundleId": "com.apple.Passbook",
+    "icon": "apple/wallet.svg",
+    "id": "wallet",
+    "name": "Wallet"
+  },
+  {
+    "aliases": [
+      "apple watch",
+      "watch app"
+    ],
+    "appStoreId": 1069511734,
+    "bundleId": "com.apple.Bridge",
+    "icon": "apple/watch.svg",
+    "id": "watch",
+    "name": "Watch"
+  },
+  {
+    "aliases": [
+      "waze-navigation"
+    ],
+    "appStoreId": 323229106,
+    "bundleId": "com.waze.iphone",
+    "icon": "brands/waze.svg",
+    "id": "waze",
+    "name": "Waze"
+  },
+  {
+    "aliases": [
+      "apple-weather"
+    ],
+    "appStoreId": 1069513131,
+    "bundleId": "com.apple.weather",
+    "icon": "apple/weather.svg",
+    "id": "weather",
+    "name": "Weather"
+  },
+  {
+    "aliases": [
+      "wa",
+      "whats app",
+      "whatsapp messenger"
+    ],
+    "appStoreId": 310633997,
+    "bundleId": "net.whatsapp.WhatsApp",
+    "icon": "brands/whatsapp.svg",
+    "id": "whatsapp",
+    "name": "WhatsApp"
+  },
+  {
+    "aliases": [
+      "transferwise",
+      "transfer wise"
+    ],
+    "appStoreId": 612261027,
+    "bundleId": "com.transferwise.Transferwise",
+    "icon": "brands/wise.svg",
+    "id": "wise",
+    "name": "Wise"
+  },
+  {
+    "aliases": [
+      "twitter",
+      "x twitter",
+      "x.com"
+    ],
+    "appStoreId": 333903271,
+    "bundleId": "com.atebits.Tweetie2",
+    "icon": "brands/x.svg",
+    "id": "x",
+    "name": "X"
+  },
+  {
+    "aliases": [
+      "yt",
+      "you tube"
+    ],
+    "appStoreId": 544007664,
+    "bundleId": "com.google.ios.youtube",
+    "icon": "brands/youtube.svg",
+    "id": "youtube",
+    "name": "YouTube"
+  },
+  {
+    "aliases": [
+      "youtubemusic",
+      "yt-music",
+      "ytmusic",
+      "youtube music",
+      "yt music"
+    ],
+    "appStoreId": 1017492454,
+    "bundleId": "com.google.ios.youtubemusic",
+    "icon": "brands/youtube-music.svg",
+    "id": "youtube-music",
+    "name": "YT Music"
+  },
+  {
+    "aliases": [
+      "zoom workplace",
+      "zoom meetings",
+      "zoom.us"
+    ],
+    "appStoreId": 546505307,
+    "bundleId": "us.zoom.videomeetings",
+    "icon": "brands/zoom.svg",
+    "id": "zoom",
+    "name": "Zoom"
+  }
+]

@@ -1,0 +1,443 @@
+[
+  {
+    "colPitch": 92.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 97,
+      "w": 367,
+      "x": 17.5,
+      "y": 759.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 30.8,
+    "gridY": 92,
+    "height": 874,
+    "iconSize": 62,
+    "id": "iphone-17-pro",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 138.165,
+      "y": 14
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 17 Pro",
+    "pageIndicatorY": 722.9,
+    "rowPitch": 100.2,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "widgetLarge": {
+      "h": 364,
+      "w": 349
+    },
+    "widgetMedium": {
+      "h": 164,
+      "w": 349
+    },
+    "widgetRadius": 28,
+    "widgetSmall": {
+      "h": 164,
+      "w": 164
+    },
+    "width": 402,
+    "pixelWidth": 1206,
+    "pixelHeight": 2622
+  },
+  {
+    "colPitch": 100.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 99,
+      "w": 405,
+      "x": 17.5,
+      "y": 839.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 36.8,
+    "gridY": 88,
+    "height": 956,
+    "iconSize": 64,
+    "id": "iphone-17-pro-max",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 157.165,
+      "y": 14
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 17 Pro Max",
+    "pageIndicatorY": 802.9,
+    "rowPitch": 108,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "widgetLarge": {
+      "h": 388,
+      "w": 372
+    },
+    "widgetMedium": {
+      "h": 172,
+      "w": 372
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 172,
+      "w": 172
+    },
+    "width": 440,
+    "pixelWidth": 1320,
+    "pixelHeight": 2868
+  },
+  {
+    "colPitch": 96.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 99,
+      "w": 385,
+      "x": 17.5,
+      "y": 795.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 32.8,
+    "gridY": 92,
+    "height": 912,
+    "iconSize": 64,
+    "id": "iphone-air",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 147.165,
+      "y": 20
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone Air",
+    "pageIndicatorY": 758.9,
+    "rowPitch": 104,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 44.135,
+    "statusCenterY": 38.335,
+    "widgetLarge": {
+      "h": 376,
+      "w": 360
+    },
+    "widgetMedium": {
+      "h": 168,
+      "w": 360
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 168,
+      "w": 168
+    },
+    "width": 420,
+    "pixelWidth": 1260,
+    "pixelHeight": 2736
+  },
+  {
+    "colPitch": 92.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 97,
+      "w": 367,
+      "x": 17.5,
+      "y": 759.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 30.8,
+    "gridY": 92,
+    "height": 874,
+    "iconSize": 62,
+    "id": "iphone-17",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 138.165,
+      "y": 14
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 17",
+    "pageIndicatorY": 722.9,
+    "rowPitch": 100.2,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "widgetLarge": {
+      "h": 364,
+      "w": 349
+    },
+    "widgetMedium": {
+      "h": 164,
+      "w": 349
+    },
+    "widgetRadius": 28,
+    "widgetSmall": {
+      "h": 164,
+      "w": 164
+    },
+    "width": 402,
+    "pixelWidth": 1206,
+    "pixelHeight": 2622
+  },
+  {
+    "colPitch": 90.6,
+    "columns": 4,
+    "cornerRadius": 55,
+    "dock": {
+      "h": 95,
+      "w": 358,
+      "x": 17.5,
+      "y": 739.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 37.5,
+    "gridX": 30.6,
+    "gridY": 78,
+    "height": 852,
+    "iconSize": 60,
+    "id": "iphone-16",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 133.665,
+      "y": 11
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 16",
+    "pageIndicatorY": 702.9,
+    "rowPitch": 98,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 35.135,
+    "statusCenterY": 29.335,
+    "widgetLarge": {
+      "h": 354,
+      "w": 338
+    },
+    "widgetMedium": {
+      "h": 158,
+      "w": 338
+    },
+    "widgetRadius": 27,
+    "widgetSmall": {
+      "h": 158,
+      "w": 158
+    },
+    "width": 393,
+    "pixelWidth": 1179,
+    "pixelHeight": 2556
+  },
+  {
+    "colPitch": 98.8,
+    "columns": 4,
+    "cornerRadius": 55,
+    "dock": {
+      "h": 99,
+      "w": 395,
+      "x": 17.5,
+      "y": 815.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 37.5,
+    "gridX": 34.8,
+    "gridY": 85,
+    "height": 932,
+    "iconSize": 64,
+    "id": "iphone-16-plus",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 152.165,
+      "y": 11
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 16 Plus",
+    "pageIndicatorY": 778.9,
+    "rowPitch": 106,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 35.135,
+    "statusCenterY": 29.335,
+    "widgetLarge": {
+      "h": 382,
+      "w": 364
+    },
+    "widgetMedium": {
+      "h": 170,
+      "w": 364
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 170,
+      "w": 170
+    },
+    "width": 430,
+    "pixelWidth": 1290,
+    "pixelHeight": 2796
+  },
+  {
+    "colPitch": 92.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 97,
+      "w": 367,
+      "x": 17.5,
+      "y": 759.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 30.8,
+    "gridY": 92,
+    "height": 874,
+    "iconSize": 62,
+    "id": "iphone-16-pro",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 138.165,
+      "y": 14
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 16 Pro",
+    "pageIndicatorY": 722.9,
+    "rowPitch": 100.2,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "widgetLarge": {
+      "h": 364,
+      "w": 349
+    },
+    "widgetMedium": {
+      "h": 164,
+      "w": 349
+    },
+    "widgetRadius": 28,
+    "widgetSmall": {
+      "h": 164,
+      "w": 164
+    },
+    "width": 402,
+    "pixelWidth": 1206,
+    "pixelHeight": 2622
+  },
+  {
+    "colPitch": 100.8,
+    "columns": 4,
+    "cornerRadius": 62,
+    "dock": {
+      "h": 99,
+      "w": 405,
+      "x": 17.5,
+      "y": 839.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 36.8,
+    "gridY": 88,
+    "height": 956,
+    "iconSize": 64,
+    "id": "iphone-16-pro-max",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 157.165,
+      "y": 14
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 16 Pro Max",
+    "pageIndicatorY": 802.9,
+    "rowPitch": 108,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "widgetLarge": {
+      "h": 388,
+      "w": 372
+    },
+    "widgetMedium": {
+      "h": 172,
+      "w": 372
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 172,
+      "w": 172
+    },
+    "width": 440,
+    "pixelWidth": 1320,
+    "pixelHeight": 2868
+  },
+  {
+    "colPitch": 90.6,
+    "columns": 4,
+    "cornerRadius": 55,
+    "dock": {
+      "h": 95,
+      "w": 358,
+      "x": 17.5,
+      "y": 739.5
+    },
+    "dockPadding": 17.5,
+    "dockRadius": 37.5,
+    "gridX": 30.6,
+    "gridY": 78,
+    "height": 852,
+    "iconSize": 60,
+    "id": "iphone-15-pro",
+    "island": {
+      "h": 36.67,
+      "w": 125.67,
+      "x": 133.665,
+      "y": 11
+    },
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 15 Pro",
+    "pageIndicatorY": 702.9,
+    "rowPitch": 98,
+    "rows": 6,
+    "scale": 3,
+    "statusBaseline": 35.135,
+    "statusCenterY": 29.335,
+    "widgetLarge": {
+      "h": 354,
+      "w": 338
+    },
+    "widgetMedium": {
+      "h": 158,
+      "w": 338
+    },
+    "widgetRadius": 27,
+    "widgetSmall": {
+      "h": 158,
+      "w": 158
+    },
+    "width": 393,
+    "pixelWidth": 1179,
+    "pixelHeight": 2556
+  }
+]

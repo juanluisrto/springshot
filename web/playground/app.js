@@ -1588,9 +1588,30 @@ el.copySvg.addEventListener("click", async () => {
 
 // ------------------------------------------------------------------ boot ----
 
+/**
+ * `?example=<name>` (the landing page's gallery links here) opens that
+ * example instead of the scene saved from the last visit. The query is then
+ * removed, so a reload keeps whatever was edited since.
+ */
+function linkedExample() {
+  let name = null;
+  try {
+    const url = new URL(location.href);
+    name = url.searchParams.get("example");
+    if (name !== null) {
+      url.searchParams.delete("example");
+      history.replaceState(null, "", url);
+    }
+  } catch {
+    // No URL API or no history: ignore the link.
+  }
+  return name ? EXAMPLES.find((e) => e.name === name) || null : null;
+}
+
 function boot() {
-  const saved = restore();
-  const example = EXAMPLES.find((e) => e.name === saved?.example) || DEFAULT_EXAMPLE;
+  const linked = linkedExample();
+  const saved = linked ? null : restore();
+  const example = linked || EXAMPLES.find((e) => e.name === saved?.example) || DEFAULT_EXAMPLE;
   state.example = example.name;
   el.example.value = example.name;
   setStatus("busy", "Loading");

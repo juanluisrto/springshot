@@ -1,0 +1,928 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juanluisrto.github.io/springshot/schema/scene.schema.json",
+  "title": "springshot scene",
+  "description": "One iOS Home Screen page, rendered to PNG by springshot. Every field is optional: {} is an empty page on the default device. Keys are camelCase. Geometry comes from the device; a scene holds no coordinates except `at`, in grid cells. This schema is stricter than the engine on purpose: the engine ignores unknown keys, clamps out-of-range numbers and only warns about an unknown preset, widget kind or frame colour, while the schema rejects them so that a typo is caught before rendering. Device ids, widget kinds, wallpaper presets and the app id examples are filled in from `springshot list ... --json` by tools/build-site-data.sh.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional pointer to this schema for editors. Ignored by the engine."
+    },
+    "device": {
+      "$ref": "#/$defs/DeviceId",
+      "default": "iphone-17-pro",
+      "description": "Which iPhone to draw. Decides the output size (always 3x the point size) and every metric. An unknown id is an error (exit 3)."
+    },
+    "appearance": {
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "default": "light",
+      "description": "System appearance: what widgets, the dock and the other glass are drawn in. It does NOT change app icons; that is `icons.appearance` (\"auto\" follows this field)."
+    },
+    "style": {
+      "enum": [
+        "ios26",
+        "ios18"
+      ],
+      "default": "ios26",
+      "description": "ios26: Liquid Glass (clear dock, glass rims, glass Search pill). ios18: flat icons, frosted dock."
+    },
+    "now": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$",
+      "default": "2026-06-09T09:41:00",
+      "description": "The moment shown: YYYY-MM-DDTHH:MM[:SS], no time zone. Drives the status bar clock, the Calendar and Clock icons and the widgets. The engine never reads the real clock.",
+      "examples": [
+        "2026-06-09T09:41:00",
+        "2026-12-24T18:30"
+      ]
+    },
+    "statusBar": {
+      "$ref": "#/$defs/StatusBar"
+    },
+    "wallpaper": {
+      "$ref": "#/$defs/Wallpaper",
+      "description": "Preset id, #hex colour, or an object. Default: the built-in glass-blue (midnight in dark appearance)."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Item"
+      },
+      "maxItems": 24,
+      "default": [],
+      "description": "The icon grid, in order. Apps take one cell and flow row by row into the 4-column x 6-row grid; widgets take 2x2 (small), 4x2 (medium) or 4x4 (large) cells and, when flowing, start only on even columns and even rows. An item that does not fit is a render failure (exit 4) that names the item."
+    },
+    "dock": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DockItem"
+      },
+      "maxItems": 4,
+      "default": [],
+      "description": "Up to 4 apps, drawn without labels. An empty dock draws no platter. Widgets are not allowed here."
+    },
+    "pageIndicator": {
+      "enum": [
+        "search",
+        "dots",
+        "none"
+      ],
+      "default": "search",
+      "description": "What sits above the dock: the glass Search pill, page dots, or nothing."
+    },
+    "pages": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Number of page dots when pageIndicator is \"dots\"."
+    },
+    "currentPage": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "The highlighted dot, 0-based."
+    },
+    "icons": {
+      "$ref": "#/$defs/Icons"
+    },
+    "labels": {
+      "type": "boolean",
+      "default": true,
+      "description": "Draw app and widget labels. Large icons never draw them."
+    },
+    "labelColor": {
+      "$ref": "#/$defs/Foreground",
+      "default": "auto",
+      "description": "Label colour. auto: white, or near-black on a very light wallpaper."
+    },
+    "frame": {
+      "default": false,
+      "description": "false: the bare screen, a plain rectangle like a real screenshot. true or a colour: a generic phone bezel around the screen on a transparent canvas (the output grows by 16 pt on every side).",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "enum": [
+            "black",
+            "silver",
+            "white",
+            "natural",
+            "titanium",
+            "gold",
+            "desert",
+            "blue",
+            "orange",
+            "pink",
+            "green",
+            "sage"
+          ],
+          "description": "A bezel colour name. white = silver, titanium = natural, desert = gold, sage = green."
+        },
+        {
+          "$ref": "#/$defs/HexColor"
+        }
+      ]
+    },
+    "roundedCorners": {
+      "type": "boolean",
+      "default": false,
+      "description": "Without a frame: clip the screen to the display's corner radius (transparent corners)."
+    },
+    "dynamicIsland": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null,
+      "description": "Draw the Dynamic Island pill. null (default): only with `frame` or `roundedCorners`, because a real screenshot does not contain the hardware cut-out."
+    }
+  },
+  "$defs": {
+    "DeviceId": {
+      "description": "A device id from `springshot list devices`. The engine also accepts other spellings (case-insensitive; spaces and underscores count as dashes), but write the canonical id.",
+      "enum": [
+        "iphone-17-pro",
+        "iphone-17-pro-max",
+        "iphone-air",
+        "iphone-17",
+        "iphone-16",
+        "iphone-16-plus",
+        "iphone-16-pro",
+        "iphone-16-pro-max",
+        "iphone-15-pro"
+      ]
+    },
+    "WallpaperPreset": {
+      "description": "A built-in wallpaper from `springshot list wallpapers`. An unknown preset falls back to the default wallpaper with a warning.",
+      "enum": [
+        "aurora",
+        "ember",
+        "glacier",
+        "graphite",
+        "lilac",
+        "meadow",
+        "midnight",
+        "ocean",
+        "sand",
+        "sunrise",
+        "glass-blue"
+      ]
+    },
+    "WidgetKind": {
+      "description": "A widget kind from `springshot list widgets`. System look-alikes draw plausible demo content with no parameters; stat, list, text, countdown and ring are generic cards drawn from your data; image (alias svg) places your own picture; color is a flat placeholder. An unknown kind draws a neutral placeholder card with a warning.",
+      "enum": [
+        "calendar",
+        "weather",
+        "clock",
+        "batteries",
+        "fitness",
+        "reminders",
+        "stocks",
+        "music",
+        "notes",
+        "stat",
+        "list",
+        "text",
+        "countdown",
+        "ring",
+        "image",
+        "svg",
+        "color"
+      ]
+    },
+    "AppId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An app id, alias or Home Screen name from the catalog (`springshot list apps`, data/apps.json), matched case-insensitively: \"app-store\", \"App Store\" and \"appstore\" are the same app. Any other string is allowed: it gets a generated placeholder icon and a warning unless the item has its own `icon`.",
+      "examples": [
+        "calendar",
+        "clock",
+        "1password",
+        "airbnb",
+        "amazon",
+        "app-store",
+        "apple-store",
+        "audible",
+        "bbva",
+        "bereal",
+        "binance",
+        "booking",
+        "books",
+        "bumble",
+        "cabify",
+        "calculator",
+        "camera",
+        "canva",
+        "capcut",
+        "chatgpt",
+        "chrome",
+        "claude",
+        "coinbase",
+        "compass",
+        "contacts",
+        "copilot",
+        "cursor",
+        "discord",
+        "disney-plus",
+        "dropbox",
+        "duolingo",
+        "ebay",
+        "facebook",
+        "facetime",
+        "figma",
+        "files",
+        "find-my",
+        "fitness",
+        "freeform",
+        "gemini",
+        "github",
+        "glovo",
+        "gmail",
+        "google",
+        "google-calendar",
+        "google-docs",
+        "google-drive",
+        "google-maps",
+        "google-meet",
+        "google-photos",
+        "google-translate",
+        "grok",
+        "hbo-max",
+        "health",
+        "home",
+        "instagram",
+        "itunes-store",
+        "journal",
+        "keynote",
+        "kindle",
+        "linear",
+        "linkedin",
+        "magnifier",
+        "mail",
+        "maps",
+        "mcdonalds",
+        "measure",
+        "messages",
+        "messenger",
+        "music",
+        "n26",
+        "netflix",
+        "news",
+        "nike-run-club",
+        "notes",
+        "notion",
+        "numbers",
+        "outlook",
+        "pages",
+        "passwords",
+        "paypal",
+        "perplexity",
+        "phone",
+        "photos",
+        "pinterest",
+        "playstation",
+        "podcasts",
+        "prime-video",
+        "proton-mail",
+        "reddit",
+        "reminders",
+        "revolut",
+        "roblox",
+        "ryanair",
+        "safari",
+        "settings",
+        "shazam",
+        "shein",
+        "shortcuts",
+        "signal",
+        "slack",
+        "snapchat",
+        "soundcloud",
+        "spotify",
+        "starbucks",
+        "steam",
+        "stocks",
+        "strava",
+        "teams",
+        "telegram",
+        "temu",
+        "testflight",
+        "threads",
+        "tiktok",
+        "tinder",
+        "tips",
+        "translate",
+        "tripadvisor",
+        "tv",
+        "twitch",
+        "uber",
+        "uber-eats",
+        "vinted",
+        "voice-memos",
+        "vsco",
+        "wallapop",
+        "wallet",
+        "watch",
+        "waze",
+        "weather",
+        "whatsapp",
+        "wise",
+        "x",
+        "youtube",
+        "youtube-music",
+        "zoom"
+      ]
+    },
+    "HexColor": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "description": "#rgb, #rrggbb or #rrggbbaa (the alpha pair is ignored).",
+      "examples": [
+        "#1c1c1e",
+        "#ff9500"
+      ]
+    },
+    "ImageSource": {
+      "type": "string",
+      "minLength": 1,
+      "description": "PNG, JPEG, WebP or SVG. With the CLI: a path relative to the scene file's directory (the working directory for a scene read from stdin), an absolute path, ~/path, a file:// URL, a data: URI, or an http(s) URL (downloaded only with --allow-net). In the WebAssembly module: the name of an entry in the `assets` argument. A source that cannot be loaded is drawn as a placeholder with a warning.",
+      "examples": [
+        "my-widget.png",
+        "assets/icon-1024.png"
+      ]
+    },
+    "Foreground": {
+      "enum": [
+        "auto",
+        "light",
+        "dark"
+      ],
+      "description": "auto decides from the wallpaper; light is white; dark is near-black."
+    },
+    "IconAppearance": {
+      "enum": [
+        "light",
+        "dark",
+        "auto",
+        "tinted"
+      ],
+      "description": "light: the normal icons. dark: the dark variant of each icon. auto: dark when the scene appearance is dark, else light. tinted: every icon in one tint colour on dark tiles."
+    },
+    "Icons": {
+      "description": "Home Screen icon mode, as in the iOS \"Customize\" sheet. A bare string is shorthand: \"large\" / \"regular\" set the size, \"light\" / \"dark\" / \"auto\" / \"tinted\" the appearance, and a #hex colour means tinted with that colour.",
+      "default": {
+        "size": "regular",
+        "appearance": "light"
+      },
+      "oneOf": [
+        {
+          "enum": [
+            "regular",
+            "small",
+            "normal",
+            "large",
+            "light",
+            "default",
+            "dark",
+            "auto",
+            "automatic",
+            "tinted"
+          ],
+          "description": "small and normal mean regular; default means light; automatic means auto."
+        },
+        {
+          "$ref": "#/$defs/HexColor"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "enum": [
+                "regular",
+                "small",
+                "normal",
+                "large"
+              ],
+              "default": "regular",
+              "description": "regular: normal icons with a label under each app and widget (small and normal are accepted for it). large: bigger icons and NO labels."
+            },
+            "appearance": {
+              "enum": [
+                "light",
+                "default",
+                "dark",
+                "auto",
+                "automatic",
+                "tinted"
+              ],
+              "default": "light",
+              "description": "Which variant of each app icon is drawn (default = light, automatic = auto). Independent of the scene `appearance`, as on iOS."
+            },
+            "tint": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/HexColor"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "#4f8cff",
+              "description": "Tint colour, used only by appearance \"tinted\". A colour too dark to read on the dark tiles is lightened with a warning."
+            }
+          }
+        }
+      ]
+    },
+    "StatusBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Status bar contents. Every field is optional.",
+      "properties": {
+        "time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Explicit time text. Default: formatted from `now`. Keep it a clock time such as 9:41; it is not shrunk to fit.",
+          "examples": [
+            "9:41",
+            "21:41"
+          ]
+        },
+        "hour24": {
+          "type": "boolean",
+          "default": false,
+          "description": "false: 9:41 (12-hour, no AM/PM). true: 09:41 / 21:41."
+        },
+        "signal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "default": 4,
+          "description": "Filled cellular bars."
+        },
+        "wifi": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 3,
+          "description": "Filled Wi-Fi arcs. 0 hides the Wi-Fi glyph, which is required for `network` to show."
+        },
+        "network": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Text drawn in place of the Wi-Fi glyph when `wifi` is 0. About four characters fit beside the Dynamic Island.",
+          "examples": [
+            "5G",
+            "LTE"
+          ]
+        },
+        "battery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "description": "Battery level as a fraction, NOT a percentage: 0.35 is 35 %. 0.2 or less is drawn red."
+        },
+        "charging": {
+          "type": "boolean",
+          "default": false,
+          "description": "Green fill and a bolt."
+        },
+        "showPercentage": {
+          "type": "boolean",
+          "default": false,
+          "description": "Draw the number inside the battery."
+        },
+        "color": {
+          "$ref": "#/$defs/Foreground",
+          "default": "auto",
+          "description": "Status bar colour. auto: decided from the top of the wallpaper."
+        },
+        "hidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Draw no status bar."
+        },
+        "carrier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen)."
+        }
+      }
+    },
+    "Wallpaper": {
+      "description": "A bare string is shorthand: a preset id, or a #hex solid colour. An object has one of image, preset, color or gradient (checked in that order) plus optional dim and blur.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WallpaperPreset"
+        },
+        {
+          "$ref": "#/$defs/HexColor"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "$ref": "#/$defs/ImageSource",
+              "description": "Your own picture, scaled to fill the screen and centred."
+            },
+            "preset": {
+              "$ref": "#/$defs/WallpaperPreset"
+            },
+            "color": {
+              "$ref": "#/$defs/HexColor",
+              "description": "Solid colour."
+            },
+            "gradient": {
+              "$ref": "#/$defs/Gradient"
+            },
+            "dim": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Black overlay on the wallpaper, 0 to 1. Default 0 (0.12 for an image or preset in dark appearance)."
+            },
+            "blur": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "default": 0,
+              "description": "Gaussian blur of the wallpaper in points, like the iOS wallpaper \"Blur\" option."
+            }
+          }
+        }
+      ]
+    },
+    "Gradient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stops"
+      ],
+      "properties": {
+        "stops": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Colours, evenly spaced, or {color, offset} objects.",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HexColor"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "color"
+                ],
+                "properties": {
+                  "color": {
+                    "$ref": "#/$defs/HexColor"
+                  },
+                  "offset": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "angle": {
+          "type": "number",
+          "default": 180,
+          "description": "CSS-style angle in degrees: 180 = top to bottom, 90 = left to right."
+        }
+      }
+    },
+    "Item": {
+      "description": "An app or a widget. A bare string is shorthand for {\"app\": \"<id>\"}.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AppId"
+        },
+        {
+          "$ref": "#/$defs/ItemObject"
+        }
+      ]
+    },
+    "DockItem": {
+      "description": "An app: a bare id string or an object with `app`.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AppId"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ItemObject"
+            },
+            {
+              "type": "object",
+              "required": [
+                "app"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ItemObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exactly one of `app` or `widget`. `icon`, `badge` and `iconAppearance` belong to apps; `size` belongs to widgets.",
+      "properties": {
+        "app": {
+          "$ref": "#/$defs/AppId"
+        },
+        "label": {
+          "type": "string",
+          "description": "Text under the icon or widget. Default: the catalog name for an app (the id in Title Case for an unknown app), none for a widget. \"\" hides it. One line; long labels are truncated. Not drawn with large icons."
+        },
+        "icon": {
+          "$ref": "#/$defs/ImageSource",
+          "description": "Your own icon for this app: a square, full-bleed image (for example the 1024 px App Store icon, without rounded corners). The engine applies the icon mask. Apple's own apps always use the drawn icon unless you set this."
+        },
+        "badge": {
+          "description": "Red notification badge: a count or a short text. 0 and \"\" draw nothing.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "examples": [
+            3,
+            "1.2K"
+          ]
+        },
+        "iconAppearance": {
+          "$ref": "#/$defs/IconAppearance",
+          "description": "Icon appearance for this app only. Default: icons.appearance."
+        },
+        "widget": {
+          "$ref": "#/$defs/Widget"
+        },
+        "size": {
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "default": "small",
+          "description": "Widget size in grid cells: small 2x2, medium 4x2, large 4x4."
+        },
+        "at": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Column, 0-based."
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "Row, 0-based."
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Pin the item's top-left cell to [column, row] instead of letting it flow. Pinned items are placed first; two pins may not overlap, and the whole item must stay inside the 4x6 grid."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "app"
+          ]
+        },
+        {
+          "required": [
+            "widget"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "icon": [
+          "app"
+        ],
+        "badge": [
+          "app"
+        ],
+        "iconAppearance": [
+          "app"
+        ],
+        "size": [
+          "widget"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "widget",
+              "at"
+            ],
+            "properties": {
+              "size": {
+                "const": "small"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "at": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "maximum": 2
+                  },
+                  {
+                    "type": "integer",
+                    "maximum": 4
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "widget",
+              "at",
+              "size"
+            ],
+            "properties": {
+              "size": {
+                "const": "medium"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "at": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "maximum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "maximum": 4
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "widget",
+              "at",
+              "size"
+            ],
+            "properties": {
+              "size": {
+                "const": "large"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "at": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "maximum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "maximum": 2
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Widget": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "description": "{\"kind\": \"...\", ...params}. Everything except `kind` is passed to the widget as its parameters, so other keys are allowed; with no parameters a kind draws demo content. Generic kinds share `title`, `symbol` and `tint` (a colour name such as green, blue, purple, red, orange, yellow, teal, pink, grey, indigo, mint, cyan, brown, or #rrggbb). stat: value, goal, unit, caption, progress, segments, chart {type: bars|squares, days}, buttons, heatmap, history. list: count, style, rows. text: eyebrow, text, footnote, background. countdown: date, start, style. ring: rings [{label, value, goal, unit, tint}]. Worked examples are in docs/recipes.md and the example scenes.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/WidgetKind"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "image",
+                  "svg"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "src"
+            ],
+            "properties": {
+              "src": {
+                "$ref": "#/$defs/ImageSource",
+                "description": "The picture of your widget: a screenshot, a design export or an SVG. The engine adds the corner shape, the shadow and the label."
+              },
+              "fit": {
+                "enum": [
+                  "cover",
+                  "contain",
+                  "stretch"
+                ],
+                "default": "cover",
+                "description": "cover: fill and crop. contain: letterbox on `background`. stretch: ignore the aspect ratio."
+              },
+              "background": {
+                "$ref": "#/$defs/HexColor",
+                "description": "Colour behind a contained picture."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "color"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/HexColor",
+                "description": "Fill colour. Default white, or #1c1c1e in dark appearance."
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,10 @@
-name: Playground
+name: Site
 
-# Publishes web/ (the WebAssembly playground, with the prebuilt web/pkg) to
-# GitHub Pages. Enable it once under Settings -> Pages -> Source: GitHub Actions.
+# Publishes web/ to GitHub Pages: the landing page, the WebAssembly
+# playground (web/playground, with the prebuilt web/playground/pkg) and the
+# files for agents (llms.txt, schema/, data/, docs/, examples/). Everything in
+# web/ is committed, so nothing is built here.
+# Enable it once under Settings -> Pages -> Source: GitHub Actions.
 
 on:
   push:
