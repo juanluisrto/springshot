@@ -52,11 +52,24 @@ fn storefronts(first: &str) -> Vec<&str> {
 enum LookupError {
     /// The storefront answered and does not have the app: worth asking another one.
     NoResult(String),
+    /// The API rejected the request for a storefront that is not one of the
+    /// known ones: `--country` is not a storefront code.
+    BadStorefront,
     /// Network trouble, a bad answer: asking elsewhere would not help.
     Other(String),
 }
 
+/// Why one app could not be fetched.
+#[derive(Debug, PartialEq)]
+enum FetchError {
+    /// This app failed; the next one may work.
+    App(String),
+    /// `--country` is not an App Store storefront: every app would fail the same way.
+    Storefront(String),
+}
+
 const APPLE_NOTE: &str = "Apple app: the drawn icon is used (--include-apple fetches it; render then takes it only from --icons-dir)";
+const APPLE_NOT_ON_STORE_NOTE: &str = "Apple app, not on the App Store: the drawn icon is used";
 
 pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
     if !(16..=2048).contains(&args.size) {
@@ -111,8 +124,20 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
             }
         }
     }
+    // Apple apps already reported as skipped, so that naming one twice is one line.
+    let mut noted: Vec<&str> = Vec::new();
     for wanted in &args.apps {
         let Some(app) = catalog::find(wanted) else {
+            if let Some(id) = catalog::engine_drawn(wanted) {
+                // Calendar and Clock: Apple apps the engine draws from the scene's
+                // date and time. They have no catalog entry and nothing to fetch.
+                if !noted.contains(&id) {
+                    noted.push(id);
+                    skipped += 1;
+                    say!("skip  {id:<18} {APPLE_NOT_ON_STORE_NOTE}");
+                }
+                continue;
+            }
             eprintln!("FAIL  {wanted:<18} not in the catalog (try: springshot icons fetch --search \"<name>\" --as {wanted})");
             failed.push(wanted.clone());
             continue;
@@ -121,11 +146,16 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
             continue;
         }
         let q = queries_for(app);
-        if catalog::is_apple(app) && !args.include_apple {
-            if !args.all {
+        // An Apple app is left alone unless --include-apple asks for it, and
+        // one that is not on the App Store cannot be fetched either way:
+        // its drawn icon is the icon. Neither is a failure.
+        if catalog::is_apple(app) && (q.is_empty() || !args.include_apple) {
+            // With --all the line was printed above.
+            if !args.all && !noted.contains(&app.id.as_str()) {
+                noted.push(app.id.as_str());
                 skipped += 1;
                 if q.is_empty() {
-                    say!("skip  {:<18} Apple app, not on the App Store: the drawn icon is used", app.id);
+                    say!("skip  {:<18} {APPLE_NOT_ON_STORE_NOTE}", app.id);
                 } else {
                     say!("skip  {:<18} {APPLE_NOTE}", app.id);
                 }
@@ -155,37 +185,42 @@ pub fn fetch(args: &FetchArgs) -> Result<(), Failure> {
     }
 
     let http = Http::new();
-    let mut done = 0usize;
-    for (i, t) in targets.iter().enumerate() {
+    let (mut done, mut have, mut asked) = (0usize, 0usize, 0usize);
+    for t in &targets {
         let out = dir.join(format!("{}.png", t.id));
         if args.skip_existing && out.is_file() {
             say!("have  {:<18} {}", t.id, out.display());
-            done += 1;
+            have += 1;
             continue;
         }
-        if i > 0 {
+        if asked > 0 {
             // The iTunes API throttles bursts; be a polite sequential client.
             std::thread::sleep(std::time::Duration::from_millis(120));
         }
+        asked += 1;
         match fetch_one(&http, t, &country, args.size, &out) {
             Ok((found, px)) => {
                 done += 1;
                 let from = if found.country == country { String::new() } else { format!("  [storefront {}]", found.country) };
                 say!("ok    {:<18} {} ({})  {px}x{px}{from}  -> {}", t.id, found.name, found.bundle_id, out.display());
             }
-            Err(e) => {
+            Err(FetchError::App(e)) => {
                 eprintln!("FAIL  {:<18} {e}", t.id);
                 failed.push(t.id.clone());
             }
+            // Every app would fail the same way: stop at the first request.
+            Err(FetchError::Storefront(c)) => return Err(Failure::usage(bad_storefront(&c))),
         }
     }
 
     if targets.iter().any(|t| catalog::is_apple_id(&t.id)) && args.as_id.is_none() {
         eprintln!("note: render keeps the drawn icons of Apple apps unless their artwork is in --icons-dir (--icons-dir {})", dir.display());
     }
-    let total = done + failed.len();
+    let total = done + have + failed.len();
     if total > 1 || skipped > 0 {
-        say!("{done} fetched, {} failed, {skipped} skipped; icon cache: {}", failed.len(), dir.display());
+        // Icons that --skip-existing found in place were not fetched: they are counted apart.
+        let had = if args.skip_existing { format!("{have} already there, ") } else { String::new() };
+        say!("{done} fetched, {had}{} failed, {skipped} skipped; icon cache: {}", failed.len(), dir.display());
     }
     if failed.is_empty() {
         Ok(())
@@ -212,23 +247,33 @@ fn valid_id(id: &str) -> bool {
         && !id.starts_with('.')
 }
 
-fn fetch_one(http: &Http, t: &Target, country: &str, size: u32, out: &Path) -> Result<(Found, u32), String> {
+/// The usage error for a `--country` the App Store does not know.
+fn bad_storefront(country: &str) -> String {
+    let hint = match country {
+        "uk" => " (did you mean gb?)",
+        _ => "",
+    };
+    format!("--country {country:?} is not an App Store storefront{hint}; use a two-letter code such as us, gb, es, de, fr, jp. Nothing was fetched")
+}
+
+fn fetch_one(http: &Http, t: &Target, country: &str, size: u32, out: &Path) -> Result<(Found, u32), FetchError> {
     let found = find_in_storefronts(&storefronts(country), &t.queries, |q, c| lookup(http, q, c))?;
     let url = artwork_url(&found.artwork, size);
-    let bytes = http.get(&url).map_err(|e| format!("artwork download failed: {e}"))?;
-    let px = png_size(&bytes).ok_or_else(|| format!("artwork from {url} is not a PNG ({} bytes)", bytes.len()))?;
-    write_atomically(out, &bytes).map_err(|e| format!("{}: {e}", out.display()))?;
+    let bytes = http.get(&url).map_err(|e| FetchError::App(format!("artwork download failed: {e}")))?;
+    let px = png_size(&bytes).ok_or_else(|| FetchError::App(format!("artwork from {url} is not a PNG ({} bytes)", bytes.len())))?;
+    write_atomically(out, &bytes).map_err(|e| FetchError::App(format!("{}: {e}", out.display())))?;
     Ok((found, px.0))
 }
 
 /// Asks each storefront in turn, with every lookup key the app has, and
 /// returns the first hit. The next storefront is only asked when this one
-/// answered "no such app" to every key: a network failure ends the search.
+/// answered "no such app" to every key: a network failure ends the search,
+/// and so does a storefront the API does not know.
 fn find_in_storefronts(
     countries: &[&str],
     queries: &[Query],
     mut lookup: impl FnMut(&Query, &str) -> Result<Found, LookupError>,
-) -> Result<Found, String> {
+) -> Result<Found, FetchError> {
     let mut asked = 0usize;
     let mut what = String::from("no lookup key");
     for (i, country) in countries.iter().enumerate() {
@@ -242,20 +287,21 @@ fn find_in_storefronts(
             match lookup(q, country) {
                 Ok(found) => return Ok(found),
                 Err(LookupError::NoResult(w)) => what = w,
+                Err(LookupError::BadStorefront) => return Err(FetchError::Storefront(country.to_string())),
                 Err(LookupError::Other(e)) => trouble = Some(e),
             }
         }
         if let Some(e) = trouble {
-            return Err(e);
+            return Err(FetchError::App(e));
         }
         if queries.is_empty() {
             break;
         }
         if i + 1 == countries.len() {
-            return Err(format!("no App Store result for {what} in storefronts {}", countries.join(", ")));
+            return Err(FetchError::App(format!("no App Store result for {what} in storefronts {}", countries.join(", "))));
         }
     }
-    Err(what)
+    Err(FetchError::App(what))
 }
 
 /// Pause between two lookups for one app.
@@ -273,9 +319,20 @@ fn lookup(http: &Http, q: &Query, country: &str) -> Result<Found, LookupError> {
             format!("search {term:?}"),
         ),
     };
-    let body = http.get_patiently(&url).map_err(|e| LookupError::Other(format!("lookup failed: {e}")))?;
+    let body = http.get_patiently(&url).map_err(|e| lookup_error(e.status, country, format!("lookup failed: {e}")))?;
     let json: serde_json::Value = serde_json::from_slice(&body).map_err(|e| LookupError::Other(format!("lookup returned bad JSON: {e}")))?;
     found_in(&json, country).ok_or(LookupError::NoResult(what))
+}
+
+/// A failed lookup request. The iTunes API answers HTTP 400 to a country it
+/// has no storefront for (`uk`, `zz`); from a storefront that is known to
+/// exist, a 400 is some other trouble.
+fn lookup_error(status: Option<u16>, country: &str, message: String) -> LookupError {
+    if status == Some(400) && !FALLBACK_STOREFRONTS.contains(&country) {
+        LookupError::BadStorefront
+    } else {
+        LookupError::Other(message)
+    }
 }
 
 /// The app in an iTunes lookup/search answer, if it has one.
@@ -371,7 +428,7 @@ mod tests {
             asked.push(format!("{c}:{}", if matches!(q, Query::Bundle(_)) { "bundle" } else { "id" }));
             if c == "es" { hit(c) } else { miss(q) }
         })
-        .unwrap_or_else(|e| panic!("{e}"));
+        .unwrap_or_else(|e| panic!("{e:?}"));
         assert_eq!(found.country, "es");
         assert_eq!(found.name, "Wallapop");
         // Both keys in the storefront asked for, then the first fallback answers.
@@ -397,7 +454,7 @@ mod tests {
         .err()
         .unwrap();
         assert_eq!(n, 5);
-        assert_eq!(err, "no App Store result for App Store id 1 in storefronts us, es, gb, de, fr");
+        assert_eq!(err, FetchError::App("no App Store result for App Store id 1 in storefronts us, es, gb, de, fr".into()));
 
         // A failed request is not "the app is not there": no tour of the storefronts.
         let mut n = 0;
@@ -407,7 +464,29 @@ mod tests {
         })
         .err()
         .unwrap();
-        assert_eq!((n, err.as_str()), (1, "lookup failed: itunes.apple.com: timeout"));
+        assert_eq!((n, err), (1, FetchError::App("lookup failed: itunes.apple.com: timeout".into())));
+    }
+
+    /// HTTP 400 for a country that is not a known storefront ends the whole
+    /// run: no other storefront is asked, and the message names the flag.
+    #[test]
+    fn a_country_without_a_storefront_stops_the_run() {
+        let queries = [Query::Bundle("net.whatsapp.WhatsApp".into()), Query::StoreId(310633997)];
+        let mut n = 0;
+        let err = find_in_storefronts(&storefronts("uk"), &queries, |_, c| {
+            n += 1;
+            Err(lookup_error(Some(400), c, "lookup failed: HTTP 400 from itunes.apple.com".into()))
+        })
+        .err()
+        .unwrap();
+        assert_eq!((n, &err), (1, &FetchError::Storefront("uk".into())));
+        assert!(bad_storefront("uk").contains("did you mean gb?"), "{}", bad_storefront("uk"));
+        assert!(bad_storefront("zz").contains("--country \"zz\"") && !bad_storefront("zz").contains("did you mean"));
+
+        // A 400 from a storefront that exists is not about the country, and neither is any other status.
+        assert!(matches!(lookup_error(Some(400), "us", "x".into()), LookupError::Other(_)));
+        assert!(matches!(lookup_error(Some(404), "uk", "x".into()), LookupError::Other(_)));
+        assert!(matches!(lookup_error(None, "uk", "x".into()), LookupError::Other(_)));
     }
 
     #[test]

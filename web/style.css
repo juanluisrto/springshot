@@ -282,6 +282,105 @@ select:hover, input[type="text"]:hover, input[type="datetime-local"]:hover { bor
 .switch input:focus-visible + .track { outline: 2px solid var(--fg); outline-offset: 2px; }
 .switch-text { color: var(--muted); }
 
+/* range, colour, grouped controls */
+.label .val {
+  float: right;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.label span.val { color: var(--muted); }
+
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--control-h);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  min-width: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line-strong); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-strong); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--fg);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fg);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.with-swatch { display: flex; gap: 8px; min-width: 0; }
+.with-swatch .seg { flex: 1; min-width: 0; }
+input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 44px;
+  height: var(--control-h);
+  padding: 2px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+input[type="color"][hidden] { display: none; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 3px; }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: 3px; }
+
+.switch:has(input:disabled) { cursor: default; opacity: 0.5; }
+.switch input:disabled { cursor: default; }
+
+.checks { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; min-height: var(--control-h); }
+
+.group { border-top: 1px solid var(--line); padding-top: 10px; }
+.group summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; width: fit-content; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.12s;
+}
+.group[open] summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 12px;
+  margin-top: 10px;
+}
+
+.asset-use {
+  height: 22px;
+  padding: 0 7px;
+  font: 11px var(--mono);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.asset-use:hover { color: var(--fg); border-color: var(--fg); }
+.asset-use[aria-pressed="true"] { color: var(--invert-fg); background: var(--invert-bg); border-color: var(--invert-bg); cursor: default; }
+
 /* dock chips */
 .dock {
   display: flex;
@@ -358,7 +457,7 @@ select:hover, input[type="text"]:hover, input[type="datetime-local"]:hover { bor
 .asset-list:not(:empty) { margin-top: 8px; }
 .asset-list li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
@@ -591,6 +690,8 @@ textarea[aria-invalid="true"] { border-color: var(--danger); }
   .btn.small { height: 32px; padding: 0 12px; }
   .asset-list li { padding: 8px 0; }
   .asset-name { padding: 8px 0; }
+  .asset-use { height: 32px; padding: 0 10px; }
+  .asset-meta { display: none; }
   .top nav a { display: inline-block; padding: 8px 0; }
   .top { padding-top: 4px; padding-bottom: 8px; }
 }

@@ -47,7 +47,8 @@ Module workers and `fetch` need http, not `file://`:
 
 Drives the page in headless Chromium through Playwright (the `playwright`
 package and its Chromium must already be installed): renders every example,
-checks the output pixel size, exercises each control, the validation, the
+checks the output pixel size, exercises each control (it must change only its
+own scene member and the pixels), the validation, the
 exports and the asset picker, fails on any console error, and writes
 screenshots to `out/wasm/`.
 
@@ -68,6 +69,22 @@ Netlify, Cloudflare Pages, S3, nginx). Nothing runs on the server.
 Vercel: set the project's root directory to `web`, framework preset "Other",
 no build command. GitHub Pages: publish the `web` folder (for example with
 `actions/upload-pages-artifact` and `path: web`).
+
+## Quick controls
+
+Each control owns one top-level member of the scene (docs/SCENE.md) and shows
+what the JSON says when the JSON is edited by hand.
+
+| Control | Scene member |
+|---|---|
+| Device, Appearance, Style, Time and date, Frame, Dock | `device`, `appearance`, `style`, `now`, `frame`, `dock` |
+| Wallpaper, Wallpaper blur (0 to 30 pt), Wallpaper dim (0 to 60 %) | `wallpaper` `{preset \| image, blur, dim}`. A bare-string wallpaper becomes an object first; blur 0 removes `blur`; dim is always written (the engine otherwise dims by 0.12 in dark appearance). The "Wallpaper" button on an image asset sets `wallpaper.image`. |
+| Icon size (Regular, Large), Icon theme (Light, Dark, Auto, Tinted) and the tint colour, shown for Tinted | `icons` `{size, appearance, tint}`; the shorthand string becomes an object |
+| Labels | `labels`; disabled with Large icons, which never draw labels |
+| Status bar: Battery, Charging, Percentage, Signal bars, Wi-Fi arcs, Network, 24-hour | `statusBar` `{battery (0..1), charging, showPercentage, signal, wifi, network, hour24}`. A Network text sets `wifi` to 0 (the engine draws it in place of the Wi-Fi glyph); clearing it puts the previous Wi-Fi level back. |
+
+Sliders, the tint colour and the Network text write the scene when released
+or committed, not on every step.
 
 ## How it works
 

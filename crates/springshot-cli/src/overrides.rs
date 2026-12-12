@@ -62,7 +62,7 @@ fn icons(scene: &mut Map<String, Value>, args: &RenderArgs) -> Result<(), Failur
     if args.icons.is_none() && args.icon_size.is_none() && args.tint.is_none() {
         return Ok(());
     }
-    let icons = object_field(scene, "icons", icons_shorthand)?;
+    let icons = object_field(scene, "icons", Some(icons_shorthand))?;
     if let Some(mode) = args.icons {
         icons.insert("appearance".into(), mode.as_str().into());
     }
@@ -85,12 +85,19 @@ fn wallpaper(scene: &mut Map<String, Value>, args: &RenderArgs) -> Result<(), Fa
     if args.wallpaper_blur.is_none() && args.wallpaper_dim.is_none() {
         return Ok(());
     }
-    let wp = object_field(scene, "wallpaper", wallpaper_shorthand)?;
+    // A scene without a wallpaper gets the default one, undimmed. Once there
+    // is a wallpaper object the engine dims it by 12% in dark appearance
+    // unless it says otherwise, so the object made here says `"dim": 0`:
+    // --wallpaper-blur must not darken the default wallpaper as well.
+    let had_none = matches!(scene.get("wallpaper"), None | Some(Value::Null));
+    let wp = object_field(scene, "wallpaper", Some(wallpaper_shorthand))?;
     if let Some(blur) = args.wallpaper_blur {
         wp.insert("blur".into(), number(blur));
     }
     if let Some(dim) = args.wallpaper_dim {
         wp.insert("dim".into(), number(dim));
+    } else if had_none {
+        wp.insert("dim".into(), 0.into());
     }
     Ok(())
 }
@@ -109,7 +116,7 @@ fn status_bar(scene: &mut Map<String, Value>, args: &RenderArgs) -> Result<(), F
     if !any {
         return Ok(());
     }
-    let sb = object_field(scene, "statusBar", |_| None)?;
+    let sb = object_field(scene, "statusBar", None)?;
     if let Some(t) = &args.time {
         sb.insert("time".into(), t.clone().into());
     }
@@ -142,19 +149,23 @@ fn status_bar(scene: &mut Map<String, Value>, args: &RenderArgs) -> Result<(), F
 }
 
 /// The object at `scene[key]`, created when missing or `null`. A bare string
-/// (the scene shorthand) is expanded by `shorthand` first. Anything else is
-/// not something a flag can be merged into.
+/// (the scene shorthand) is expanded by `shorthand` first; `shorthand` is
+/// `None` for a field that has no string form. Anything else is not
+/// something a flag can be merged into.
 fn object_field<'a>(
     scene: &'a mut Map<String, Value>,
     key: &str,
-    shorthand: impl Fn(&str) -> Option<Value>,
+    shorthand: Option<fn(&str) -> Option<Value>>,
 ) -> Result<&'a mut Map<String, Value>, Failure> {
+    let expected = if shorthand.is_some() { "an object or a string" } else { "an object" };
     let slot = scene.entry(key.to_string()).or_insert(Value::Null);
-    let expanded = match &*slot {
-        Value::Null => Some(json!({})),
-        Value::String(s) => Some(shorthand(s).ok_or_else(|| Failure::scene(format!("\"{key}\": {s:?} is not a value the scene format knows")))?),
-        Value::Object(_) => None,
-        other => return Err(Failure::scene(format!("\"{key}\" must be an object, found {}", kind(other)))),
+    let expanded = match (&*slot, shorthand) {
+        (Value::Null, _) => Some(json!({})),
+        (Value::String(s), Some(expand)) => {
+            Some(expand(s).ok_or_else(|| Failure::scene(format!("\"{key}\": {s:?} is not a value the scene format knows")))?)
+        }
+        (Value::Object(_), _) => None,
+        (other, _) => return Err(Failure::scene(format!("\"{key}\" must be {expected}, found {}", kind(other)))),
     };
     if let Some(v) = expanded {
         *slot = v;
@@ -285,7 +296,9 @@ pub fn parse_tint(s: &str) -> Result<String, String> {
     Ok(if h.len() == 3 { format!("#{}", h.chars().flat_map(|c| [c, c]).collect::<String>()) } else { format!("#{h}") })
 }
 
-/// `--time`, `--network`: short status bar text, one line.
+/// `--time`, `--network`: short status bar text, one line. The 12 characters
+/// are a sanity bound, not what fits: that depends on the device, the other
+/// text and the Dynamic Island, and `statusbar::fit_warnings` reports it.
 pub fn parse_label(s: &str) -> Result<String, String> {
     let t = s.trim();
     if t.is_empty() {
@@ -295,7 +308,7 @@ pub fn parse_label(s: &str) -> Result<String, String> {
         return Err("expected one line of plain text".to_string());
     }
     if t.chars().count() > 12 {
-        return Err("too long for the status bar (12 characters at most)".to_string());
+        return Err("too long: at most 12 characters are accepted (a clock time, a network name such as 5G or LTE)".to_string());
     }
     Ok(t.to_string())
 }
@@ -372,7 +385,15 @@ mod tests {
 
     #[test]
     fn wallpaper_flags() {
-        assert_eq!(ok(json!({}), &["--wallpaper-blur", "12"]), json!({ "wallpaper": { "blur": 12 } }));
+        // No wallpaper in the scene: the default one, which is not dimmed, is blurred.
+        // Without "dim": 0 the engine would dim the new object by 12% in dark appearance.
+        assert_eq!(ok(json!({}), &["--wallpaper-blur", "12"]), json!({ "wallpaper": { "blur": 12, "dim": 0 } }));
+        assert_eq!(ok(json!({ "wallpaper": null }), &["--wallpaper-blur", "0"]), json!({ "wallpaper": { "blur": 0, "dim": 0 } }));
+        assert_eq!(ok(json!({}), &["--wallpaper-blur", "12", "--wallpaper-dim", "0.3"]), json!({ "wallpaper": { "blur": 12, "dim": 0.3 } }));
+        assert_eq!(ok(json!({}), &["--wallpaper-dim", "0.3"]), json!({ "wallpaper": { "dim": 0.3 } }));
+        // A wallpaper the scene has keeps its own dimming, also the implicit one of an empty object.
+        assert_eq!(ok(json!({ "wallpaper": {} }), &["--wallpaper-blur", "12"]), json!({ "wallpaper": { "blur": 12 } }));
+        assert_eq!(ok(json!({ "wallpaper": "midnight" }), &["--wallpaper-blur", "12"]), json!({ "wallpaper": { "preset": "midnight", "blur": 12 } }));
         assert_eq!(
             ok(json!({ "wallpaper": { "image": "a.jpg", "blur": 8, "dim": 0.15 } }), &["--wallpaper-blur", "0"]),
             json!({ "wallpaper": { "image": "a.jpg", "blur": 0, "dim": 0.15 } })
@@ -391,6 +412,11 @@ mod tests {
         assert_eq!(ok(json!({ "wallpaper": { "image": "a.jpg", "blur": 8 } }), &["--wallpaper", "#204060"]), json!({ "wallpaper": { "color": "#204060" } }));
         let f = merged(json!({ "wallpaper": 7 }), &["--wallpaper-blur", "3"]).unwrap_err();
         assert_eq!(f.code, 3, "{}", f.message);
+        assert_eq!(f.message, "\"wallpaper\" must be an object or a string, found a number");
+        let f = merged(json!({ "icons": [] }), &["--icons", "dark"]).unwrap_err();
+        assert_eq!((f.code, f.message.as_str()), (3, "\"icons\" must be an object or a string, found an array"));
+        let f = merged(json!({ "icons": "sepia" }), &["--icons", "dark"]).unwrap_err();
+        assert_eq!(f.code, 3, "{}", f.message);
     }
 
     #[test]
@@ -406,7 +432,9 @@ mod tests {
         );
         assert_eq!(ok(json!({ "statusBar": null }), &["--signal", "0"]), json!({ "statusBar": { "signal": 0 } }));
         let f = merged(json!({ "statusBar": [] }), &["--signal", "0"]).unwrap_err();
-        assert_eq!(f.code, 3, "{}", f.message);
+        assert_eq!((f.code, f.message.as_str()), (3, "\"statusBar\" must be an object, found an array"));
+        let f = merged(json!({ "statusBar": "full" }), &["--signal", "0"]).unwrap_err();
+        assert_eq!((f.code, f.message.as_str()), (3, "\"statusBar\" must be an object, found a string"));
     }
 
     #[test]

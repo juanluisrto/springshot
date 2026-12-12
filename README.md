@@ -43,6 +43,13 @@ are the half-size previews; the full-resolution PNGs are next to them in
 <td align="center"><a href="examples/home-custom.json"><img src="docs/gallery/home-custom.webp" alt="Custom app icon and image widgets"></a><br><b>home-custom</b><br>Bring your own: an app with its own icon file, widgets from an SVG and a JPEG.</td>
 <td align="center"><a href="examples/home-planner.json"><img src="docs/gallery/home-planner.webp" alt="Countdown, ring, list and text widgets"></a><br><b>home-planner</b><br>The other generic widgets (<code>countdown</code>, <code>ring</code>, <code>list</code>, <code>text</code>) on <code>iphone-air</code>, rounded corners.</td>
 </tr>
+<tr>
+<td align="center"><a href="examples/home-large-icons.json"><img src="docs/gallery/home-large-icons.webp" alt="Large icons without labels"></a><br><b>home-large-icons</b><br><code>"icons": {"size": "large"}</code>: bigger icons, no labels, a widget on the same grid.</td>
+<td align="center"><a href="examples/home-dark-icons.json"><img src="docs/gallery/home-dark-icons.webp" alt="Dark icons"></a><br><b>home-dark-icons</b><br><code>"icons": {"appearance": "dark"}</code>: the dark variant of every icon, dark appearance.</td>
+<td align="center"><a href="examples/home-tinted.json"><img src="docs/gallery/home-tinted.webp" alt="Tinted icons"></a><br><b>home-tinted</b><br><code>"icons": {"appearance": "tinted"}</code>: every icon in one tint colour on dark tiles.</td>
+<td></td>
+<td></td>
+</tr>
 </table>
 
 ## Quick start
@@ -79,6 +86,81 @@ echo '{"items":["phone","safari","mail"],"dock":["messages"]}' | springshot rend
 
 All commands, flags and exit codes are in [docs/CLI.md](docs/CLI.md).
 
+## Controlling the look
+
+Everything below can be written in the scene or passed to `render` as a
+flag. A flag changes only its own field and wins over the scene. The same
+controls are in the [playground](#playground).
+
+**Wallpaper: your image, blurred and dimmed.** `blur` is a Gaussian blur in
+points, like the Blur option in the iOS wallpaper editor; `dim` is a black
+overlay from 0 to 1.
+
+```json
+{ "wallpaper": { "image": "photo.jpg", "blur": 12, "dim": 0.2 } }
+```
+
+```sh
+springshot render examples/home-classic.json -o photo.png \
+    --wallpaper examples/assets/oeschinen-lake.jpg --wallpaper-blur 12 --wallpaper-dim 0.2
+```
+
+**Icon size.** `regular` is the normal grid with a label under every icon;
+`large` draws bigger icons and no labels, as in the iOS "Customize" sheet.
+`"labels": false` hides the labels at the regular size.
+
+```json
+{ "icons": { "size": "large" } }
+```
+
+```sh
+springshot render examples/home-classic.json -o large.png --icon-size large
+springshot render examples/home-classic.json -o bare.png --no-labels
+```
+
+**Icon theme.** `light` (default), `dark`, `tinted` with a `tint` colour, or
+`auto`, which follows the scene's `appearance`. The two settings are
+separate, as on iOS: `icons.appearance` picks the icon artwork, the scene's
+`appearance` (`light` / `dark`) is what the widgets, the dock and the other
+glass are drawn in.
+
+```json
+{ "appearance": "dark", "icons": { "appearance": "tinted", "tint": "#ff9500" } }
+```
+
+```sh
+springshot render examples/home-classic.json -o dark-icons.png --icons dark
+springshot render examples/home-classic.json -o tinted.png --tint ff9500     # implies --icons tinted
+springshot render examples/home-classic.json -o all-dark.png \
+    --appearance dark --icons auto --wallpaper midnight
+```
+
+**Status bar.** The time comes from `now` unless `time` gives the text
+directly. `battery` is 0 to 1 in the scene (the flag also takes a
+percentage); 20% or less is drawn red. `network` replaces the Wi-Fi symbol.
+
+```json
+{
+  "statusBar": {
+    "time": "12:30", "hour24": false,
+    "battery": 0.35, "charging": true, "showPercentage": true,
+    "signal": 3, "wifi": 2
+  }
+}
+```
+
+```sh
+springshot render examples/home-classic.json -o status.png \
+    --time 12:30 --battery 35 --charging --battery-percentage --signal 3 --wifi 2
+
+# on cellular in the evening, 24-hour clock, low battery
+springshot render examples/home-classic.json -o 5g.png \
+    --now 2026-06-09T21:41 --hour24 --network 5G --battery 15
+```
+
+Every field is described in [docs/SCENE.md](docs/SCENE.md), every flag in
+[docs/CLI.md](docs/CLI.md).
+
 ## A scene
 
 A scene is one Home Screen page. Every field is optional; apps are named by
@@ -103,8 +185,8 @@ icons fill the cells beside them. An item can pin itself with
 item; an unknown app or a missing image is drawn as a placeholder and
 reported as a warning.
 
-The full schema (status bar, page dots, badges, labels, frame, rounded
-corners, the Rust API) is in [docs/SCENE.md](docs/SCENE.md).
+The full schema (status bar, icon size and theme, page dots, badges, labels,
+frame, rounded corners, the Rust API) is in [docs/SCENE.md](docs/SCENE.md).
 
 ## Widgets
 
@@ -172,7 +254,9 @@ springshot list apps --json
 
 Apps are matched by id, alias or name, case-insensitively: `"app-store"`,
 `"App Store"` and `"appstore"` are the same app. The drawn icons are
-recognisable, not exact.
+hand-drawn approximations: recognisable, not exact. Each also has a dark
+variant, used by the dark and tinted icon themes
+([Controlling the look](#controlling-the-look)).
 
 **Real App Store artwork.** When you want the genuine icon, fetch it once:
 
@@ -220,8 +304,7 @@ The wallpaper is a preset, a colour, a gradient or your own image. One of:
 * **Your own image**: PNG, JPEG, WebP or SVG, resolved relative to the scene
   file, scaled to fill the screen and centred.
 * **`blur`**: a Gaussian blur of the wallpaper, in points, like the Blur
-  option in the iOS wallpaper editor. Values under about 8 currently look
-  blocky; 8 and above are smooth.
+  option in the iOS wallpaper editor.
 * **`dim`**: a black overlay from 0 to 1, to push a busy photo back behind
   the icons.
 
@@ -230,7 +313,8 @@ status bar colours adapt to the wallpaper underneath (dark text on a very
 light wallpaper), and can be forced with `labelColor` and `statusBar.color`.
 
 From the command line, `--wallpaper <preset|#hex|image file>` replaces the
-scene's wallpaper. `blur` and `dim` have no flags; set them in the scene.
+scene's wallpaper, and `--wallpaper-blur <points>` and
+`--wallpaper-dim <0..1>` set `blur` and `dim`.
 [`examples/home-photo.json`](examples/home-photo.json) is a complete example.
 
 ## Devices, appearance and styles
@@ -243,7 +327,8 @@ scene's wallpaper. `blur` and `dim` have no flags; set them in the scene.
 | `frame` | `false`, `true`, or a colour: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, `#hex` | `false` |
 
 Each is a scene field and a `render` flag (`--device`, `--appearance`,
-`--style`, `--frame`). `springshot list devices` prints point and pixel
+`--style`, `--frame`). `appearance` does not change the app icons; that is
+`icons.appearance` ([Controlling the look](#controlling-the-look)). `springshot list devices` prints point and pixel
 sizes. Output is always at 3x.
 
 Without a frame the output is the bare screen, a plain rectangle like a real
@@ -278,13 +363,21 @@ Emoji do not render: there is no colour emoji font in the pipeline.
 
 [`web/`](web) is a static page that runs the same engine in the browser,
 compiled to WebAssembly: a scene editor on the left, the rendered phone on
-the right, with quick controls for device, wallpaper, appearance and style.
-The built module is committed, so serving the directory is enough:
+the right, with quick controls for device, wallpaper (blur and dim
+included), appearance, style, icon size and theme, labels, frame and the
+status bar. The built module is committed, so serving the directory is
+enough:
 
 ```sh
 python3 -m http.server 8000 --directory web
 # open http://localhost:8000
 ```
+
+The workflow in
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes
+`web/` to GitHub Pages on every push to `main` that touches it. It does
+nothing until Pages is enabled for the repository: Settings -> Pages ->
+Source: "GitHub Actions".
 
 To rebuild it after changing the engine, an icon or an example:
 
@@ -350,9 +443,6 @@ What exists today is one Home Screen page on an iPhone. Not done yet:
 * **More widgets**, and a written reference for widget parameters (today the
   examples are the documentation).
 * Folders, the App Library, iPad and landscape.
-* Dark and tinted icon variants in the engine (dark variants are drawn for
-  many icons but not used yet).
-* Smooth wallpaper blur at small radii.
 
 ## Licence and trademarks
 
@@ -362,10 +452,17 @@ Font License 1.1, and the brand glyph geometry of many third-party icons
 comes from [Simple Icons](https://github.com/simple-icons/simple-icons)
 (CC0).
 
-The app icons in this repository depict trademarks of their respective
-owners. They were drawn so that mock-ups are recognisable; they are not
-covered by the Apache licence and no right to those marks is granted. Check
-the owner's brand guidelines before you publish an image that shows them.
+The app icons in this repository are hand-drawn approximations of logos
+that are trademarks of their respective companies and of Apple. They are
+included for mock-up purposes, so that a rendered Home Screen is
+recognisable; they are not covered by the Apache licence and no right to
+those marks is granted. Check the owner's brand guidelines before you
+publish an image that shows them.
+
+Real App Store artwork is not in this repository. `springshot icons fetch`
+downloads it to a cache on your own machine, and it is never committed or
+bundled.
+
 Apple, iPhone, iOS and the names of Apple's apps are trademarks of Apple
 Inc. springshot is not affiliated with or endorsed by Apple or by any app
 publisher.

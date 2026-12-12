@@ -424,12 +424,168 @@ fn cached_artwork_does_not_replace_apple_icons() {
 #[test]
 fn fetch_skips_apple_apps() {
     let dir = out_dir().join("fetch-apple");
-    let out = bin().args(["icons", "fetch", "mail", "music", "--dir"]).arg(&dir).output().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    // The Apple apps of examples/home-classic.json, as one would name them
+    // (twice, in one case). Calendar and Clock are drawn by the engine and
+    // have no catalog entry.
+    let out = bin().args(["icons", "fetch", "mail", "music", "calendar", "clock", "Calendar", "--dir"]).arg(&dir).output().unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
-    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
-    // Mail is on the App Store and could be fetched; Music is not there at all. Neither is downloaded.
+    assert_eq!(out.status.code(), Some(0), "{stdout}\n{}", stderr(&out));
+    assert!(!stderr(&out).contains("FAIL"), "{}", stderr(&out));
+    // Mail is on the App Store and could be fetched; the others are not there at all. None is downloaded.
     assert!(stdout.lines().any(|l| l.starts_with("skip") && l.contains("mail") && l.contains("--include-apple")), "{stdout}\n{}", stderr(&out));
-    assert!(stdout.lines().any(|l| l.starts_with("skip") && l.contains("music")), "{stdout}\n{}", stderr(&out));
-    assert!(!dir.join("mail.png").exists());
+    for id in ["music", "calendar", "clock"] {
+        let lines: Vec<&str> = stdout.lines().filter(|l| l.starts_with("skip") && l.split_whitespace().nth(1) == Some(id)).collect();
+        assert_eq!(lines.len(), 1, "one skip line for {id}:\n{stdout}\n{}", stderr(&out));
+        assert!(lines[0].contains("not on the App Store") && !lines[0].contains("--include-apple"), "{}", lines[0]);
+    }
+    assert!(!dir.exists(), "nothing to save, yet {} was created", dir.display());
+    assert!(stdout.contains("0 fetched, 0 failed, 4 skipped"), "{stdout}");
+
+    // --include-apple cannot fetch what is not on the App Store either: still a skip, not a failure.
+    let out = bin().args(["icons", "fetch", "music", "clock", "--include-apple", "--dir"]).arg(&dir).output().unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert_eq!(out.status.code(), Some(0), "{stdout}\n{}", stderr(&out));
     assert!(stdout.contains("0 fetched, 0 failed, 2 skipped"), "{stdout}");
+
+    // An id nobody knows is still a failure, with the hint.
+    let out = bin().args(["icons", "fetch", "no-such-app-anywhere", "--dir"]).arg(&dir).output().unwrap();
+    assert_eq!(out.status.code(), Some(1), "{}", stderr(&out));
+    assert!(stderr(&out).contains("not in the catalog"), "{}", stderr(&out));
+}
+
+/// With every icon in place, `--all --skip-existing` asks the network for
+/// nothing and does not count what was already there as fetched.
+#[test]
+fn fetch_counts_existing_icons_apart() {
+    let dir = out_dir().join("fetch-have");
+    std::fs::create_dir_all(&dir).unwrap();
+    let out = bin().args(["list", "apps", "--json"]).output().unwrap();
+    let apps: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    for app in apps.as_array().unwrap() {
+        std::fs::write(dir.join(format!("{}.png", app["id"].as_str().unwrap())), b"stand-in").unwrap();
+    }
+    let out = bin().args(["icons", "fetch", "--all", "calendar", "--skip-existing", "--dir"]).arg(&dir).output().unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert_eq!(out.status.code(), Some(0), "{stdout}\n{}", stderr(&out));
+    let have = stdout.lines().filter(|l| l.starts_with("have")).count();
+    let skip = stdout.lines().filter(|l| l.starts_with("skip")).count();
+    assert!(have > 10 && skip > 10, "{stdout}");
+    assert!(!stdout.lines().any(|l| l.starts_with("ok")), "{stdout}");
+    assert!(stdout.contains(&format!("0 fetched, {have} already there, 0 failed, {skip} skipped")), "{stdout}");
+    assert!(stdout.lines().any(|l| l.starts_with("skip") && l.split_whitespace().nth(1) == Some("calendar")), "{stdout}");
+}
+
+/// Renders `scene` (JSON text) from stdin with `flags`; returns the process output.
+fn render_stdin(scene: &str, flags: &[&str], png: &Path) -> Output {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut child =
+        bin().args(["render", "-"]).args(flags).arg("-o").arg(png).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run springshot");
+    child.stdin.take().unwrap().write_all(scene.as_bytes()).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+/// `--wallpaper-blur` changes the blur and nothing else: on a scene without a
+/// wallpaper, `--wallpaper-blur 0` is the same picture, in dark appearance
+/// too (where the engine dims a wallpaper object by default).
+#[test]
+fn wallpaper_blur_does_not_dim_the_default_wallpaper() {
+    let dir = out_dir().join("blur-no-dim");
+    for (name, scene, flags) in [
+        ("dark", r#"{"appearance":"dark","items":["phone","mail"],"dock":["safari"]}"#, &[][..]),
+        ("dark-null", r#"{"appearance":"dark","wallpaper":null,"items":["phone","mail"]}"#, &[]),
+        ("dark-flag", r#"{"items":["phone","mail"]}"#, &["--appearance", "dark"]),
+        ("light", r#"{"items":["phone","mail"],"dock":["safari"]}"#, &[]),
+    ] {
+        let plain = dir.join(format!("{name}.png"));
+        let out = render_stdin(scene, flags, &plain);
+        assert!(out.status.success(), "{name}: {}", stderr(&out));
+
+        let sharp = dir.join(format!("{name}-blur0.png"));
+        let out = render_stdin(scene, &[flags, &["--wallpaper-blur", "0"]].concat(), &sharp);
+        assert!(out.status.success() && stderr(&out).is_empty(), "{name}: {}", stderr(&out));
+        assert_eq!(std::fs::read(&plain).unwrap(), std::fs::read(&sharp).unwrap(), "{name}: --wallpaper-blur 0 changed the picture");
+
+        // A real blur moves pixels, but leaves the wallpaper as bright as it was.
+        let soft = dir.join(format!("{name}-blur20.png"));
+        let out = render_stdin(scene, &[flags, &["--wallpaper-blur", "20"]].concat(), &soft);
+        assert!(out.status.success() && stderr(&out).is_empty(), "{name}: {}", stderr(&out));
+        let mean = |p: &Path| {
+            let pm = pixels(p);
+            pm.data().chunks_exact(4).map(|c| c[0] as f64 + c[1] as f64 + c[2] as f64).sum::<f64>() / (3.0 * 255.0 * (pm.width() * pm.height()) as f64)
+        };
+        let (a, b) = (mean(&plain), mean(&soft));
+        assert!((a - b).abs() < 0.004, "{name}: mean brightness went from {a:.4} to {b:.4} with --wallpaper-blur 20");
+    }
+}
+
+/// A network name or time that is drawn over the Dynamic Island (or over the
+/// rest of the status bar) is reported; the render still succeeds.
+#[test]
+fn status_bar_text_that_does_not_fit_is_a_warning() {
+    let scene = repo().join("examples/home-classic.json");
+    let png = out_dir().join("statusbar-fit.png");
+    let run = |flags: &[&str]| {
+        let out = bin().arg("render").arg(&scene).args(flags).arg("-o").arg(&png).output().unwrap();
+        assert_eq!(out.status.code(), Some(0), "{flags:?}: {}", stderr(&out));
+        stderr(&out)
+    };
+    // What fits says nothing.
+    for flags in [
+        &["--network", "5G", "--frame"][..],
+        &["--network", "LTE", "--frame"],
+        &["--network", "5G+", "--frame=silver"],
+        &["--network", "Verizon"],
+        &["--network", "T-Mobile 5G+"],
+        &["--network", "T-Mobile 5G+", "--wifi", "2", "--frame"],
+        &["--time", "12:59", "--frame"],
+        &["--time", "9:41 AM", "--network", "5G", "--frame"],
+    ] {
+        let err = run(flags);
+        assert!(err.is_empty(), "{flags:?}: {err}");
+    }
+    for (flags, needle) in [
+        (&["--network", "5G UW", "--frame"][..], "the signal bars are drawn under the island"),
+        (&["--network", "Verizon", "--frame"], "the signal bars are drawn under the island"),
+        (&["--network", "T-Mobile 5G+", "--frame"], "the signal bars and part of the name are drawn under the island"),
+        (&["--time", "WWWWWWWWWWWW", "--frame"], "left of the Dynamic Island"),
+        (&["--time", "WWWWWWWWWWWW", "--network", "WWWWWWWWWWWW"], "do not fit side by side"),
+    ] {
+        let err = run(flags);
+        let lines: Vec<&str> = err.lines().collect();
+        assert_eq!(lines.len(), 1, "{flags:?}: {err}");
+        assert!(lines[0].starts_with("warning: status bar: ") && lines[0].contains(needle) && lines[0].contains(flags[1]), "{flags:?}: {err}");
+    }
+    // The same from the scene file, without any flag.
+    let out = render_stdin(r#"{"frame":true,"statusBar":{"network":"Verizon","wifi":0},"items":["phone"]}"#, &[], &png);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    assert!(stderr(&out).contains("warning: status bar: the network name \"Verizon\""), "{}", stderr(&out));
+}
+
+/// A scene the engine rejects is reported with the line of the user's file,
+/// not a column of the CLI's one-line copy; with or without override flags.
+#[test]
+fn scene_errors_name_the_line_in_the_file() {
+    let dir = out_dir().join("positions");
+    std::fs::create_dir_all(&dir).unwrap();
+    let scene = dir.join("sepia.json");
+    std::fs::write(&scene, "{\n  \"items\": [\"phone\"],\n\n  \"icons\": \"sepia\",\n  \"dock\": []\n}\n").unwrap();
+    let png = dir.join("never.png");
+    for flags in [&[][..], &["--battery", "35", "--wallpaper-blur", "4"]] {
+        let out = bin().arg("render").arg(&scene).args(flags).arg("-o").arg(&png).output().unwrap();
+        assert_eq!(out.status.code(), Some(3), "{flags:?}: {}", stderr(&out));
+        assert!(stderr(&out).contains("sepia") && stderr(&out).contains(" at line 4 column "), "{flags:?}: {}", stderr(&out));
+    }
+    // A flag that has to merge into the bad value says what is wrong with it (no position: the CLI found it).
+    let out = bin().arg("render").arg(&scene).args(["--icons", "dark"]).arg("-o").arg(&png).output().unwrap();
+    assert_eq!(out.status.code(), Some(3), "{}", stderr(&out));
+    assert!(stderr(&out).contains("\"icons\": \"sepia\" is not a value the scene format knows"), "{}", stderr(&out));
+    assert!(!png.exists());
+
+    // A field of the wrong type, met by a flag: both accepted forms are named.
+    let out = render_stdin(r#"{"icons":7}"#, &["--icons", "dark"], &png);
+    assert_eq!(out.status.code(), Some(3), "{}", stderr(&out));
+    assert!(stderr(&out).contains("\"icons\" must be an object or a string, found a number"), "{}", stderr(&out));
+    assert!(!png.exists());
 }

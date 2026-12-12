@@ -53,6 +53,19 @@ const el = {
   wallpaper: $("wallpaper"),
   now: $("now"),
   frame: $("frame"),
+  wallBlur: $("wall-blur"),
+  wallBlurVal: $("wall-blur-val"),
+  wallDim: $("wall-dim"),
+  wallDimVal: $("wall-dim-val"),
+  labels: $("labels"),
+  labelsText: $("labels-text"),
+  iconTint: $("icon-tint"),
+  battery: $("battery"),
+  batteryVal: $("battery-val"),
+  charging: $("charging"),
+  showPercentage: $("show-percentage"),
+  network: $("network"),
+  hour24: $("hour24"),
   dockChips: $("dock-chips"),
   dockAdd: $("dock-add"),
   apps: $("apps"),
@@ -97,6 +110,7 @@ const state = {
   svgWaiters: new Map(),
   splicing: false, // a quick control is editing the text: mutate() handles the change itself
   frameValue: null, // the scene's frame colour, kept while the Frame switch is off
+  wifiValue: null, // the Wi-Fi level a Network text replaced, put back when the text is cleared
 };
 
 // Read by web/test/smoke.mjs.
@@ -943,13 +957,64 @@ function selectValue(select, value, label) {
 function wallpaperKey(w) {
   if (w === undefined || w === null) return ["", "Default"];
   if (typeof w === "string") return w.startsWith("#") ? ["custom", `Colour ${w}`] : [`preset:${w}`, titleCase(w)];
-  if (typeof w === "object") {
+  if (typeof w === "object" && !Array.isArray(w)) {
     if (typeof w.image === "string") return [`image:${w.image}`, w.image];
     if (typeof w.preset === "string") return [`preset:${w.preset}`, titleCase(w.preset)];
     if (w.gradient) return ["custom", "Custom gradient"];
     if (typeof w.color === "string") return ["custom", `Colour ${w.color}`];
+    return ["", "Default"]; // Only dim and/or blur: the default wallpaper.
   }
   return ["custom", "Custom"];
+}
+
+/** The scene's wallpaper as an object: a bare string is shorthand for a preset or a colour. */
+function wallpaperObject(w) {
+  if (typeof w === "string") return w.startsWith("#") ? { color: w } : { preset: w };
+  return w && typeof w === "object" && !Array.isArray(w) ? { ...w } : {};
+}
+
+/** Points the wallpaper at a preset or an image, keeping its dim and blur. */
+function setWallpaperSource(s, kind, value) {
+  const old = wallpaperObject(s.wallpaper);
+  const kept = {};
+  for (const k of ["dim", "blur"]) if (k in old) kept[k] = old[k];
+  if (kind) s.wallpaper = { [kind]: value, ...kept };
+  else if (Object.keys(kept).length) s.wallpaper = kept;
+  else delete s.wallpaper;
+}
+
+const ICON_SIZES = { regular: "regular", small: "regular", large: "large" };
+const DEFAULT_TINT = "#4f8cff";
+
+/** The scene's `icons` as an object holding only what it sets: a bare string is shorthand. */
+function iconsObject(icons) {
+  if (typeof icons === "string") {
+    if (icons in ICON_SIZES) return { size: icons };
+    if (icons.startsWith("#")) return { appearance: "tinted", tint: icons };
+    return { appearance: icons };
+  }
+  return icons && typeof icons === "object" && !Array.isArray(icons) ? { ...icons } : {};
+}
+
+/** #rgb or #rrggbb as the #rrggbb a colour input takes, or "" for anything else. */
+function hex6(colour) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(typeof colour === "string" ? colour.trim() : "");
+  if (!m) return "";
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+  return "#" + h.toLowerCase();
+}
+
+const statusBarObject = (sb) => (sb && typeof sb === "object" && !Array.isArray(sb) ? { ...sb } : {});
+const clampInt = (v, lo, hi, fallback) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : fallback);
+const setRadio = (name, value) => {
+  for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === String(value);
+};
+
+/** Slider readouts follow the slider while it moves; the scene is written when it is released. */
+function showReadouts() {
+  el.wallBlurVal.textContent = `${Number(el.wallBlur.value)} pt`;
+  el.wallDimVal.textContent = `${Math.round(Number(el.wallDim.value) * 100)}%`;
+  el.batteryVal.textContent = `${Number(el.battery.value)}%`;
 }
 
 function dockLabel(item) {
@@ -978,6 +1043,43 @@ function syncControls(scene) {
   const now = typeof scene.now === "string" && scene.now.length >= 16 ? scene.now.slice(0, 16) : DEFAULT_NOW;
   if (document.activeElement !== el.now) el.now.value = now;
 
+  const wall = wallpaperObject(scene.wallpaper);
+  const pictured = typeof wall.image === "string" || typeof wall.preset === "string";
+  if (document.activeElement !== el.wallBlur || !el.wallBlur.matches(":active")) {
+    el.wallBlur.value = String(typeof wall.blur === "number" ? Math.min(30, Math.max(0, wall.blur)) : 0);
+  }
+  if (document.activeElement !== el.wallDim || !el.wallDim.matches(":active")) {
+    // The engine dims an image or preset by 0.12 in dark appearance unless told otherwise.
+    const dim = typeof wall.dim === "number" ? wall.dim : appearance === "dark" && pictured ? 0.12 : 0;
+    el.wallDim.value = String(Math.min(0.6, Math.max(0, dim)));
+  }
+
+  const icons = iconsObject(scene.icons);
+  const large = ICON_SIZES[icons.size] === "large";
+  setRadio("icon-size", large ? "large" : "regular");
+  const theme = ICON_LOOKS.includes(icons.appearance) ? icons.appearance : "light";
+  setRadio("icon-theme", theme);
+  el.iconTint.hidden = theme !== "tinted";
+  if (document.activeElement !== el.iconTint) el.iconTint.value = hex6(icons.tint) || DEFAULT_TINT;
+
+  // Large icons never draw labels, whatever `labels` says.
+  el.labels.checked = scene.labels !== false && !large;
+  el.labels.disabled = large;
+  el.labelsText.textContent = large ? "Off with Large" : "App names";
+  el.labels.title = large ? "Large icons mode never draws labels" : "";
+
+  const sb = statusBarObject(scene.statusBar);
+  if (document.activeElement !== el.battery || !el.battery.matches(":active")) {
+    el.battery.value = String(typeof sb.battery === "number" ? Math.round(Math.min(1, Math.max(0, sb.battery)) * 100) : 100);
+  }
+  el.charging.checked = sb.charging === true;
+  el.showPercentage.checked = sb.showPercentage === true;
+  setRadio("signal", clampInt(sb.signal, 0, 4, 4));
+  setRadio("wifi", clampInt(sb.wifi, 0, 3, 3));
+  if (document.activeElement !== el.network) el.network.value = typeof sb.network === "string" ? sb.network : "";
+  el.hour24.checked = sb.hour24 === true;
+  showReadouts();
+
   el.frame.checked = scene.frame !== undefined && scene.frame !== false && scene.frame !== null;
   // Remember a frame colour so that switching the frame off and on keeps it.
   if (typeof scene.frame === "string" && scene.frame) state.frameValue = scene.frame;
@@ -1004,6 +1106,14 @@ function syncControls(scene) {
   );
   el.dockAdd.disabled = dock.length >= DOCK_MAX;
   el.dockAdd.placeholder = dock.length >= DOCK_MAX ? "Dock is full" : "Add app";
+
+  for (const b of el.assetList.querySelectorAll(".asset-use")) {
+    const name = b.dataset.asset;
+    const current = wall.image === name;
+    b.disabled = false;
+    b.setAttribute("aria-pressed", String(current));
+    b.title = current ? `${name} is the wallpaper` : `Use ${name} as the wallpaper`;
+  }
 }
 
 el.device.addEventListener("change", () => mutate((s) => (s.device = el.device.value)));
@@ -1011,14 +1121,87 @@ el.device.addEventListener("change", () => mutate((s) => (s.device = el.device.v
 el.wallpaper.addEventListener("change", () => {
   const v = el.wallpaper.value;
   if (v === "custom") return;
+  const at = v.indexOf(":");
+  mutate((s) => (v === "" ? setWallpaperSource(s, "") : setWallpaperSource(s, v.slice(0, at), v.slice(at + 1))));
+});
+
+for (const range of [el.wallBlur, el.wallDim, el.battery]) range.addEventListener("input", showReadouts);
+
+el.wallBlur.addEventListener("change", () =>
   mutate((s) => {
-    if (v === "") return void delete s.wallpaper;
-    const old = s.wallpaper && typeof s.wallpaper === "object" ? s.wallpaper : {};
-    const kept = {};
-    for (const k of ["dim", "blur"]) if (k in old) kept[k] = old[k];
-    const at = v.indexOf(":");
-    s.wallpaper = { [v.slice(0, at)]: v.slice(at + 1), ...kept };
+    const w = wallpaperObject(s.wallpaper);
+    const blur = Number(el.wallBlur.value);
+    if (blur > 0) w.blur = blur;
+    else delete w.blur;
+    if (Object.keys(w).length) s.wallpaper = w;
+    else delete s.wallpaper;
+  }),
+);
+
+el.wallDim.addEventListener("change", () =>
+  mutate((s) => {
+    // Always written, 0 included: without it the engine picks its own dim in dark appearance.
+    s.wallpaper = { ...wallpaperObject(s.wallpaper), dim: Math.round(Number(el.wallDim.value) * 100) / 100 };
+  }),
+);
+
+for (const r of document.querySelectorAll('input[name="icon-size"]')) {
+  r.addEventListener("change", () => r.checked && mutate((s) => (s.icons = { ...iconsObject(s.icons), size: r.value })));
+}
+
+for (const r of document.querySelectorAll('input[name="icon-theme"]')) {
+  r.addEventListener("change", () => {
+    if (!r.checked) return;
+    mutate((s) => {
+      const icons = { ...iconsObject(s.icons), appearance: r.value };
+      if (r.value === "tinted" && !hex6(icons.tint)) icons.tint = el.iconTint.value || DEFAULT_TINT;
+      s.icons = icons;
+    });
   });
+}
+
+el.iconTint.addEventListener("change", () =>
+  mutate((s) => (s.icons = { ...iconsObject(s.icons), appearance: "tinted", tint: el.iconTint.value })),
+);
+
+el.labels.addEventListener("change", () => mutate((s) => (s.labels = el.labels.checked)));
+
+const setStatusBar = (change) =>
+  mutate((s) => {
+    const sb = statusBarObject(s.statusBar);
+    change(sb);
+    s.statusBar = sb;
+  });
+
+el.battery.addEventListener("change", () => setStatusBar((sb) => (sb.battery = Number(el.battery.value) / 100)));
+el.charging.addEventListener("change", () => setStatusBar((sb) => (sb.charging = el.charging.checked)));
+el.showPercentage.addEventListener("change", () => setStatusBar((sb) => (sb.showPercentage = el.showPercentage.checked)));
+el.hour24.addEventListener("change", () => setStatusBar((sb) => (sb.hour24 = el.hour24.checked)));
+
+for (const name of ["signal", "wifi"]) {
+  for (const r of document.querySelectorAll(`input[name="${name}"]`)) {
+    r.addEventListener("change", () => r.checked && setStatusBar((sb) => (sb[name] = Number(r.value))));
+  }
+}
+
+el.network.addEventListener("change", () => {
+  const text = el.network.value.trim();
+  setStatusBar((sb) => {
+    if (text) {
+      // The engine draws the text in place of the Wi-Fi glyph, so only when wifi is 0.
+      const wifi = clampInt(sb.wifi, 0, 3, 3);
+      if (wifi > 0) state.wifiValue = wifi;
+      sb.network = text;
+      sb.wifi = 0;
+    } else {
+      delete sb.network;
+      if (sb.wifi === 0 && state.wifiValue) sb.wifi = state.wifiValue;
+      state.wifiValue = null;
+    }
+  });
+});
+el.network.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") el.network.blur();
 });
 
 for (const name of ["appearance", "style"]) {
@@ -1100,6 +1283,7 @@ function loadExample(name) {
   const example = EXAMPLES.find((e) => e.name === name) || STARTER;
   state.example = example.name;
   state.frameValue = null;
+  state.wifiValue = null;
   el.example.value = example.name;
   useExampleAssets(example);
   el.scene.value = example.scene;
@@ -1188,7 +1372,23 @@ function renderAssetList() {
     x.title = x.ariaLabel = `Remove ${name}`;
     x.addEventListener("click", () => removeAsset(name));
 
-    li.append(thumb, label, meta, x);
+    let use = document.createElement("span");
+    if (a.kind === "image") {
+      const current = state.parsed && wallpaperObject(state.parsed.wallpaper).image === name;
+      use = document.createElement("button");
+      use.type = "button";
+      use.className = "asset-use";
+      use.dataset.asset = name;
+      use.textContent = "Wallpaper";
+      use.title = current ? `${name} is the wallpaper` : `Use ${name} as the wallpaper`;
+      use.setAttribute("aria-pressed", String(!!current));
+      use.disabled = !state.parsed;
+      use.addEventListener("click", () => {
+        if (wallpaperObject(state.parsed?.wallpaper).image !== name) mutate((s) => setWallpaperSource(s, "image", name));
+      });
+    }
+
+    li.append(thumb, label, meta, use, x);
     rows.push(li);
   }
   for (const f of state.fonts) {
@@ -1203,7 +1403,7 @@ function renderAssetList() {
     const meta = document.createElement("span");
     meta.className = "asset-meta";
     meta.textContent = `font, ${formatBytes(f.bytes.length)}`;
-    li.append(thumb, label, meta, document.createElement("span"));
+    li.append(thumb, label, meta, document.createElement("span"), document.createElement("span"));
     rows.push(li);
   }
   el.assetList.replaceChildren(...rows);
@@ -1228,6 +1428,7 @@ async function addFiles(files) {
   }
   if (sceneFile) {
     state.frameValue = null;
+    state.wifiValue = null;
     el.scene.value = await sceneFile.text();
     el.scene.scrollTop = 0;
     sceneChanged({ immediate: true });

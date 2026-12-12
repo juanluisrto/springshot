@@ -22,8 +22,8 @@ Exit codes:
 |---|---|
 | 0 | ok |
 | 1 | `icons fetch`: at least one icon could not be fetched |
-| 2 | usage error (bad flag, unknown device/preset/widget kind on the command line) |
-| 3 | invalid scene (bad JSON, unknown field value, unknown device in the scene, bad widget parameters) |
+| 2 | usage error (bad flag, unknown device/preset/widget kind on the command line, a `--country` that is not an App Store storefront) |
+| 3 | invalid scene (bad JSON, unknown field value, unknown device in the scene, bad widget parameters). The message ends with the place in the scene file, `at line N column M`: at or just after the offending value (after the closing `}` when that value is the last one of its object). |
 | 4 | render failure (for example an item that does not fit on the page) |
 | 5 | I/O error (scene not readable, output not writable, font directory missing) |
 
@@ -57,20 +57,20 @@ with exit 0.
 | `--style ios26\|ios18` | Override the scene's `style` (Liquid Glass or the flatter iOS 18 look). |
 | `--now <ISO>` | Override the scene's date and time: `YYYY-MM-DDTHH:MM[:SS]`. Drives the status bar clock, the Calendar and Clock icons and the widgets. |
 | `--wallpaper <value>` | Replace the wallpaper: a preset id (`springshot list wallpapers`), a `#hex` colour, or an image file (PNG/JPEG/WebP/SVG; the path is relative to the working directory). The scene's `blur` and `dim` go with the wallpaper they belonged to. |
-| `--wallpaper-blur <PT>` | Blur the wallpaper (`wallpaper.blur`): a gaussian of that many points, 0-200. `0` makes a wallpaper the scene blurs sharp again. Like the iOS "Blur" wallpaper option. |
+| `--wallpaper-blur <PT>` | Blur the wallpaper (`wallpaper.blur`): a gaussian of that many points, 0-200. `0` makes a wallpaper the scene blurs sharp again. Like the iOS "Blur" wallpaper option. On a scene without a wallpaper it blurs the default one and nothing else (the CLI writes `{"blur": N, "dim": 0}`, since a wallpaper object would otherwise be dimmed 12% in dark appearance). |
 | `--wallpaper-dim <0..1>` | Darken the wallpaper (`wallpaper.dim`): `0` not at all, `1` black. |
 | `--icons light\|dark\|auto\|tinted` | Icon theme (`icons.appearance`): the normal icons, their dark variants, light or dark following the appearance, or one-colour glyphs on dark tiles. Independent of `--appearance`, as on iOS. |
 | `--icon-size regular\|large` | Icon size (`icons.size`): `regular` is the normal grid with labels; `large` draws bigger icons and no labels. |
 | `--tint <#hex>` | Colour of tinted icons (`icons.tint`), `#rrggbb` or `#rgb`. The `#` may be left out (`--tint ff9500`), which saves quoting it in a shell. Implies `--icons tinted`; with any other `--icons` value it is an error. |
 | `--no-labels` | Draw no labels under icons and widgets (`labels: false`), at any icon size. |
-| `--time <TEXT>` | Status bar time text (`statusBar.time`), at most 12 characters. Only the text changes: `--now` is what moves the Calendar and Clock icons and the widgets. |
+| `--time <TEXT>` | Status bar time text (`statusBar.time`), at most 12 characters; a clock time (`9:41`, `21:41`, `9:41 AM`) is what fits, see [Status bar text that does not fit](#status-bar-text-that-does-not-fit). Only the text changes: `--now` is what moves the Calendar and Clock icons and the widgets. |
 | `--hour24` | 24-hour status bar clock (`statusBar.hour24`): `21:41` instead of `9:41`. No effect on a `--time` text. |
 | `--battery <LEVEL>` | Battery level (`statusBar.battery`): a percentage `0`-`100` (`35`, `35%`) or a fraction `0`-`1` (`0.35`). A plain number above 1 is a percentage, so `1` is full and one percent is `1%` or `0.01`. 20% or less is drawn red. |
 | `--charging` | Draw the battery as charging: green, with a bolt (`statusBar.charging`). |
 | `--battery-percentage` | Draw the percentage inside the battery (`statusBar.showPercentage`). |
 | `--signal <0..4>` | Filled cellular bars (`statusBar.signal`). |
 | `--wifi <0..3>` | Filled Wi-Fi arcs (`statusBar.wifi`); `0` hides the Wi-Fi symbol. |
-| `--network <TEXT>` | Cellular network name drawn in place of the Wi-Fi symbol, e.g. `5G`, `LTE` (`statusBar.network`), at most 12 characters. Sets `wifi` to 0 so that it shows, unless `--wifi` is given too. |
+| `--network <TEXT>` | Cellular network name drawn in place of the Wi-Fi symbol, e.g. `5G`, `LTE` (`statusBar.network`). Sets `wifi` to 0 so that it shows, unless `--wifi` is given too. 12 characters is only the upper bound of what is accepted: beside the Dynamic Island (`--frame`) about four fit (`5G`, `LTE`, `5G+`, `5G E`), see [Status bar text that does not fit](#status-bar-text-that-does-not-fit). |
 | `--frame[=<color>]` | Draw the device frame. `--frame` is the black bezel; `--frame=silver`, `--frame=natural`, `--frame='#445566'` pick a colour; `--frame=false` turns off a frame the scene asked for. |
 | `--font-dir <DIR>` | Extra font directory, repeatable. See [Fonts](#fonts). |
 | `--icons-dir <DIR>` | Look for real app icons (`<app-id>.png`) here before the icon caches. See [Real icons](#real-icons). |
@@ -81,7 +81,31 @@ exactly as if the scene file had said so. A flag changes only its own field:
 `--battery 35` on a scene with `"statusBar": {"charging": true}` keeps the
 bolt. A flag that is left out leaves the scene alone (there is no
 `--no-charging`; edit the scene for that). A value out of range is a usage
-error (exit 2) and nothing is written.
+error (exit 2) and nothing is written. A flag whose field has another type
+in the scene than the scene format allows (`"icons": 7` with `--icons dark`)
+is an invalid scene (exit 3).
+
+### Status bar text that does not fit
+
+The engine draws the time and the network name at their natural width; it
+does not shrink or cut them. The time sits in the middle of the space left
+of the Dynamic Island, the network name left of the battery with the signal
+bars to its left. A text that is too wide is therefore drawn over its
+neighbours, and `render` says so:
+
+    $ springshot render examples/home-classic.json -o out/home.png --frame --network Verizon
+    warning: status bar: the network name "Verizon" is too wide for the space between the Dynamic Island and the battery on iphone-17-pro: the signal bars are drawn under the island. A short name such as 5G or LTE fits
+
+It is a warning (exit 0, the picture is written), and it is the same for a
+text from a flag and one from the scene's `statusBar`. What fits:
+
+| | Dynamic Island drawn (`frame`, `roundedCorners` or `dynamicIsland`) | not drawn (the default: a plain screenshot) |
+|---|---|---|
+| network name | about four characters: `5G`, `LTE`, `5G+`, `5G E` fit on every device; `5G UC`, `5G UW`, a carrier name do not | whatever is left beside the time: `T-Mobile 5G+` fits beside `9:41` |
+| time | clock times: `9:41`, `21:41`, `9:41 AM` | the same, and more as long as it stays clear of the signal bars |
+
+Nothing is reported for a network name that is not drawn (`--wifi 1` or more
+shows the Wi-Fi symbol instead) or for a hidden status bar.
 
 Examples:
 
@@ -141,7 +165,8 @@ exception: they always show the engine's drawn icon, because what the App
 Store has for them is often another design than the icon on the Home Screen.
 Artwork in the caches (2-4) is ignored for them; only a file you put in
 `--icons-dir` yourself (`--icons-dir mine/` with `mine/music.png`) replaces
-one.
+one. `icons fetch` skips them for the same reason: naming every app of a
+scene, Apple's included, is fine (`skip`, exit 0).
 
 Real artwork is the app's normal (light) icon. With `--icons dark` or
 `--icons tinted` the engine prefers its own dark variant of an app and uses
@@ -179,26 +204,29 @@ Not every app is in every country's App Store (Wallapop and Binance are not
 in the US one). When the storefront asked first does not have an app, the
 lookup is repeated in `us`, `es`, `gb`, `de` and `fr`, in that order, and the
 `ok` line says which one answered (`[storefront es]`). A network error is
-reported at once, without trying other storefronts. The requests carry the
+reported at once, without trying other storefronts. A `--country` the App
+Store has no storefront for (`uk`: the code is `gb`) ends the whole run at
+the first request with a usage error (exit 2). The requests carry the
 app's bundle id or App Store id, the storefront and a `springshot/<version>`
 User-Agent, nothing else.
 
 | Option | |
 |---|---|
-| `<app-id>...` | Catalog ids, aliases or names (`springshot list apps`). |
+| `<app-id>...` | Catalog ids, aliases or names (`springshot list apps`). Apple's own apps are listed as `skip` (see `--include-apple`); `calendar` and `clock`, which the engine draws from the scene's date, are Apple apps too. An id that is not in the catalog is a `FAIL`. |
 | `--all` | Every catalog app that has a `bundleId` or `appStoreId`, except Apple's own. Apple apps and apps that are not on the App Store are listed as `skip`. |
-| `--country <cc>` | The storefront asked first, two letters. Default `us`. `us`, `es`, `gb`, `de`, `fr` are tried after it. |
+| `--country <cc>` | The storefront asked first, a two-letter App Store country code. Default `us`. `us`, `es`, `gb`, `de`, `fr` are tried after it. A code that is not a storefront (`uk`, `zz`) is a usage error: `--country "uk" is not an App Store storefront (did you mean gb?)`. |
 | `--size <px>` | Artwork size, 16-2048. Default `1024`. |
 | `--dir <DIR>` | Save here instead of the user cache (for example `--dir .springshot-cache/icons` to keep icons with a project; that directory is git-ignored here). |
-| `--skip-existing` | Do not download icons that are already there. |
-| `--include-apple` | Also fetch Apple's own apps that are on the App Store (Mail, Notes, Maps ...). Without it they are listed as `skip`, also when named. `render` uses such artwork only from `--icons-dir`, so fetch it with `--dir <DIR>` and render with `--icons-dir <DIR>`. |
+| `--skip-existing` | Do not download icons that are already there: they are listed as `have` and counted apart in the summary (`0 fetched, 90 already there, 0 failed, 44 skipped`). |
+| `--include-apple` | Also fetch Apple's own apps that are on the App Store (Mail, Notes, Maps ...). Without it they are listed as `skip`, also when named. Apple apps that are not on the App Store (Music, Phone, Calendar, Clock ...) are a `skip` with or without it: there is nothing to fetch. `render` uses such artwork only from `--icons-dir`, so fetch it with `--dir <DIR>` and render with `--icons-dir <DIR>`. |
 | `--search <name> --as <id>` | Save the first App Store search hit for `<name>` as `<id>.png`. |
 | `--bundle-id <id> --as <id>` | Save the app with that bundle id as `<id>.png`. |
 | `--app-store-id <n> --as <id>` | Save the app with that numeric App Store id as `<id>.png`. |
 
 Apps are fetched one at a time. Each prints one line (`ok`, `have`, `skip` on
 stdout; `FAIL` with the reason on stderr); the exit code is 1 if any failed.
-A `skip` is not a failure.
+A `skip` is not a failure. The last line is the summary; `fetched` counts
+downloads only.
 
     $ springshot icons fetch whatsapp instagram spotify
     ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
@@ -210,6 +238,15 @@ A `skip` is not a failure.
     $ springshot icons fetch wallapop binance
     ok    wallapop           Wallapop - Vende y compra (com.secondhanding.WallaPop)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/wallapop.png
     ok    binance            Binance: Compra Bitcoin Crypto (com.czzhao.binance)  1024x1024  [storefront es]  -> /home/me/.cache/springshot/icons/binance.png
+
+    # The apps of a scene, Apple's own included: those are skipped, not failed
+    $ springshot icons fetch whatsapp calendar clock mail music
+    skip  calendar           Apple app, not on the App Store: the drawn icon is used
+    skip  clock              Apple app, not on the App Store: the drawn icon is used
+    skip  mail               Apple app: the drawn icon is used (--include-apple fetches it; render then takes it only from --icons-dir)
+    skip  music              Apple app, not on the App Store: the drawn icon is used
+    ok    whatsapp           WhatsApp (net.whatsapp.WhatsApp)  1024x1024  -> /home/me/.cache/springshot/icons/whatsapp.png
+    1 fetched, 0 failed, 4 skipped; icon cache: /home/me/.cache/springshot/icons
 
     # Everything the catalog knows, skipping what is already cached
     springshot icons fetch --all --skip-existing

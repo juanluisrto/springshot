@@ -283,6 +283,98 @@ try {
     r = await nextRender(page, r.renders);
   }
 
+  // Icons, labels, wallpaper blur/dim and status bar controls: each rewrites
+  // only its own top-level member and the pixels change.
+  await page.selectOption("#example", "starter");
+  r = await nextRender(page, r.renders);
+  const sceneNow = async () => JSON.parse(await page.inputValue("#scene"));
+  const radio = (name, value) => page.locator(`input[name="${name}"][value="${value}"]`);
+  let lastHash = await digest(page);
+  async function edit(what, key, act, expect, { repaint = true } = {}) {
+    const before = await sceneNow();
+    await act();
+    r = await nextRender(page, r.renders);
+    const after = await sceneNow();
+    const others = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+      (k) => k !== key && JSON.stringify(before[k]) !== JSON.stringify(after[k]),
+    );
+    const problem = await page.evaluate(() => window.__springshot.problem);
+    check(!problem && expect(after[key], after) && others.length === 0, `${what} writes "${key}" only`, `${key}: ${JSON.stringify(after[key])}${others.length ? `, also changed ${others}` : ""}${problem ? `, ${problem.message}` : ""}`);
+    const hash = await digest(page);
+    if (repaint) check(hash !== lastHash, `${what} changes the render`);
+    lastHash = hash;
+  }
+
+  await edit("icon size Large", "icons", () => radio("icon-size", "large").check({ force: true }), (v) => v?.size === "large");
+  check(await page.locator("#labels").isDisabled(), "the Labels switch is disabled with Large icons", await page.locator("#labels-text").textContent());
+  await page.screenshot({ path: join(outDir, "desktop-large-icons.png") });
+  await edit("icon size Regular", "icons", () => radio("icon-size", "regular").check({ force: true }), (v) => v?.size === "regular");
+  check(await page.locator("#labels").isEnabled() && (await page.locator("#labels").isChecked()), "the Labels switch is back with Regular icons");
+  await edit("Labels off", "labels", () => page.locator("#labels").uncheck({ force: true }), (v) => v === false);
+  await edit("Labels on", "labels", () => page.locator("#labels").check({ force: true }), (v) => v === true);
+
+  check(await page.locator("#icon-tint").isHidden(), "the tint colour is hidden for Light icons");
+  await edit("icon theme Dark", "icons", () => radio("icon-theme", "dark").check({ force: true }), (v) => v?.appearance === "dark" && v.size === "regular");
+  await edit("icon theme Tinted", "icons", () => radio("icon-theme", "tinted").check({ force: true }), (v) => v?.appearance === "tinted" && /^#[0-9a-f]{6}$/.test(v.tint));
+  check(await page.locator("#icon-tint").isVisible(), "the tint colour shows for Tinted icons");
+  await edit("tint colour", "icons", () => page.fill("#icon-tint", "#ff9f0a"), (v) => v?.tint === "#ff9f0a" && v.appearance === "tinted");
+  await page.screenshot({ path: join(outDir, "desktop-tinted.png") });
+  await edit("icon theme Light", "icons", () => radio("icon-theme", "light").check({ force: true }), (v) => v?.appearance === "light");
+
+  await edit("wallpaper blur", "wallpaper", () => page.fill("#wall-blur", "12"), (v) => v?.blur === 12 && v.preset === "aurora");
+  check((await page.locator("#wall-blur-val").textContent()) === "12 pt", "the blur readout follows the slider");
+  await edit("wallpaper dim", "wallpaper", () => page.fill("#wall-dim", "0.4"), (v) => v?.dim === 0.4 && v.blur === 12 && v.preset === "aurora");
+  const otherPreset = await page.evaluate(() => window.__springshot.info.wallpapers.find((w) => w !== "aurora"));
+  await edit("the wallpaper preset (keeping blur and dim)", "wallpaper", () => page.selectOption("#wallpaper", `preset:${otherPreset}`), (v) => v?.preset === otherPreset && v.blur === 12 && v.dim === 0.4);
+  // A bare-string wallpaper becomes an object first.
+  await page.fill("#scene", (await page.inputValue("#scene")).replace(/"wallpaper": \{[^}]*\}/, '"wallpaper": "aurora"'));
+  r = await nextRender(page, r.renders);
+  lastHash = await digest(page);
+  check((await page.inputValue("#wall-blur")) === "0" && (await page.inputValue("#wallpaper")) === "preset:aurora", "a bare-string wallpaper is reflected by the controls");
+  await edit("blur on a bare-string wallpaper", "wallpaper", () => page.fill("#wall-blur", "20"), (v) => v?.preset === "aurora" && v.blur === 20);
+  await edit("blur back to 0", "wallpaper", () => page.fill("#wall-blur", "0"), (v) => v?.preset === "aurora" && !("blur" in v));
+
+  await edit("battery level", "statusBar", () => page.fill("#battery", "15"), (v) => v?.battery === 0.15);
+  await edit("Charging", "statusBar", () => page.locator("#charging").check(), (v) => v?.charging === true && v.battery === 0.15);
+  await edit("Show percentage", "statusBar", () => page.locator("#show-percentage").check(), (v) => v?.showPercentage === true);
+  await edit("signal bars", "statusBar", () => radio("signal", "2").check({ force: true }), (v) => v?.signal === 2);
+  await edit("Wi-Fi arcs", "statusBar", () => radio("wifi", "1").check({ force: true }), (v) => v?.wifi === 1);
+  await edit("Network text", "statusBar", async () => {
+    await page.fill("#network", "5G");
+    await page.press("#network", "Enter");
+  }, (v) => v?.network === "5G" && v.wifi === 0);
+  check(await radio("wifi", "0").isChecked(), "Network text switches the Wi-Fi control to Off");
+  await edit("24-hour clock", "statusBar", () => page.locator("#hour24").check({ force: true }), (v) => v?.hour24 === true);
+  await page.screenshot({ path: join(outDir, "desktop-statusbar.png") });
+  await edit("clearing the Network text", "statusBar", async () => {
+    await page.fill("#network", "");
+    await page.press("#network", "Enter");
+  }, (v) => !("network" in v) && v.wifi === 1);
+
+  // Editing the JSON by hand moves the controls.
+  const hand = await sceneNow();
+  hand.icons = "large";
+  hand.statusBar = { battery: 0.5, wifi: 2, signal: 1, network: "LTE", hour24: false, charging: false };
+  hand.wallpaper = { preset: "aurora", blur: 7, dim: 0.2 };
+  await page.fill("#scene", JSON.stringify(hand, null, 2));
+  r = await nextRender(page, r.renders);
+  const reflected = await page.evaluate(() => {
+    const on = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+    const v = (id) => document.getElementById(id);
+    return {
+      size: on("icon-size"), theme: on("icon-theme"), labelsDisabled: v("labels").disabled, battery: v("battery").value,
+      wifi: on("wifi"), signal: on("signal"), network: v("network").value, hour24: v("hour24").checked,
+      charging: v("charging").checked, blur: v("wall-blur").value, dim: v("wall-dim").value,
+    };
+  });
+  check(
+    JSON.stringify(reflected) === JSON.stringify({ size: "large", theme: "light", labelsDisabled: true, battery: "50", wifi: "2", signal: "1", network: "LTE", hour24: false, charging: false, blur: "7", dim: "0.2" }),
+    "hand-edited icons, statusBar and wallpaper are reflected by the controls",
+    JSON.stringify(reflected),
+  );
+  await page.selectOption("#example", "starter");
+  r = await nextRender(page, r.renders);
+
   await page.locator("#dock-chips li button").first().click();
   r = await nextRender(page, r.renders);
   check((await page.locator("#dock-chips li").count()) === 3, "dock chip removes an app");
@@ -384,6 +476,15 @@ try {
   check(/"image": "download.png"/.test(await page.inputValue("#scene")), "an asset can be picked as the wallpaper");
   check((await digest(page)) !== before && r.warnings.length === 0, "the asset is used by the render", r.warnings.join(" | "));
 
+  await page.selectOption("#wallpaper", "");
+  r = await nextRender(page, r.renders);
+  await page.locator('#asset-list .asset-use[data-asset="download.png"]').click();
+  r = await nextRender(page, r.renders);
+  check(
+    /"image": "download.png"/.test(await page.inputValue("#scene")) && (await page.locator('#asset-list .asset-use[data-asset="download.png"]').getAttribute("aria-pressed")) === "true",
+    'the "Wallpaper" button of an asset sets it as the wallpaper',
+  );
+
   // Drag and drop goes through the same path.
   const dt = await page.evaluateHandle(() => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#111"/><circle cx="512" cy="512" r="300" fill="#fff"/></svg>';
@@ -428,11 +529,39 @@ try {
   });
   check(touch.editorFont >= 16, "the editor text is 16 px at phone width (no iOS focus zoom)", `${touch.editorFont}px`);
   check(touch.chip >= 32 && touch.format >= 32 && touch.link >= 32, "touch targets are at least 32 px high", JSON.stringify(touch));
+  const spill = await mobile.evaluate(() =>
+    [...document.querySelectorAll("#controls input, #controls select, #controls .seg, #controls .switch, #controls .label")]
+      .filter((n) => n.offsetParent && (n.getBoundingClientRect().right > 390.5 || n.getBoundingClientRect().left < -0.5))
+      .map((n) => n.id || n.name || n.className),
+  );
+  check(spill.length === 0, "every quick control fits a 390 px viewport", spill.join(", "));
+  const clipped = await mobile.evaluate(() =>
+    [...document.querySelectorAll("#controls .seg span, #controls .switch-text, #controls .check span")]
+      .filter((n) => n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0)
+      .map((n) => n.textContent),
+  );
+  check(clipped.length === 0, "no control text is clipped at 390 px", clipped.join(", "));
   await mobile.screenshot({ path: join(outDir, "mobile.png") });
   await mobile.screenshot({ path: join(outDir, "mobile-full.png"), fullPage: true });
   await mobile.locator('input[name="appearance"][value="dark"]').check({ force: true });
   r = await nextRender(mobile, r.renders);
   check(true, "controls re-render at phone width", `${Math.round(r.ms)} ms`);
+  await mobile.locator('input[name="icon-size"][value="large"]').check({ force: true });
+  r = await nextRender(mobile, r.renders);
+  await mobile.locator('input[name="icon-theme"][value="tinted"]').check({ force: true });
+  r = await nextRender(mobile, r.renders);
+  await mobile.fill("#battery", "35");
+  r = await nextRender(mobile, r.renders);
+  const mobileScene = JSON.parse(await mobile.inputValue("#scene"));
+  check(
+    mobileScene.icons?.size === "large" && mobileScene.icons.appearance === "tinted" && mobileScene.statusBar?.battery === 0.35,
+    "icon and status bar controls work at phone width",
+    JSON.stringify({ icons: mobileScene.icons, statusBar: mobileScene.statusBar }),
+  );
+  await mobile.locator("#controls").scrollIntoViewIfNeeded();
+  await mobile.evaluate(() => window.scrollTo(0, document.getElementById("controls").getBoundingClientRect().top + window.scrollY - 8));
+  await mobile.screenshot({ path: join(outDir, "mobile-controls.png") });
+  await mobile.screenshot({ path: join(outDir, "mobile-full-controls.png"), fullPage: true });
   await phone.close();
 
   check(errors.length === 0, "no console errors, page errors or failed requests", errors.join("\n     "));

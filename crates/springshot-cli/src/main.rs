@@ -10,6 +10,7 @@ mod list;
 mod net;
 mod overrides;
 mod render;
+mod statusbar;
 mod widget;
 
 use std::path::PathBuf;
@@ -213,7 +214,8 @@ pub struct RenderArgs {
     /// Wi-Fi strength, 0-3 (0 hides the Wi-Fi symbol)
     #[arg(long, value_name = "0..3", value_parser = clap::value_parser!(u8).range(0..=3), allow_negative_numbers = true, help_heading = "Status bar")]
     pub wifi: Option<u8>,
-    /// Cellular network name shown instead of Wi-Fi, e.g. 5G or LTE (sets Wi-Fi to 0 unless --wifi is given)
+    /// Cellular network name shown instead of Wi-Fi, e.g. 5G or LTE (sets Wi-Fi to 0 unless --wifi is given).
+    /// Keep it short: beside the Dynamic Island (--frame) only about 4 characters fit
     #[arg(long, value_name = "TEXT", value_parser = overrides::parse_label, help_heading = "Status bar")]
     pub network: Option<String>,
     /// Draw the device frame (optionally a colour: --frame=silver)
@@ -254,8 +256,8 @@ pub struct FetchArgs {
     /// Where to save (default: the user icon cache, see `springshot icons dirs`)
     #[arg(long, value_name = "DIR")]
     pub dir: Option<PathBuf>,
-    /// Also fetch Apple's own apps (Mail, Music ...). Their drawn icons are used
-    /// by default; render takes fetched ones only from --icons-dir
+    /// Also fetch Apple's own apps that are on the App Store (Mail, Notes, Maps ...).
+    /// Their drawn icons are used by default; render takes fetched ones only from --icons-dir
     #[arg(long)]
     pub include_apple: bool,
     /// Fetch the first App Store search hit for this name (needs --as)

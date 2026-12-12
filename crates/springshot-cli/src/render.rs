@@ -22,7 +22,7 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
     let mut json: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| Failure::scene(format!("{}: invalid JSON: {e}", scene_name(&args.scene))))?;
     crate::overrides::apply_overrides(&mut json, args)?;
-    let scene = Scene::from_json(&json.to_string()).map_err(|e| Failure::scene(format!("{}: {e}", scene_name(&args.scene))))?;
+    let scene = Scene::from_json(&json.to_string()).map_err(|e| Failure::scene(format!("{}: {}", scene_name(&args.scene), scene_error(&e, &text))))?;
 
     // 3. Render.
     let fonts = load_fonts(&args.font_dir)?;
@@ -38,7 +38,7 @@ pub fn run(args: &RenderArgs) -> Result<(), Failure> {
         (None, springshot_core::render_svg(&scene, &host).map_err(engine_failure)?)
     };
 
-    for w in rendered.warnings.iter().chain(assets.take_notes().iter()) {
+    for w in rendered.warnings.iter().chain(crate::statusbar::fit_warnings(&scene).iter()).chain(assets.take_notes().iter()) {
         eprintln!("warning: {w}");
     }
 
@@ -63,6 +63,29 @@ fn engine_failure(e: springshot_core::Error) -> Failure {
     match e {
         springshot_core::Error::Json(_) | springshot_core::Error::UnknownDevice(_) => Failure::scene(e.to_string()),
         _ => Failure::render(e.to_string()),
+    }
+}
+
+/// The message for a scene the engine does not accept. The engine parsed the
+/// CLI's patched, re-serialised copy of the scene, so the `line N column M`
+/// it reports is a place in that one-line copy. When the scene as written
+/// fails the same way, its error is used: the position is then a place in
+/// the user's file. Otherwise (the flags changed what is wrong) the position
+/// is dropped rather than shown wrong.
+fn scene_error(patched: &springshot_core::Error, text: &str) -> String {
+    let patched = patched.to_string();
+    let what = without_position(&patched);
+    match Scene::from_json(text) {
+        Err(original) if without_position(&original.to_string()) == what => original.to_string(),
+        _ => what.to_string(),
+    }
+}
+
+/// `message` without serde_json's trailing ` at line N column M`.
+fn without_position(message: &str) -> &str {
+    match message.rfind(" at line ") {
+        Some(i) if message[i + 9..].split(' ').all(|w| w == "column" || (!w.is_empty() && w.bytes().all(|b| b.is_ascii_digit()))) => &message[..i],
+        _ => message,
     }
 }
 
@@ -162,4 +185,34 @@ fn holds_sf_pro(dir: &Path) -> bool {
         let name = e.file_name().to_string_lossy().to_ascii_lowercase();
         name.starts_with("sf-pro") && (name.ends_with(".otf") || name.ends_with(".ttf"))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn positions_are_stripped_only_from_the_end() {
+        assert_eq!(without_position("invalid scene: unknown icons mode \"sepia\" at line 1 column 41"), "invalid scene: unknown icons mode \"sepia\"");
+        assert_eq!(without_position("invalid scene: nothing to strip"), "invalid scene: nothing to strip");
+        assert_eq!(without_position("label \" at line 3\" is odd at line 12 column 7"), "label \" at line 3\" is odd");
+        assert_eq!(without_position("stopped at line dancing"), "stopped at line dancing");
+    }
+
+    #[test]
+    fn scene_errors_point_into_the_users_text() {
+        let text = "{\n \"items\": [\"phone\"],\n\n \"icons\": \"sepia\",\n \"dock\": []\n}\n";
+        let value: serde_json::Value = serde_json::from_str(text).unwrap();
+        let err = Scene::from_json(&value.to_string()).unwrap_err();
+        assert!(err.to_string().contains("at line 1 column"), "{err}");
+        let message = scene_error(&err, text);
+        assert!(message.contains("sepia") && message.contains(" at line 4 column "), "{message}");
+
+        // An error that is not in the text as written (a flag caused it, or
+        // hid another one) has no place in the user's file.
+        let message = scene_error(&err, "{\n \"items\": [\"phone\"]\n}\n");
+        assert!(message.contains("sepia") && !message.contains(" at line "), "{message}");
+        let message = scene_error(&err, "{\n \"appearance\": \"sepia\"\n}\n");
+        assert!(message.contains("icons mode") && !message.contains(" at line "), "{message}");
+    }
 }

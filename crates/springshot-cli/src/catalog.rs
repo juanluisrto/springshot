@@ -28,6 +28,14 @@ pub fn is_apple_id(id: &str) -> bool {
     ENGINE_DRAWN.contains(&id) || apps().iter().find(|a| a.id == id).is_some_and(is_apple)
 }
 
+/// The id of the engine-drawn Apple app `name` stands for (`"Calendar"`,
+/// `" clock "`), spelled as loosely as the engine accepts an app id: case,
+/// spaces and underscores do not matter.
+pub fn engine_drawn(name: &str) -> Option<&'static str> {
+    let key = name.trim().to_lowercase().replace([' ', '_'], "-");
+    ENGINE_DRAWN.iter().copied().find(|id| *id == key)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -40,5 +48,9 @@ mod tests {
         for id in ["whatsapp", "spotify", "instagram", "google-calendar", "not-in-the-catalog"] {
             assert!(!is_apple_id(id), "{id} is not an Apple app");
         }
+        assert_eq!(engine_drawn("Calendar"), Some("calendar"));
+        assert_eq!(engine_drawn(" clock "), Some("clock"));
+        assert_eq!(engine_drawn("mail"), None);
+        assert_eq!(engine_drawn("google-calendar"), None);
     }
 }
