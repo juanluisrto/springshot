@@ -1,0 +1,8 @@
+target/
+node_modules/
+out/
+.springshot-cache/
+.DS_Store
+tools/bin/
+target-*/
+refs/

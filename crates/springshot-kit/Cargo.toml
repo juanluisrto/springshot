@@ -1,0 +1,11 @@
+[package]
+name = "springshot-kit"
+description = "Shared primitives for springshot: embedded fonts, SVG rasterizer, shapes, widget contract."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+resvg = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
