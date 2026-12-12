@@ -18,7 +18,7 @@
       "size": "small", "label": "Batteries"
     },
     {
-      "widget": { "kind": "clock", "cities": [{ "name": "Cupertino", "code": "CUP", "offset": 0 }] },
+      "widget": { "kind": "clock" },
       "size": "small", "label": "Clock"
     },
     "facetime", "calendar", "photos", "camera",

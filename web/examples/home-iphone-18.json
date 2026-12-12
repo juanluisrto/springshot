@@ -9,7 +9,7 @@
     {
       "widget": {
         "kind": "weather", "city": "Cupertino", "temp": 24, "condition": "sunny",
-        "conditionText": "Sunny", "high": 28, "low": 15, "unit": "C"
+        "conditionText": "Sunny", "high": 28, "low": 15
       },
       "size": "small", "label": "Weather"
     },

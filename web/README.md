@@ -106,7 +106,7 @@ honoured. The `wasm-bindgen` CLI version must match the crate's
 Re-run it after changing the engine, the widgets, an icon, a wallpaper or
 anything under `examples/`, and commit the result.
 
-The `.wasm` is between 5 and 6 MB (about 2.5 MB gzipped, less with brotli):
+The `.wasm` is about 6.6 MB (about 3.1 MB gzipped, less with brotli):
 most of it is the embedded Inter subsets and the icon set. The script prints
 the exact size.
 

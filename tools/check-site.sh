@@ -20,6 +20,8 @@
 #     file under web/;
 #   * every relative link (href, src, srcset) leads to a file under web/, or
 #     to a directory with an index.html;
+#   * no file under web/ is empty, and no picture, font or .wasm is cut off
+#     (a commit made while a generator was writing leaves one like that);
 #   * llms.txt, robots.txt and sitemap.xml name the same site, and the
 #     sitemap lists every index page, without a trailing slash.
 #
@@ -37,7 +39,7 @@ cd "$root"
 
 for arg in "$@"; do
   case "$arg" in
-    -h|--help) sed -n '2,33p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "error: unknown argument $arg (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -269,6 +271,33 @@ console.log(JSON.stringify(out));
         for (pathname, search, hash_, want), got in zip(cases, json.loads(r.stdout)):
             if got != want:
                 problems.append(f"the trailing-slash script, at {pathname}{search}{hash_}: replaced the URL with {got!r}, expected {want!r}")
+
+# ---- no empty or cut-off file: what a commit made while a generator was
+# still writing looks like
+SIGNATURES = {
+    ".webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP" and int.from_bytes(b[4:8], "little") + 8,
+    ".png": lambda b: b[:8] == b"\x89PNG\r\n\x1a\n" and b[-8:] == b"IEND\xaeB`\x82" and len(b),
+    ".woff2": lambda b: b[:4] == b"wOF2" and int.from_bytes(b[8:12], "big"),
+    ".wasm": lambda b: b[:4] == b"\0asm" and len(b),
+}
+for dirpath, dirnames, files in os.walk(WEB):
+    dirnames[:] = sorted(d for d in dirnames if d != "node_modules")
+    for fname in sorted(files):
+        if fname.startswith("."):  # .nojekyll is empty on purpose
+            continue
+        full = os.path.join(dirpath, fname)
+        with open(full, "rb") as f:
+            data = f.read()
+        if not data:
+            problems.append(f"{full} is empty")
+            continue
+        check = SIGNATURES.get(os.path.splitext(fname)[1].lower())
+        if check:
+            length = check(data)
+            if not length:
+                problems.append(f"{full} is not a {os.path.splitext(fname)[1][1:]} file, or it is cut off")
+            elif length != len(data):
+                problems.append(f"{full} is {len(data)} bytes but says it is {length}: it is cut off")
 
 # ---- llms.txt, robots.txt, sitemap.xml
 site_link = re.compile(re.escape(SITE) + r"(?![\w.-])(?:/[^\s)\"'`<>]*)?")

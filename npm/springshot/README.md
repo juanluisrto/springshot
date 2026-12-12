@@ -13,8 +13,8 @@ landing page, a pull request, a store listing draft.
 
 This package is a small launcher. The binary comes from the optional
 dependency that matches your machine (macOS arm64 and x64, Linux x64 and
-arm64, Windows x64): one self-contained file of about 7.6 MB, a download of
-under 4 MB. There is no install script and nothing is downloaded outside
+arm64, Windows x64): one self-contained file of about 8 MB, a download of
+about 4 MB. There is no install script and nothing is downloaded outside
 npm, so `--ignore-scripts` and offline caches work. Node 18 or later.
 
 ## Render

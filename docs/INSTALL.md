@@ -14,7 +14,7 @@ Pick one of the ways below.
 
 Only the cargo route needs Rust; none needs Xcode, a simulator or a browser.
 The prebuilt binary is the same file whichever way it reaches you: about
-7.6 MB, and the download is under 4 MB.
+8 MB, and the download is about 4 MB.
 
 Then check what you got (the install commands above print an error and
 install nothing when something goes wrong):

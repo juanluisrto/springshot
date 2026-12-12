@@ -424,7 +424,7 @@ if os.path.isfile(os.path.join(WEB, "install.sh")):
                 + (f", or in PowerShell `irm {REPO}/releases/latest/download/install.ps1 | iex`;"
                    if os.path.isfile(os.path.join(WEB, "install.ps1")) else ";")
                 + " it downloads the latest release, checks its SHA-256 and puts `springshot` in `~/.local/bin`.")
-install += (" It is one self-contained binary of about 7.6 MB (the download is under 4 MB). As a library for Node and "
+install += (" It is one self-contained binary of about 8 MB (the download is about 4 MB). As a library for Node and "
             "browsers: `npm install springshot-core` (the same engine as WebAssembly). From source, with a Rust "
             f"toolchain: `cargo install --locked --git {REPO} springshot-cli`.")
 if os.path.isfile("docs/INSTALL.md"):

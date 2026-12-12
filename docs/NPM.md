@@ -58,7 +58,7 @@ modules for browsers and bundlers, as CommonJS for Node.
 
 | File | |
 |---|---|
-| `springshot_core_bg.wasm` | the engine (about 5.5 MiB, 2.4 MiB gzipped) |
+| `springshot_core_bg.wasm` | the engine (about 6.3 MiB, 3.0 MiB gzipped) |
 | `springshot_core.js`, `springshot_core.d.ts` | wasm-bindgen's output, `--target web`, untouched. Exported as `springshot-core/raw`. |
 | `api.js` | the hand-written API on top of it (`renderPng`, `render`, `renderSvg`, `check`, `info`, fonts, parked assets) |
 | `browser.js` | entry for browsers, workers, bundlers and everything else: fetches `new URL("./springshot_core_bg.wasm", import.meta.url)` |

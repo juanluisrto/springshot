@@ -52,8 +52,8 @@ Or build it from source, with a Rust toolchain:
 cargo install --locked --git https://github.com/juanluisrto/springshot springshot-cli
 ```
 
-What you get is one self-contained binary of about 7.6 MB; the download is
-under 4 MB; no Rust, Xcode, simulator or browser needed. In JavaScript,
+What you get is one self-contained binary of about 8 MB; the download is
+about 4 MB; no Rust, Xcode, simulator or browser needed. In JavaScript,
 `npm install springshot-core` is the same engine as a WebAssembly library for
 Node and browsers. Versions, checksums, updating, uninstalling and the notes
 for macOS and Windows are in [docs/INSTALL.md](docs/INSTALL.md).
