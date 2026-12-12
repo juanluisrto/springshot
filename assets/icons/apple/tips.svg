@@ -5,40 +5,49 @@
       <stop offset="1" stop-color="#FFB000"/>
     </linearGradient>
     <linearGradient id="tips-bulb" x1="512" y1="90" x2="512" y2="792" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFE65A"/>
-      <stop offset="0.45" stop-color="#FFF19A"/>
-      <stop offset="1" stop-color="#FFFFF2"/>
+      <stop offset="0" stop-color="#FFF07A"/>
+      <stop offset="0.25" stop-color="#FFDA31"/>
+      <stop offset="0.55" stop-color="#FFE25A"/>
+      <stop offset="0.8" stop-color="#FFEFA6"/>
+      <stop offset="1" stop-color="#FFF5CD"/>
     </linearGradient>
-    <radialGradient id="tips-glow" cx="512" cy="560" r="300" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    <radialGradient id="tips-glow" cx="512" cy="650" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="tips-edge" cx="512" cy="360" r="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0.72" stop-color="#FFFBC8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFBC8" stop-opacity="0.55"/>
+    </radialGradient>
     <linearGradient id="tips-base" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#B9851C"/>
-      <stop offset="0.5" stop-color="#E8BC4E"/>
-      <stop offset="1" stop-color="#B9851C"/>
+      <stop offset="0" stop-color="#8F7420"/>
+      <stop offset="0.5" stop-color="#CEA83C"/>
+      <stop offset="1" stop-color="#8F7420"/>
     </linearGradient>
     <filter id="tips-sh" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0" stdDeviation="26" flood-color="#FFF6B0" flood-opacity="0.75"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="22" flood-color="#FFF08A" flood-opacity="0.6"/>
     </filter>
     <filter id="tips-fg" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="10"/>
     </filter>
   </defs>
   <rect width="1024" height="1024" fill="url(#tips-bg)"/>
-  <rect x="404" y="786" width="216" height="46" rx="20" fill="url(#tips-base)"/>
-  <rect x="410" y="826" width="204" height="44" rx="20" fill="url(#tips-base)"/>
-  <rect x="440" y="864" width="144" height="42" rx="20" fill="url(#tips-base)"/>
-  <g filter="url(#tips-sh)">
-    <path id="tips-b" d="M 345 549 C 384 582 394 640 394 700 L 394 768 Q 394 796 422 796 L 602 796 Q 630 796 630 768 L 630 700 C 630 640 640 582 679 549 A 260 260 0 1 0 345 549 Z" fill="url(#tips-bulb)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="10"/>
+  <g stroke="#E6C257" stroke-opacity="0.75" stroke-width="5">
+    <rect x="404" y="786" width="216" height="46" rx="20" fill="url(#tips-base)"/>
+    <rect x="414" y="830" width="196" height="42" rx="20" fill="url(#tips-base)"/>
+    <rect x="452" y="870" width="120" height="34" rx="17" fill="url(#tips-base)"/>
   </g>
+  <g filter="url(#tips-sh)">
+    <path d="M 345 549 C 384 582 394 640 394 700 L 394 768 Q 394 796 422 796 L 602 796 Q 630 796 630 768 L 630 700 C 630 640 640 582 679 549 A 260 260 0 1 0 345 549 Z" fill="url(#tips-bulb)" stroke="#FFF475" stroke-width="10"/>
+  </g>
+  <path d="M 345 549 C 384 582 394 640 394 700 L 394 768 Q 394 796 422 796 L 602 796 Q 630 796 630 768 L 630 700 C 630 640 640 582 679 549 A 260 260 0 1 0 345 549 Z" fill="url(#tips-edge)"/>
   <path d="M 345 549 C 384 582 394 640 394 700 L 394 768 Q 394 796 422 796 L 602 796 Q 630 796 630 768 L 630 700 C 630 640 640 582 679 549 A 260 260 0 1 0 345 549 Z" fill="url(#tips-glow)"/>
   <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
-    <g filter="url(#tips-fg)" stroke-opacity="0.9">
+    <g filter="url(#tips-fg)" stroke-opacity="0.5">
       <path d="M 416 462 L 608 462" stroke-width="40"/>
       <path d="M 512 470 L 512 650" stroke-width="34"/>
     </g>
-    <path d="M 416 462 L 608 462" stroke-width="30"/>
+    <path d="M 416 462 L 608 462" stroke-width="32"/>
     <path d="M 512 470 L 512 640" stroke-width="24"/>
   </g>
 </svg>

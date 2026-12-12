@@ -1,0 +1,30 @@
+{
+  "device": "iphone-16",
+  "appearance": "light",
+  "style": "ios18",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "battery": 0.72 },
+  "wallpaper": { "preset": "ocean" },
+  "items": [
+    {
+      "widget": {
+        "kind": "batteries",
+        "devices": [
+          { "kind": "iphone", "name": "iPhone", "level": 0.72 },
+          { "kind": "watch", "name": "Apple Watch", "level": 0.54 },
+          { "kind": "airpods", "name": "AirPods Pro", "level": 0.9, "charging": true }
+        ]
+      },
+      "size": "small", "label": "Batteries"
+    },
+    {
+      "widget": { "kind": "clock", "cities": [{ "name": "Cupertino", "code": "CUP", "offset": 0 }] },
+      "size": "small", "label": "Clock"
+    },
+    "facetime", "calendar", "photos", "camera",
+    { "app": "mail", "badge": 7 }, "notes", "reminders", "weather",
+    "maps", "health", "wallet", "settings",
+    "app-store", "podcasts", "youtube", { "app": "whatsapp", "badge": 1 }
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}

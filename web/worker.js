@@ -1,6 +1,7 @@
 // Rendering worker: owns the WebAssembly module so the page never blocks.
 //
-// in:  { type: "render", id, scene }
+// in:  { type: "init", module }          first message: a compiled WebAssembly.Module, or null to fetch it
+//      { type: "render", id, scene, scale }   scale null = the device scale
 //      { type: "svg", id, scene, flatten }
 //      { type: "asset", name, bytes }      { type: "removeAsset", name }
 //      { type: "font", bytes }
@@ -11,16 +12,20 @@
 
 import init, * as springshot from "./pkg/springshot_wasm.js";
 
-const ready = init().then(
-  () => {
-    postMessage({ type: "ready", info: JSON.parse(springshot.info()) });
-    return true;
-  },
-  (e) => {
-    postMessage({ type: "fatal", error: message(e) });
-    return false;
-  },
-);
+let start;
+const started = new Promise((resolve) => (start = resolve));
+const ready = started
+  .then((module) => init(module ? { module_or_path: module } : undefined))
+  .then(
+    () => {
+      postMessage({ type: "ready", info: JSON.parse(springshot.info()) });
+      return true;
+    },
+    (e) => {
+      postMessage({ type: "fatal", error: message(e) });
+      return false;
+    },
+  );
 
 function message(e) {
   return e && e.message ? String(e.message) : String(e);
@@ -46,7 +51,7 @@ function handle(msg) {
     case "render": {
       const t0 = performance.now();
       try {
-        const r = springshot.render(msg.scene, null);
+        const r = springshot.render(msg.scene, null, msg.scale ?? undefined);
         const ms = performance.now() - t0;
         postMessage({ type: "rendered", id: msg.id, ok: true, ms, ...r }, [r.png.buffer]);
       } catch (e) {
@@ -70,6 +75,7 @@ function handle(msg) {
 
 // Every handler awaits the same promise, so messages are handled in order.
 onmessage = async (ev) => {
+  if (ev.data.type === "init") return start(ev.data.module);
   if (!(await ready)) return;
   try {
     handle(ev.data);

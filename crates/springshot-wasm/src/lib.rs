@@ -112,10 +112,10 @@ fn fonts() -> Fonts {
 }
 
 /// Parses the scene and runs `f` with a fully wired host.
-fn with_host<T>(
+fn with_host<T, E: std::fmt::Display>(
     scene_json: &str,
     assets: &JsValue,
-    f: impl FnOnce(&Scene, &Host) -> Result<T, springshot_core::Error>,
+    f: impl FnOnce(&Scene, &Host) -> Result<T, E>,
 ) -> Result<T, JsError> {
     let scene = Scene::from_json(scene_json).map_err(err)?;
     let call = collect_assets(assets)?;
@@ -176,10 +176,26 @@ pub fn render_svg(scene_json: &str, assets: JsValue, flatten_text: bool) -> Resu
 
 /// Like [`render_png`], but returns
 /// `{ png: Uint8Array, width, height, scale, pixelWidth, pixelHeight, warnings: string[] }`
-/// (`width`/`height` in points).
+/// (`width`/`height` in points, `scale` in pixels per point).
+///
+/// `scale` overrides the device scale (3 on current iPhones): pass `1` for a
+/// fast preview, `undefined` for the real screenshot size.
 #[wasm_bindgen]
-pub fn render(scene_json: &str, assets: JsValue) -> Result<JsValue, JsError> {
-    let (png, rendered) = with_host(scene_json, &assets, springshot_core::render_png)?;
+pub fn render(scene_json: &str, assets: JsValue, scale: Option<f32>) -> Result<JsValue, JsError> {
+    if let Some(s) = scale {
+        if !(s.is_finite() && s > 0.0 && s <= 8.0) {
+            return Err(err("scale must be a number between 0 and 8"));
+        }
+    }
+    let (png, rendered) = with_host(scene_json, &assets, |scene, host| {
+        let mut rendered = springshot_core::render_svg(scene, host).map_err(|e| e.to_string())?;
+        if let Some(s) = scale {
+            rendered.scale = s;
+        }
+        let png = springshot_kit::render_png(&rendered.svg, rendered.scale, &host.fonts)
+            .map_err(|e| format!("render: {e}"))?;
+        Ok::<_, String>((png, rendered))
+    })?;
     let obj = Object::new();
     describe(&obj, &rendered);
     if let Some((w, h)) = png_size(&png) {

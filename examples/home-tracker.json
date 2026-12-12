@@ -1,0 +1,56 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "battery": 0.64 },
+  "wallpaper": { "preset": "meadow" },
+  "items": [
+    {
+      "widget": {
+        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "green",
+        "value": 27, "goal": 50, "caption": "23 to go today",
+        "chart": { "type": "bars", "days": [0, 26, 34, 50, 0, 42, 27] },
+        "buttons": ["<", "+6", "+10", { "type": "stepper", "label": "+7" }]
+      },
+      "size": "medium", "label": "Tracker"
+    },
+    {
+      "widget": {
+        "kind": "stat", "title": "Water", "symbol": "drop", "tint": "blue",
+        "value": 5, "goal": 8,
+        "buttons": [{ "type": "stepper", "label": "+1", "minusDisabled": true }]
+      },
+      "size": "small", "label": "Tracker"
+    },
+    {
+      "widget": {
+        "kind": "stat", "title": "Reading", "symbol": "book", "tint": "purple",
+        "value": 15, "goal": 30,
+        "buttons": [{ "type": "stepper", "label": "+20" }]
+      },
+      "size": "small", "label": "Tracker"
+    },
+    {
+      "widget": {
+        "kind": "stat", "title": "Workouts", "symbol": "dumbbell", "tint": "red",
+        "value": 3, "goal": 5, "caption": "2 to go this week",
+        "segments": ["dark", "base", "light"],
+        "chart": {
+          "type": "squares",
+          "days": [["base", "light"], [], [], ["dark"], ["base"], ["dark"], ["base", "light"]]
+        },
+        "buttons": [
+          "<",
+          { "label": "Boxing", "dot": "dark" },
+          { "label": "Jiu-jitsu", "dot": "base" },
+          { "label": "Running", "dot": "light" }
+        ]
+      },
+      "size": "medium", "label": "Tracker"
+    }
+  ],
+  "dock": ["phone", "messages", "safari", "music"],
+  "pageIndicator": "dots",
+  "pages": 3,
+  "currentPage": 1
+}

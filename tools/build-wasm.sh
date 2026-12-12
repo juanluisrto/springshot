@@ -33,7 +33,7 @@ cargo build -p springshot-wasm --target wasm32-unknown-unknown --release
 wasm="target/wasm32-unknown-unknown/release/springshot_wasm.wasm"
 echo "==> wasm-bindgen --target web"
 rm -rf web/pkg
-wasm-bindgen --target web --out-dir web/pkg "$wasm"
+wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir web/pkg "$wasm"
 
 out="web/pkg/springshot_wasm_bg.wasm"
 if command -v wasm-opt >/dev/null 2>&1; then

@@ -1,0 +1,58 @@
+{
+  "device": "iphone-air",
+  "appearance": "dark",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "hour24": true, "battery": 0.58 },
+  "wallpaper": { "preset": "graphite" },
+  "roundedCorners": true,
+  "items": [
+    {
+      "widget": {
+        "kind": "countdown", "title": "Lisbon", "symbol": "leaf", "tint": "teal",
+        "date": "2026-07-18", "start": "2026-04-01", "style": "ring"
+      },
+      "size": "small", "label": "Countdown"
+    },
+    {
+      "widget": {
+        "kind": "ring", "title": "Activity", "symbol": "flame", "tint": "red",
+        "rings": [
+          { "label": "Move", "value": 420, "goal": 600, "unit": "kcal", "tint": "red" },
+          { "label": "Exercise", "value": 24, "goal": 30, "unit": "min", "tint": "green" },
+          { "label": "Stand", "value": 9, "goal": 12, "unit": "hr", "tint": "teal" }
+        ]
+      },
+      "size": "small", "label": "Rings"
+    },
+    {
+      "widget": {
+        "kind": "list", "title": "Groceries", "tint": "green", "count": 7,
+        "rows": [
+          { "text": "Oat milk", "value": "2" },
+          { "text": "Sourdough", "done": true },
+          { "text": "Tomatoes", "value": "6" },
+          { "text": "Olive oil" },
+          { "text": "Coffee beans", "value": "250 g" },
+          { "text": "Eggs", "done": true, "value": "12" },
+          { "text": "Greek yoghurt", "value": "2" },
+          { "text": "Lemons", "value": "4" },
+          { "text": "Basil" },
+          { "text": "Dark chocolate", "done": true }
+        ]
+      },
+      "size": "medium", "label": "Lists"
+    },
+    {
+      "widget": {
+        "kind": "text", "eyebrow": "Daily quote", "symbol": "star",
+        "text": "Simplicity is the ultimate sophistication.",
+        "footnote": "Leonardo da Vinci",
+        "background": ["#FF9F0A", "#FF375F"]
+      },
+      "size": "small", "label": "Quotes"
+    },
+    "notion", { "app": "linear", "badge": 3 },
+    "github", "claude"
+  ],
+  "dock": ["phone", "safari", "messages", "spotify"]
+}

@@ -3,6 +3,28 @@
 //!
 //! Every renderer is a pure function of (`params`, `ctx`), lays out from
 //! `ctx.width` / `ctx.height`, and falls back to a believable demo for `{}`.
+//!
+//! Params (all optional; examples in `examples/widgets/*.json`):
+//!
+//! * common: `title`, `symbol` (see [`symbol_names`]) or `symbolPath`
+//!   (24x24 path data), `tint` (see [`tint_names`] or `#RRGGBB`).
+//! * `stat`: `value`, `goal`, `unit`, `caption`, `progress` (0..1, default
+//!   value/goal), `segments` (`["dark","base","light"]` or
+//!   `[{value, shade}]`), `chart` `{type: "bars"|"squares", days, labels,
+//!   max, today}` (bars: numbers; squares: an array of shades per day),
+//!   `buttons` (1-4 of `"+6"`, `"<"`, `{type:"stepper", label,
+//!   minusDisabled}`, `{label, dot}`, `{symbol, label}`), and for large
+//!   `heatmap` (`true`, a flat 0..1 array in weeks of 7, Monday first, `null`
+//!   = future) and `history` (`[{label, detail, value, dot}]`).
+//! * `list`: `count`, `style` (`circle`|`check`|`dot`|`none`), `rows`
+//!   (strings or `{text, value, done, style, color}`), `columns`, `empty`.
+//! * `text`: `eyebrow`, `text`, `footnote`, `unit`, `caption`, `big`, `align`
+//!   (`center`), `background` (colour, `"tint"`, `[c1, c2, ..]` or
+//!   `{gradient, angle}`).
+//! * `countdown`: `date` (`YYYY-MM-DD`), `start`, `progress`, `unit`, `style`
+//!   (`bar`|`ring`).
+//! * `ring`: `rings` (1-3 of `{label, value, goal, unit, progress, tint}`)
+//!   or a single ring's fields at the top level, `center` (`{value, label}`).
 
 mod countdown;
 mod list;

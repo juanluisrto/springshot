@@ -372,6 +372,7 @@ pub fn rrect(x: f32, y: f32, w: f32, h: f32, r: f32, fill: &str) -> String {
 
 /// Header row shared by the cards: optional glyph and an uppercase,
 /// letter-spaced grey title. Returns the y of the header's bottom edge.
+#[allow(clippy::too_many_arguments)]
 pub fn header(o: &mut String, p: &Value, x: f32, y: f32, max_w: f32, sym_color: &str, title_color: &str, opacity: f32) -> f32 {
     let mut tx = x;
     let mut any = false;

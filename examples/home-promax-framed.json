@@ -1,0 +1,26 @@
+{
+  "device": "iphone-17-pro-max",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "battery": 1.0, "charging": true },
+  "wallpaper": { "preset": "ember" },
+  "frame": "orange",
+  "items": [
+    {
+      "widget": {
+        "kind": "calendar",
+        "events": [
+          { "title": "Stand-up", "start": "10:00", "end": "10:15", "color": "#007aff" },
+          { "title": "Design review", "start": "11:30", "end": "12:15", "color": "#ff9500" },
+          { "title": "Lunch with Ines", "start": "13:00", "end": "14:00", "color": "#34c759" },
+          { "title": "Flight to Lisbon", "start": "18:40", "end": "20:05", "color": "#af52de" },
+          { "title": "Dinner in Alfama", "start": "21:00", "end": "22:30", "color": "#ff2d55" }
+        ]
+      },
+      "size": "large", "label": "Calendar"
+    },
+    "photos", "camera", { "app": "mail", "badge": 3 }, "maps",
+    "notes", "wallet", "app-store", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}

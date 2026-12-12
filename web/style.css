@@ -331,6 +331,8 @@ select:hover, input[type="text"]:hover, input[type="datetime-local"]:hover { bor
   font: 12px var(--mono);
 }
 .dock input[type="text"]:focus-visible { outline: none; }
+.dock input[type="text"]:disabled { display: none; }
+.dock input[type="text"][aria-invalid="true"] { color: var(--danger); }
 .dock:focus-within { border-color: var(--fg); }
 
 /* ---------- assets ---------- */
@@ -482,6 +484,7 @@ textarea[aria-invalid="true"] { border-color: var(--danger); }
 }
 .readout b { font-weight: 500; color: var(--fg); }
 .readout .sep { color: var(--faint); padding: 0 6px; }
+.readout .dim { color: var(--faint); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .check input { accent-color: var(--fg); margin: 0; width: 14px; height: 14px; }
@@ -494,10 +497,10 @@ textarea[aria-invalid="true"] { border-color: var(--danger); }
 .fit {
   position: absolute;
   inset: 28px;
+  /* One definite cell, so the image's max-width/max-height have something to resolve against. */
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  min-width: 0;
-  min-height: 0;
 }
 #shot {
   display: block;
@@ -574,7 +577,8 @@ textarea[aria-invalid="true"] { border-color: var(--danger); }
   .readout { white-space: normal; }
   .hint { display: none; }
   .editor { min-height: 0; }
-  textarea { flex: none; height: 60vh; min-height: 320px; font-size: 12px; }
+  textarea { flex: none; height: 52vh; min-height: 320px; font-size: 12px; }
+  .field.half-wide { grid-column: 1 / -1; }
   :root { --control-h: 36px; }
   select, input[type="text"], input[type="datetime-local"] { font-size: 16px; }
   .dock input[type="text"] { font-size: 16px; height: 28px; }

@@ -1,0 +1,19 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "signal": 3, "wifi": 0, "network": "5G", "battery": 0.47 },
+  "wallpaper": { "preset": "lilac" },
+  "items": [
+    { "app": "whatsapp", "badge": 12 }, { "app": "instagram", "badge": 3 }, "tiktok", { "app": "x", "badge": 1 },
+    { "app": "telegram", "badge": 27 }, "threads", { "app": "snapchat", "badge": 2 }, "bereal",
+    { "app": "discord", "badge": 5 }, "reddit", "youtube", "twitch",
+    { "app": "linkedin", "badge": 4 }, "facebook", "messenger", "pinterest",
+    "spotify", "netflix", "uber", "google-maps",
+    { "app": "gmail", "badge": "1,204" }, "revolut", "duolingo", "tinder"
+  ],
+  "dock": ["phone", "safari", { "app": "messages", "badge": 2 }, "camera"],
+  "pageIndicator": "dots",
+  "pages": 4,
+  "currentPage": 1
+}

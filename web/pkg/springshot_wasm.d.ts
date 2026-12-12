@@ -40,9 +40,12 @@ export function remove_asset(name: string): boolean;
 /**
  * Like [`render_png`], but returns
  * `{ png: Uint8Array, width, height, scale, pixelWidth, pixelHeight, warnings: string[] }`
- * (`width`/`height` in points).
+ * (`width`/`height` in points, `scale` in pixels per point).
+ *
+ * `scale` overrides the device scale (3 on current iPhones): pass `1` for a
+ * fast preview, `undefined` for the real screenshot size.
  */
-export function render(scene_json: string, assets: any): any;
+export function render(scene_json: string, assets: any, scale?: number | null): any;
 
 /**
  * Renders the scene to PNG bytes (`Uint8Array`). Throws an `Error` with a
@@ -72,7 +75,7 @@ export interface InitOutput {
     readonly info: () => [number, number];
     readonly register_font: (a: number, b: number) => void;
     readonly remove_asset: (a: number, b: number) => number;
-    readonly render: (a: number, b: number, c: any) => [number, number, number];
+    readonly render: (a: number, b: number, c: any, d: number) => [number, number, number];
     readonly render_png: (a: number, b: number, c: any) => [number, number, number, number];
     readonly render_svg: (a: number, b: number, c: any, d: number) => [number, number, number, number];
     readonly set_asset: (a: number, b: number, c: number, d: number) => void;

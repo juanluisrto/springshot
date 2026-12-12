@@ -5,8 +5,8 @@
 <linearGradient id="camera-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252527"/><stop offset="1" stop-color="#1A1A1E"/></linearGradient>
 <radialGradient id="camera-glass" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#191B28"/><stop offset="0.55" stop-color="#191B2A"/><stop offset="0.9" stop-color="#1D2031"/><stop offset="1" stop-color="#15161F"/></radialGradient>
 <radialGradient id="camera-core" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#191B28"/><stop offset="0.8" stop-color="#141521"/><stop offset="1" stop-color="#191B2A"/></radialGradient>
-<linearGradient id="camera-top" x1="0" y1="290" x2="0" y2="545" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9FB7FD"/><stop offset="0.45" stop-color="#8798D0" stop-opacity="0.85"/><stop offset="1" stop-color="#5E6FB0" stop-opacity="0"/></linearGradient>
-<linearGradient id="camera-bot" x1="0" y1="610" x2="0" y2="724" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6471A6"/><stop offset="0.75" stop-color="#C2DAFF"/><stop offset="1" stop-color="#8FB4FF"/></linearGradient>
+<linearGradient id="camera-top" x1="0" y1="290" x2="0" y2="545" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9FB7FD"/><stop offset="0.45" stop-color="#8399E6" stop-opacity="0.9"/><stop offset="1" stop-color="#5E6FB0" stop-opacity="0"/></linearGradient>
+<linearGradient id="camera-bot" x1="0" y1="610" x2="0" y2="724" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5F80D6"/><stop offset="0.7" stop-color="#C2DAFF"/><stop offset="1" stop-color="#6FA0F8"/></linearGradient>
 <filter id="camera-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
 <filter id="camera-blur2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
 <filter id="camera-blur3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
@@ -25,7 +25,7 @@
 </g>
 <circle cx="512" cy="512" r="304" fill="none" stroke="#2B2F48" stroke-opacity="0.55" stroke-width="5"/>
 <g fill="none" stroke-linecap="round" filter="url(#camera-blur2)">
-<path d="M321.8 683.3 A256 256 0 0 0 702.2 683.3" stroke="#5B7BD8" stroke-opacity="0.65" stroke-width="16"/>
+<path d="M321.8 683.3 A256 256 0 0 0 702.2 683.3" stroke="#5B86E8" stroke-opacity="0.75" stroke-width="16"/>
 <path d="M335.7 754.7 A300 300 0 0 0 688.3 754.7" stroke="#4A63B8" stroke-opacity="0.4" stroke-width="12"/>
 </g>
 </g>
@@ -34,9 +34,9 @@
 <g clip-path="url(#camera-cc)">
 <g filter="url(#camera-blur)">
 <path d="M348 376 A204 204 0 0 1 676 376 Q604 474 512 548 Q420 474 348 376Z" fill="url(#camera-top)"/>
-<ellipse cx="368" cy="408" rx="40" ry="96" fill="#B8694A" opacity="0.6" transform="rotate(34 368 408)"/>
-<ellipse cx="670" cy="606" rx="40" ry="90" fill="#B8694A" opacity="0.45" transform="rotate(34 670 606)"/>
-<ellipse cx="512" cy="372" rx="96" ry="58" fill="#F6FFFB" opacity="0.92"/>
+<ellipse cx="368" cy="408" rx="40" ry="96" fill="#B8694A" opacity="0.5" transform="rotate(34 368 408)"/>
+<ellipse cx="670" cy="606" rx="40" ry="90" fill="#B8694A" opacity="0.38" transform="rotate(34 670 606)"/>
+<ellipse cx="512" cy="370" rx="74" ry="44" fill="#E4EDFF" opacity="0.9"/>
 </g>
 <path d="M340 632 A210 210 0 0 0 684 632 A500 500 0 0 1 340 632Z" fill="url(#camera-bot)" opacity="0.95" filter="url(#camera-blur2)"/>
 </g>

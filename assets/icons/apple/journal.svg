@@ -4,40 +4,53 @@
       <stop offset="0" stop-color="#31344F"/>
       <stop offset="1" stop-color="#1F2136"/>
     </linearGradient>
-    <linearGradient id="journal-ul" x1="176" y1="170" x2="490" y2="640" gradientUnits="userSpaceOnUse">
+    <linearGradient id="journal-ul" x1="176" y1="170" x2="490" y2="560" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#7556FF"/>
-      <stop offset="1" stop-color="#C24FD2"/>
+      <stop offset="1" stop-color="#B848CC"/>
     </linearGradient>
-    <linearGradient id="journal-ur" x1="0" y1="170" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+    <linearGradient id="journal-ur" x1="0" y1="170" x2="0" y2="560" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FF9D8C"/>
       <stop offset="1" stop-color="#FFB9A4"/>
     </linearGradient>
-    <linearGradient id="journal-ll" x1="0" y1="400" x2="0" y2="852" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2A2CF2"/>
-      <stop offset="1" stop-color="#5A7CF2"/>
+    <linearGradient id="journal-ll" x1="450" y1="560" x2="280" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A2AE6"/>
+      <stop offset="1" stop-color="#447AE0"/>
     </linearGradient>
-    <linearGradient id="journal-lr" x1="0" y1="400" x2="0" y2="852" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#EE1D6E"/>
-      <stop offset="1" stop-color="#F2565C"/>
+    <linearGradient id="journal-lr" x1="460" y1="540" x2="290" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F00A6E"/>
+      <stop offset="0.5" stop-color="#E8305A"/>
+      <stop offset="1" stop-color="#DC3E44"/>
     </linearGradient>
-    <clipPath id="journal-cu">
-      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z"/>
-    </clipPath>
+    <linearGradient id="journal-fl" x1="430" y1="400" x2="490" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B878FA"/>
+      <stop offset="0.45" stop-color="#9442DA"/>
+      <stop offset="1" stop-color="#EE5CE6"/>
+    </linearGradient>
+    <linearGradient id="journal-fr" x1="350" y1="520" x2="490" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8E92"/>
+      <stop offset="1" stop-color="#FFB2A8"/>
+    </linearGradient>
     <filter id="journal-sh" x="-20%" y="-20%" width="140%" height="150%">
       <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000018" flood-opacity="0.45"/>
     </filter>
+    <filter id="journal-gb" x="-100%" y="-30%" width="300%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
   </defs>
   <rect width="1024" height="1024" fill="url(#journal-bg)"/>
-  <g filter="url(#journal-sh)">
+  <ellipse cx="512" cy="530" rx="44" ry="180" fill="#0C0E3C" fill-opacity="0.9" filter="url(#journal-gb)"/>
+  <g filter="url(#journal-sh)" stroke-linejoin="round">
     <g>
-      <path d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-ll)" stroke="#8FA0FF" stroke-opacity="0.6" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ul)" stroke="#C9A8FF" stroke-opacity="0.7" stroke-width="6" stroke-linejoin="round"/>
-      <path clip-path="url(#journal-cu)" d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="#E86BF0" fill-opacity="0.8" stroke="#FFB8FF" stroke-opacity="0.8" stroke-width="6"/>
+      <path d="M 260 572 C 260 540 280 528 310 527 L 350 520 C 420 545 470 620 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-ll)" stroke="#7F96FF" stroke-opacity="0.6" stroke-width="6"/>
+      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 C 470 440 420 500 350 520 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ul)" stroke="#C9A8FF" stroke-opacity="0.7" stroke-width="6"/>
+      <path d="M 350 520 C 420 500 470 440 490 390 L 490 690 C 470 620 420 545 350 520 Z" fill="url(#journal-fl)" stroke="#B890FF" stroke-opacity="0.7" stroke-width="5"/>
+      <path d="M 488 420 L 488 672" fill="none" stroke="#FF78E6" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
     </g>
     <g transform="translate(1024 0) scale(-1 1)">
-      <path d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-lr)" stroke="#FF8FA8" stroke-opacity="0.6" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 L 490 600 C 490 644 468 652 450 630 C 420 584 400 540 356 524 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ur)" stroke="#FFE0D6" stroke-opacity="0.8" stroke-width="6" stroke-linejoin="round"/>
-      <path clip-path="url(#journal-cu)" d="M 260 572 C 260 540 280 528 310 527 L 356 524 C 420 500 456 440 490 390 L 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="#FF6F7A" fill-opacity="0.85" stroke="#FFC2C2" stroke-opacity="0.8" stroke-width="6"/>
+      <path d="M 260 572 C 260 540 280 528 310 527 L 350 520 C 420 545 470 620 490 690 C 490 790 380 840 304 850 Q 260 856 260 814 Z" fill="url(#journal-lr)" stroke="#FF6F98" stroke-opacity="0.6" stroke-width="6"/>
+      <path d="M 176 220 C 176 180 200 164 236 172 C 380 204 490 270 490 390 C 470 440 420 500 350 520 C 300 506 240 490 204 480 Q 176 472 176 440 Z" fill="url(#journal-ur)" stroke="#FFE0D6" stroke-opacity="0.8" stroke-width="6"/>
+      <path d="M 350 520 C 420 500 470 440 490 390 L 490 690 C 470 620 420 545 350 520 Z" fill="url(#journal-fr)" stroke="#FF7C8C" stroke-opacity="0.8" stroke-width="5"/>
+      <path d="M 488 420 L 488 672" fill="none" stroke="#FFE4DC" stroke-opacity="0.9" stroke-width="6" stroke-linecap="round"/>
     </g>
   </g>
 </svg>

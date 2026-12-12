@@ -12,7 +12,7 @@ fn demo() -> Value {
         "title": "Today", "tint": "orange", "count": 5,
         "rows": [
             {"text": "Morning run", "done": true, "value": "7:00"},
-            {"text": "Call dentist", "value": "10:30"},
+            {"text": "Call mum", "value": "10:30"},
             {"text": "Buy oat milk"},
             {"text": "Book flights", "value": "Fri"},
             {"text": "Water the plants"},

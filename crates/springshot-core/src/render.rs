@@ -34,12 +34,12 @@ impl<'a> Cx<'a> {
         format!("{prefix}{}", self.uid)
     }
 
-    fn auto_fg(&self, choice: Foreground, region: Rect) -> &'static str {
+    fn auto_fg(&self, choice: Foreground, region: Rect, threshold: f32) -> &'static str {
         match choice {
             Foreground::Light => WHITE,
             Foreground::Dark => INK,
             Foreground::Auto => {
-                if self.backdrop.luminance(region) > 0.72 {
+                if self.backdrop.luminance(region) > threshold {
                     INK
                 } else {
                     WHITE
@@ -153,8 +153,8 @@ impl<'a> Cx<'a> {
         }
         out.push_str("</g>");
         if with_label {
-            let max = (s + 16.0).min(self.dev.col_pitch - 6.0);
-            out.push_str(&self.label(&res.label, x + s / 2.0, y + s + 16.0, max));
+            let max = self.dev.col_pitch - 6.0;
+            out.push_str(&self.label(&res.label, x + s / 2.0, y + s + 17.0, max));
         }
         out
     }
@@ -178,9 +178,16 @@ impl<'a> Cx<'a> {
         let bx1 = dev.grid_x + (p.col + p.cols - 1) as f32 * dev.col_pitch + dev.icon_size;
         let by0 = dev.grid_y + p.row as f32 * dev.row_pitch;
         let by1 = dev.grid_y + (p.row + p.rows - 1) as f32 * dev.row_pitch + dev.icon_size;
-        let x = (bx0 + bx1 - w) / 2.0;
-        let y = (by0 + by1 - h) / 2.0;
-        let r = dev.widget_radius;
+        // Small widgets hug the medium widget's left/right edge; everything
+        // else is centred on its block. The top sits on the icon-row top.
+        let edge = (dev.width - dev.widget_medium.w) / 2.0;
+        let x = match (family, p.col) {
+            (WidgetFamily::Small, 0) => edge,
+            (WidgetFamily::Small, 2) => dev.width - edge - w,
+            _ => (bx0 + bx1 - w) / 2.0,
+        };
+        let y = by0 + ((by1 - by0 - h) / 2.0).min(0.0);
+        let r = if self.ios26 { dev.widget_radius } else { 22.0 };
         let ctx = WidgetCtx {
             width: w,
             height: h,
@@ -226,7 +233,7 @@ impl<'a> Cx<'a> {
         let p = &ctx.id_prefix;
         let mut out = format!(
             r##"<path d="{shape}" fill="#000" fill-opacity="{op}" transform="translate(0 4)" filter="url(#widget-shadow)"/>"##,
-            op = if self.ios26 { 0.2 } else { 0.14 }
+            op = if self.ios26 { 0.16 } else { 0.12 }
         );
         out.push_str(&format!(
             r#"<svg x="{}" y="{}" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><defs><clipPath id="{p}shape"><path d="{local}"/></clipPath>{}</defs><g clip-path="url(#{p}shape)">{}</g></svg>"#,
@@ -245,7 +252,7 @@ impl<'a> Cx<'a> {
             ));
         }
         if let Some(label) = &item.label {
-            out.push_str(&self.label(label, x + w / 2.0, y + h + 16.0 + (by1 - by0 - h) / 2.0, w - 16.0));
+            out.push_str(&self.label(label, x + w / 2.0, y + h + 17.0, w - 16.0));
         }
         out
     }
@@ -321,13 +328,12 @@ impl<'a> Cx<'a> {
             self.warnings.push(format!("dock holds 4 apps; {} extra ignored", apps.len() - 4));
         }
         let apps = &apps[..apps.len().min(4)];
-        let d = continuous_rect(dev.dock.x, dev.dock.y, dev.dock.w, dev.dock.h, dev.dock_radius);
-        let mut out = self.glass(&d, dev.dock, true);
-        let n = apps.len() as f32;
-        let first = (dev.width - dev.icon_size - (n - 1.0) * dev.col_pitch) / 2.0;
-        let y = dev.dock.y + (dev.dock.h - dev.icon_size) / 2.0;
-        for (i, item) in apps.iter().enumerate() {
-            out.push_str(&self.icon(item, first + i as f32 * dev.col_pitch, y, false));
+        let (rect, radius, xs) = dev.dock_layout(self.ios26, apps.len());
+        let d = continuous_rect(rect.x, rect.y, rect.w, rect.h, radius);
+        let mut out = self.glass(&d, rect, true);
+        let y = rect.y + (rect.h - dev.icon_size) / 2.0;
+        for (item, x) in apps.iter().zip(xs) {
+            out.push_str(&self.icon(item, x, y, false));
         }
         out
     }
@@ -339,34 +345,35 @@ impl<'a> Cx<'a> {
             PageIndicator::None => String::new(),
             PageIndicator::Dots => {
                 let n = self.scene.pages.clamp(1, 15);
-                let fg = self.auto_fg(self.scene.label_color, Rect::new(0.0, cy - 20.0, dev.width, 40.0));
-                let pitch = 16.0;
+                let fg = self.label_fg;
+                let pitch = 17.0;
+                let cy = dev.dock.y - 46.0;
                 let x0 = dev.width / 2.0 - (n - 1) as f32 * pitch / 2.0;
                 let mut out = String::new();
                 for i in 0..n {
                     let active = i == self.scene.current_page.min(n - 1);
                     out.push_str(&format!(
-                        r#"<circle cx="{}" cy="{}" r="3.5" fill="{fg}" fill-opacity="{}"/>"#,
+                        r#"<circle cx="{}" cy="{}" r="3.8" fill="{fg}" fill-opacity="{}"/>"#,
                         num(x0 + i as f32 * pitch),
                         num(cy),
-                        if active { 1.0 } else { 0.32 }
+                        if active { 1.0 } else { 0.35 }
                     ));
                 }
                 out
             }
             PageIndicator::Search => {
-                let fs = 13.5;
-                let tw = text::width("Search", fs, 500, 0.0);
+                let fs = 13.0;
+                let tw = text::width("Search", fs, 600, 0.0);
                 let glyph = 10.5;
                 let gap = 4.5;
-                let (w, h) = if self.ios26 { ((tw + glyph + gap + 25.0).round(), 32.0) } else { ((tw + glyph + gap + 22.0).round(), 30.0) };
+                let (w, h) = if self.ios26 { ((tw + glyph + gap + 21.0).round(), 28.7) } else { ((tw + glyph + gap + 20.0).round(), 30.0) };
                 let bbox = Rect::new((dev.width - w) / 2.0, cy - h / 2.0, w, h);
                 let d = continuous_rect(bbox.x, bbox.y, bbox.w, bbox.h, h / 2.0);
                 let mut out = self.glass(&d, bbox, false);
                 let fg = if self.ios26 || self.dark {
                     WHITE
                 } else {
-                    self.auto_fg(Foreground::Auto, bbox)
+                    self.auto_fg(Foreground::Auto, bbox, 0.8)
                 };
                 let gx = bbox.x + (w - (tw + glyph + gap)) / 2.0;
                 // Magnifier: circle + handle.
@@ -383,7 +390,7 @@ impl<'a> Cx<'a> {
                     num(mcy + r * 0.72 + 2.6),
                 ));
                 out.push_str(&format!(
-                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="500" fill="{fg}" fill-opacity="0.95">Search</text>"#,
+                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="{fs}" font-weight="600" fill="{fg}" fill-opacity="0.95">Search</text>"#,
                     num(gx + glyph + gap),
                     num(cy + fs * 0.355),
                 ));
@@ -399,7 +406,7 @@ impl<'a> Cx<'a> {
             return String::new();
         }
         let cy = dev.status_center_y;
-        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, dev.island.y + dev.island.h + 10.0));
+        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, dev.island.y + dev.island.h + 10.0), 0.72);
         let time = sb.time.clone().unwrap_or_else(|| {
             if sb.hour24 {
                 format!("{:02}:{:02}", self.now.hour, self.now.minute)
@@ -414,20 +421,20 @@ impl<'a> Cx<'a> {
         let ear = dev.island.x;
         let mut out = format!(
             r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="17" font-weight="600" letter-spacing="-0.2" fill="{fg}">{}</text>"#,
-            num(ear / 2.0 + 4.0),
+            num(ear * 0.525),
             num(dev.status_baseline),
             esc(&time)
         );
         // Right ear, laid out right to left: battery, Wi-Fi (or network text), cellular.
-        let right = dev.width - (ear / 2.0 + 4.0) + 38.5;
-        let bw = 27.3;
+        let right = dev.width - ear * 0.525 + 37.0;
+        let bw = 27.8;
         let bx = right - bw;
         out.push_str(&battery(bx, cy, fg, sb.battery, sb.charging, sb.show_percentage));
-        let mut x = bx - 6.5;
+        let mut x = bx - 7.4;
         if sb.wifi > 0 {
-            x -= 16.6;
+            x -= 16.7;
             out.push_str(&wifi(x, cy, fg, sb.wifi));
-            x -= 6.0;
+            x -= 7.4;
         } else if let Some(net) = sb.network.as_deref().filter(|n| !n.is_empty()) {
             let fs = 15.0;
             let tw = text::width(net, fs, 600, 0.0);
@@ -438,9 +445,9 @@ impl<'a> Cx<'a> {
                 num(cy + 5.4),
                 esc(net)
             ));
-            x -= 5.5;
+            x -= 7.0;
         }
-        x -= 18.0;
+        x -= 20.0;
         out.push_str(&cellular(x, cy, fg, sb.signal));
         out
     }
@@ -459,13 +466,13 @@ impl<'a> Cx<'a> {
 }
 
 fn cellular(x: f32, cy: f32, fg: &str, level: u8) -> String {
-    let heights = [4.2, 6.6, 9.2, 12.0];
-    let bottom = cy + 6.0;
+    let heights = [4.6, 7.2, 9.9, 12.5];
+    let bottom = cy + 6.25;
     let mut out = String::new();
     for (i, h) in heights.iter().enumerate() {
         out.push_str(&format!(
-            r#"<rect x="{}" y="{}" width="3.2" height="{}" rx="1" fill="{fg}" fill-opacity="{}"/>"#,
-            num(x + i as f32 * 4.93),
+            r#"<rect x="{}" y="{}" width="3.5" height="{}" rx="1.1" fill="{fg}" fill-opacity="{}"/>"#,
+            num(x + i as f32 * 5.5),
             num(bottom - h),
             num(*h),
             if (i as u8) < level { 1.0 } else { 0.3 }
@@ -476,10 +483,10 @@ fn cellular(x: f32, cy: f32, fg: &str, level: u8) -> String {
 
 fn wifi(x: f32, cy: f32, fg: &str, level: u8) -> String {
     // A fan of three bands with its apex at the bottom centre.
-    let (ax, ay) = (x + 8.3, cy + 6.3);
+    let (ax, ay) = (x + 8.35, cy + 6.0);
     let half = 44.0f32.to_radians();
     let pt = |r: f32, a: f32| (ax + r * a.sin(), ay - r * a.cos());
-    let bands = [(0.0, 3.6), (5.3, 8.0), (9.7, 12.4)];
+    let bands = [(0.0, 3.5), (5.1, 7.7), (9.3, 11.9)];
     let mut out = String::new();
     for (i, (ri, ro)) in bands.iter().enumerate() {
         let (x0, y0) = pt(*ro, -half);
@@ -514,7 +521,7 @@ fn wifi(x: f32, cy: f32, fg: &str, level: u8) -> String {
 
 fn battery(x: f32, cy: f32, fg: &str, level: f32, charging: bool, percentage: bool) -> String {
     let level = if level.is_finite() { level.clamp(0.0, 1.0) } else { 1.0 };
-    let (w, h) = (24.6, 12.6);
+    let (w, h) = (25.0, 12.5);
     let y = cy - h / 2.0;
     let mut out = String::new();
     // Terminal nub.
@@ -663,14 +670,14 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         label_fg: WHITE,
     };
     let grid_area = Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y);
-    cx.label_fg = cx.auto_fg(scene.label_color, grid_area);
+    cx.label_fg = cx.auto_fg(scene.label_color, grid_area, 0.86);
 
     // Shared definitions.
     let s = dev.icon_size;
     cx.defs.push_str(&paint.defs);
     cx.defs.push_str(&format!(
-        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-15%" width="130%" height="135%"><feGaussianBlur stdDeviation="9"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feOffset in="b" dy="0.6" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.5"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
-        mask = icon_mask(0.0, 0.0, s)
+        r##"<path id="icon-shape" d="{mask}"/><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
+        mask = if ios26 { continuous_rect(0.0, 0.0, s, s, s * 0.26) } else { icon_mask(0.0, 0.0, s) }
     ));
 
     // Grid.

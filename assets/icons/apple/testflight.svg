@@ -4,33 +4,56 @@
       <stop offset="0" stop-color="#10A8FF"/>
       <stop offset="1" stop-color="#3470FF"/>
     </linearGradient>
-    <linearGradient id="testflight-disc" x1="220" y1="140" x2="760" y2="860" gradientUnits="userSpaceOnUse">
+    <linearGradient id="testflight-disc" x1="330" y1="110" x2="400" y2="500" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/>
-      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="0.8" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="testflight-blade" x1="-70" y1="-410" x2="70" y2="-30" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#DCEEFF"/>
+    <linearGradient id="testflight-disc2" x1="540" y1="560" x2="900" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.34"/>
     </linearGradient>
+    <linearGradient id="testflight-disc3" x1="520" y1="600" x2="300" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6D8FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E6D8FF" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="testflight-blade" x1="-62" y1="0" x2="62" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6EEFF"/>
+      <stop offset="0.5" stop-color="#A9D5F8"/>
+      <stop offset="1" stop-color="#D0EAFF"/>
+    </linearGradient>
+    <clipPath id="testflight-lo">
+      <rect x="0" y="512" width="1024" height="512"/>
+    </clipPath>
     <filter id="testflight-sh" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0A3FB0" flood-opacity="0.35"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0A3FB0" flood-opacity="0.3"/>
     </filter>
   </defs>
   <rect width="1024" height="1024" fill="url(#testflight-bg)"/>
-  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="4">
-    <path d="M 304 0 L 304 1024 M 512 0 L 512 1024 M 720 0 L 720 1024 M 0 256 L 1024 256 M 0 512 L 1024 512 M 0 768 L 1024 768"/>
-    <rect x="64" y="20" width="240" height="236" rx="60"/>
-    <rect x="720" y="20" width="240" height="236" rx="60"/>
-    <rect x="64" y="768" width="240" height="236" rx="60"/>
-    <rect x="720" y="768" width="240" height="236" rx="60"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-disc)"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-disc2)"/>
+  <circle cx="512" cy="512" r="410" fill="url(#testflight-disc3)" clip-path="url(#testflight-lo)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="5">
+    <path d="M 256 0 L 256 1024 M 512 0 L 512 1024 M 768 0 L 768 1024 M 0 256 L 1024 256 M 0 512 L 1024 512 M 0 768 L 1024 768"/>
+    <path d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(1024 0) scale(-1 1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(0 1024) scale(1 -1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
+    <path transform="translate(1024 1024) scale(-1 -1)" d="M 164 16 L 236 16 Q 256 16 256 36 L 256 236 Q 256 256 236 256 L 36 256 Q 16 256 16 236 L 16 164 A 148 148 0 0 1 164 16 Z"/>
   </g>
-  <circle cx="516" cy="512" r="408" fill="url(#testflight-disc)"/>
-  <g filter="url(#testflight-sh)">
-    <g transform="translate(512 500)">
-      <path d="M -26 -48 L -66 -246 L -32 -396 L 32 -396 L 66 -246 L 26 -48 Z" fill="url(#testflight-blade)" fill-opacity="0.95" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="26" stroke-linejoin="round"/>
-      <path transform="rotate(120)" d="M -26 -48 L -66 -246 L -32 -396 L 32 -396 L 66 -246 L 26 -48 Z" fill="url(#testflight-blade)" fill-opacity="0.95" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="26" stroke-linejoin="round"/>
-      <path transform="rotate(240)" d="M -26 -48 L -66 -246 L -32 -396 L 32 -396 L 66 -246 L 26 -48 Z" fill="url(#testflight-blade)" fill-opacity="0.95" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="26" stroke-linejoin="round"/>
+  <g filter="url(#testflight-sh)" stroke-linejoin="round">
+    <g transform="translate(512 514)">
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="#E4F3FF" stroke="#E4F3FF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="url(#testflight-blade)" stroke="#C4E4FF" stroke-width="12"/>
+    </g>
+    <g transform="translate(512 514) rotate(120)">
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="#E4F3FF" stroke="#E4F3FF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="url(#testflight-blade)" stroke="#C4E4FF" stroke-width="12"/>
+    </g>
+    <g transform="translate(512 514) rotate(240)">
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="#E4F3FF" stroke="#E4F3FF" stroke-width="28"/>
+      <path d="M -20 -399 L 20 -399 L 59 -238 L 23 -41 L -23 -41 L -59 -238 Z" fill="url(#testflight-blade)" stroke="#C4E4FF" stroke-width="12"/>
     </g>
   </g>
 </svg>

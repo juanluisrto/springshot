@@ -29,7 +29,6 @@ fn main() {
     let assets = Dir(scene_path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
     let host = Host { assets: &assets, widgets: &[], fonts: Default::default() };
     let t = std::time::Instant::now();
-    let t = std::time::Instant::now();
     let svg_ms = springshot_core::render_svg(&scene, &host).map(|_| t.elapsed().as_millis()).unwrap_or(0);
     if args.iter().any(|a| a == "--profile") {
         let r = springshot_core::render_svg(&scene, &host).unwrap();

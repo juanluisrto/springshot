@@ -85,6 +85,10 @@ content inside the central ~80% (the mask eats the corners).
 * Third-party icons: the engine prefers real artwork the user fetched from
   the App Store (cached locally, never committed); the drawn SVG is the
   offline fallback.
+* Dark appearance: an optional `<id>.dark.svg` next to `<id>.svg` is the icon's
+  iOS "Dark" variant (standard dark tile: vertical gradient `#313131` to
+  `#141414`, glyph in the app's key colour). The engine uses it when the scene
+  asks for dark icons and falls back to the light file.
 * Dynamic icons: the engine draws `calendar` (weekday + day from the scene
   date) and `clock` (hands from the scene time) itself; static `calendar.svg`
   / `clock.svg` are still provided as fallbacks.

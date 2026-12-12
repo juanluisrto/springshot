@@ -33,12 +33,14 @@ const STARTER = {
 
 const EXAMPLES = [STARTER, ...repoExamples.filter((e) => e && e.name !== STARTER.name)];
 const DEFAULT_EXAMPLE =
-  repoExamples.find((e) => /^(home|hero|default|showcase|basic)/i.test(e.name)) || STARTER;
+  repoExamples.find((e) => /^(home|hero|default|showcase)/i.test(e.name)) || STARTER;
 
 const STORE_KEY = "springshot.playground.v1";
 const DEFAULT_NOW = "2026-06-09T09:41";
 const DOCK_MAX = 4;
 const RENDER_DEBOUNCE_MS = 140;
+const FULL_RENDER_DELAY_MS = 260;
+const PREVIEW_SCALE = 1;
 const FONT_EXT = /\.(otf|ttf|ttc)$/i;
 
 const $ = (id) => document.getElementById(id);
@@ -86,8 +88,12 @@ const state = {
   inFlight: null,
   queued: null,
   timer: 0,
-  last: null, // { scene, blob, url, pixelWidth, pixelHeight, width, height, scale, ms, warnings }
-  renders: 0,
+  fullTimer: 0,
+  shown: "", // object URL of the image on screen (preview or full size)
+  good: "", // the last scene text that rendered without an error
+  last: null, // the last full-size render: { scene, blob, url, pixelWidth, pixelHeight, width, height, scale, ms, warnings }
+  renders: 0, // full-size renders painted
+  previews: 0,
   svgWaiters: new Map(),
 };
 
@@ -95,6 +101,9 @@ const state = {
 window.__springshot = {
   get renders() {
     return state.renders;
+  },
+  get previews() {
+    return state.previews;
   },
   get last() {
     return state.last;
@@ -268,16 +277,50 @@ function pretty(v, depth = 0, lead = 0) {
 }
 
 // -------------------------------------------------------------- worker ----
+//
+// One worker owns the WebAssembly module. Every edit is rendered twice: a
+// quick preview at 1 px per point, then, once the editor has been quiet for a
+// moment, the real thing at the device scale (3x, a couple of seconds). A
+// full-size render that is still running when the scene changes is cancelled
+// by replacing the worker; the compiled module is shared, so that is cheap.
+
+const WASM_URL = new URL("./pkg/springshot_wasm_bg.wasm", import.meta.url);
+
+async function compileModule() {
+  try {
+    return await WebAssembly.compileStreaming(fetch(WASM_URL));
+  } catch {
+    try {
+      // Hosts that serve .wasm with the wrong MIME type.
+      return await WebAssembly.compile(await (await fetch(WASM_URL)).arrayBuffer());
+    } catch {
+      return null; // The worker loads it by URL and reports what went wrong.
+    }
+  }
+}
+
+const wasmModule = compileModule();
 
 function startWorker() {
   const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   state.worker = worker;
   state.ready = false;
   state.inFlight = null;
+
+  wasmModule.then((module) => {
+    if (state.worker !== worker) return;
+    try {
+      worker.postMessage({ type: "init", module });
+    } catch {
+      worker.postMessage({ type: "init", module: null });
+    }
+  });
+  // These wait in the worker until it is initialised.
   for (const [name, a] of state.assets) worker.postMessage({ type: "asset", name, bytes: a.bytes });
   for (const f of state.fonts) worker.postMessage({ type: "font", bytes: f.bytes });
 
   worker.onmessage = (ev) => {
+    if (state.worker !== worker) return;
     const msg = ev.data;
     if (msg.type === "ready") onReady(msg.info);
     else if (msg.type === "rendered") onRendered(msg);
@@ -289,9 +332,20 @@ function startWorker() {
     else if (msg.type === "fatal") onFatal(msg.error);
   };
   worker.onerror = (ev) => {
+    if (state.worker !== worker) return;
     ev.preventDefault();
     onFatal(ev.message || "the render worker failed to start");
   };
+}
+
+function restartWorker() {
+  const pending = [...state.svgWaiters.values()];
+  state.svgWaiters.clear();
+  state.worker.onmessage = state.worker.onerror = null;
+  state.worker.terminate();
+  startWorker();
+  // SVG exports that were waiting behind the cancelled render start over.
+  for (const w of pending) postSvgRequest(w);
 }
 
 function onFatal(error) {
@@ -304,9 +358,10 @@ function onFatal(error) {
 function onCrashed(error) {
   // The module trapped (a bug in the renderer). Start clean and tell the user.
   const failed = state.inFlight;
-  state.worker.terminate();
   for (const w of state.svgWaiters.values()) w.reject(new Error("the renderer crashed"));
   state.svgWaiters.clear();
+  state.worker.onmessage = state.worker.onerror = null;
+  state.worker.terminate();
   startWorker();
   if (failed) {
     showRenderError(`The renderer crashed on this scene (${error}). Please report it with the scene JSON.`, "Renderer");
@@ -320,17 +375,22 @@ function onReady(info) {
   if (first) {
     el.version.textContent = `v${info.version}`;
     fillStaticOptions();
+    el.controls.disabled = !state.parsed;
+    if (state.parsed) {
+      syncControls(state.parsed);
+      scheduleRender(0);
+    }
   }
-  el.controls.disabled = !state.parsed;
-  if (state.parsed) syncControls(state.parsed);
-  if (state.parsed) scheduleRender(0);
+  pump();
 }
 
+/** Asks for a render of the current text: preview first, full size after. */
 function scheduleRender(delay = RENDER_DEBOUNCE_MS) {
   clearTimeout(state.timer);
+  clearTimeout(state.fullTimer);
   const go = () => {
     if (!state.parsed) return;
-    state.queued = { id: ++state.seq, scene: el.scene.value };
+    state.queued = { id: ++state.seq, scene: el.scene.value, phase: "preview" };
     pump();
   };
   if (delay <= 0) go();
@@ -338,34 +398,102 @@ function scheduleRender(delay = RENDER_DEBOUNCE_MS) {
 }
 
 function pump() {
-  if (!state.ready || state.inFlight || !state.queued) return;
+  if (!state.queued) return;
+  if (state.inFlight && state.inFlight.phase === "full" && state.queued.phase === "preview") {
+    restartWorker(); // Cancel the slow render; the queued one runs when the new worker is up.
+    return;
+  }
+  if (!state.ready || state.inFlight) return;
   state.inFlight = state.queued;
   state.queued = null;
   setStatus("busy", "Rendering");
-  state.worker.postMessage({ type: "render", ...state.inFlight });
+  const { id, scene, phase } = state.inFlight;
+  state.worker.postMessage({ type: "render", id, scene, scale: phase === "preview" ? PREVIEW_SCALE : null });
 }
 
 function onRendered(msg) {
   const request = state.inFlight;
+  if (!request || request.id !== msg.id) return;
   state.inFlight = null;
-  if (!request || request.id !== msg.id) return pump();
-  // A newer edit is already waiting: skip painting this one.
+  // A newer edit is already waiting: do not paint this one (unless nothing is showing yet).
   const superseded = !!state.queued;
-  if (msg.ok) {
-    if (!superseded || !state.last) showRender(request, msg);
+  if (!msg.ok) {
+    if (!superseded) showRenderError(msg.error, "Scene");
+  } else if (request.phase === "preview") {
+    if (!superseded || !state.shown) showPreview(request, msg);
+    if (!superseded) {
+      clearTimeout(state.fullTimer);
+      state.fullTimer = setTimeout(() => {
+        if (state.queued || state.inFlight || el.scene.value !== request.scene) return;
+        state.queued = { id: ++state.seq, scene: request.scene, phase: "full", previewMs: msg.ms };
+        pump();
+      }, FULL_RENDER_DELAY_MS);
+    }
   } else if (!superseded) {
-    showRenderError(msg.error, "Scene");
+    showRender(request, msg);
   }
   pump();
 }
 
+const pt = (n) => String(Math.round(n * 100) / 100);
+const sep = '<span class="sep">/</span>';
+
+function paint(msg) {
+  const url = URL.createObjectURL(new Blob([msg.png], { type: "image/png" }));
+  const previous = state.shown;
+  state.shown = url;
+  el.shot.onload = () => {
+    if (previous && previous !== state.last?.url) URL.revokeObjectURL(previous);
+  };
+  el.shot.src = url;
+  // Never show the phone larger than its size in points: 1 pt = 1 CSS px.
+  el.shot.style.maxWidth = `min(100%, ${Math.round(msg.width)}px)`;
+  el.shot.hidden = false;
+  el.placeholder.hidden = true;
+
+  const warnings = msg.warnings || [];
+  el.warnings.replaceChildren(
+    ...warnings.map((w) => {
+      const li = document.createElement("li");
+      li.textContent = w;
+      return li;
+    }),
+  );
+  el.warnings.hidden = warnings.length === 0;
+
+  if (state.problem && state.problem.source === "JSON") {
+    // The text became invalid while this render was in flight.
+    markStale();
+  } else {
+    el.stage.dataset.state = "fresh";
+    el.stage.dataset.note = "";
+    setProblem(null);
+  }
+  return url;
+}
+
+function showPreview(request, msg) {
+  paint(msg);
+  state.good = request.scene;
+  state.previews++;
+  const device = state.info?.devices.find((d) => d.id === (state.parsed?.device || "iphone-17-pro"));
+  const scale = device ? device.scale : 3;
+  el.readout.innerHTML =
+    `${pt(msg.width)} × ${pt(msg.height)} pt${sep}preview <b>${Math.round(msg.ms)} ms</b>` +
+    `${sep}rendering at ${pt(scale)}x`;
+  el.downloadPng.disabled = true;
+  for (const b of [el.copySvg, el.downloadSvg]) b.disabled = false;
+  if (!state.problem) setStatus("ok", "Valid");
+}
+
 function showRender(request, msg) {
-  const blob = new Blob([msg.png], { type: "image/png" });
-  const url = URL.createObjectURL(blob);
-  const previous = state.last;
+  const old = state.last;
+  const url = paint(msg);
+  if (old && old.url !== url) URL.revokeObjectURL(old.url);
+  state.good = request.scene;
   state.last = {
     scene: request.scene,
-    blob,
+    blob: new Blob([msg.png], { type: "image/png" }),
     url,
     pixelWidth: msg.pixelWidth,
     pixelHeight: msg.pixelHeight,
@@ -373,48 +501,23 @@ function showRender(request, msg) {
     height: msg.height,
     scale: msg.scale,
     ms: msg.ms,
+    previewMs: request.previewMs,
     warnings: msg.warnings || [],
   };
   state.renders++;
-
-  el.shot.onload = () => {
-    if (previous) URL.revokeObjectURL(previous.url);
-  };
-  el.shot.src = url;
-  // Never show the phone larger than its size in points: 1 pt = 1 CSS px.
-  el.shot.style.maxWidth = `min(100%, ${Math.round(msg.width)}px)`;
-  el.shot.hidden = false;
   el.shot.dataset.renders = String(state.renders);
   el.shot.dataset.pixelWidth = String(msg.pixelWidth);
   el.shot.dataset.pixelHeight = String(msg.pixelHeight);
-  el.placeholder.hidden = true;
-  el.stage.dataset.state = "fresh";
-  el.stage.dataset.note = "";
 
-  const pt = (n) => String(Math.round(n * 100) / 100);
   el.readout.innerHTML =
     `<b>${msg.pixelWidth} × ${msg.pixelHeight}</b> px` +
-    `<span class="sep">/</span>${pt(msg.width)} × ${pt(msg.height)} pt @${pt(msg.scale)}x` +
-    `<span class="sep">/</span><b>${Math.round(msg.ms)} ms</b>` +
-    `<span class="sep">/</span>${formatBytes(blob.size)}`;
-
-  el.warnings.replaceChildren(
-    ...state.last.warnings.map((w) => {
-      const li = document.createElement("li");
-      li.textContent = w;
-      return li;
-    }),
-  );
-  el.warnings.hidden = state.last.warnings.length === 0;
+    `${sep}${pt(msg.width)} × ${pt(msg.height)} pt @${pt(msg.scale)}x` +
+    `${sep}<b>${Math.round(msg.ms)} ms</b>` +
+    (request.previewMs ? ` <span class="dim">(preview ${Math.round(request.previewMs)} ms)</span>` : "") +
+    `${sep}${formatBytes(state.last.blob.size)}`;
 
   for (const b of [el.downloadPng, el.copySvg, el.downloadSvg]) b.disabled = false;
-  if (state.problem && state.problem.source === "JSON") {
-    // The text became invalid while this render was in flight.
-    markStale();
-  } else {
-    setProblem(null);
-    setStatus("ok", "Valid");
-  }
+  if (!state.problem) setStatus("ok", "Valid");
 }
 
 function showRenderError(error, source) {
@@ -429,7 +532,7 @@ function showRenderError(error, source) {
 }
 
 function markStale() {
-  if (state.last) {
+  if (state.shown) {
     el.stage.dataset.state = "stale";
     el.stage.dataset.note = "Showing the last good render";
   }
@@ -479,6 +582,7 @@ function sceneChanged({ immediate = false } = {}) {
   if (result.problem) {
     state.parsed = null;
     clearTimeout(state.timer);
+    clearTimeout(state.fullTimer);
     state.queued = null;
     el.controls.disabled = true;
     setProblem(result.problem);
@@ -487,11 +591,12 @@ function sceneChanged({ immediate = false } = {}) {
   }
   state.parsed = result.value;
   if (state.problem && state.problem.source === "JSON") setProblem(null);
-  el.controls.disabled = !state.ready;
-  if (state.ready) syncControls(result.value);
+  // `info` arrives with the first worker; later workers (restarts) reuse it.
+  el.controls.disabled = !state.info;
   save();
-  if (state.ready) scheduleRender(immediate ? 0 : RENDER_DEBOUNCE_MS);
-  else setStatus("busy", "Waiting for the renderer");
+  if (!state.info) return setStatus("busy", "Loading the renderer");
+  syncControls(result.value);
+  scheduleRender(immediate ? 0 : RENDER_DEBOUNCE_MS);
 }
 
 /** Applies a change made with a quick control to the scene text. */
@@ -950,19 +1055,23 @@ function download(blob, filename) {
 function fileStem() {
   let device = "home-screen";
   try {
-    device = JSON.parse(state.last.scene).device || device;
+    device = JSON.parse(state.good).device || device;
   } catch {
     // Keep the generic name.
   }
   return `springshot-${String(device).replace(/[^a-z0-9-]+/gi, "-")}`;
 }
 
+function postSvgRequest(waiter) {
+  const id = ++state.seq;
+  state.svgWaiters.set(id, waiter);
+  state.worker.postMessage({ type: "svg", id, scene: waiter.scene, flatten: waiter.flatten });
+}
+
 function requestSvg() {
   return new Promise((resolve, reject) => {
-    if (!state.last || !state.ready) return reject(new Error("nothing rendered yet"));
-    const id = ++state.seq;
-    state.svgWaiters.set(id, { resolve, reject });
-    state.worker.postMessage({ type: "svg", id, scene: state.last.scene, flatten: el.flatten.checked });
+    if (!state.good) return reject(new Error("nothing rendered yet"));
+    postSvgRequest({ resolve, reject, scene: state.good, flatten: el.flatten.checked });
   });
 }
 

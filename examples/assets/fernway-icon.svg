@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Original artwork for the springshot examples: icon of the made-up plant-care app "Fernway". CC0. -->
+  <defs>
+    <linearGradient id="fernway-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fd487"/>
+      <stop offset="1" stop-color="#17854a"/>
+    </linearGradient>
+    <linearGradient id="fernway-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3f6e7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#fernway-bg)"/>
+  <circle cx="512" cy="330" r="520" fill="#ffffff" opacity="0.07"/>
+  <!-- big leaf -->
+  <path d="M318 742C292 470 470 268 772 252C790 540 606 742 318 742Z" fill="url(#fernway-leaf)"/>
+  <path d="M286 778C380 640 500 500 664 372" fill="none" stroke="#1f9553" stroke-width="30" stroke-linecap="round"/>
+  <path d="M430 610C438 556 436 510 424 462M520 520C530 470 530 426 520 384M446 600C500 606 552 600 604 584M534 512C584 516 630 510 676 494" fill="none" stroke="#1f9553" stroke-width="22" stroke-linecap="round"/>
+  <!-- small leaf -->
+  <path d="M300 720C214 664 196 560 252 470C330 532 350 632 300 720Z" fill="#ffffff" opacity="0.72"/>
+</svg>

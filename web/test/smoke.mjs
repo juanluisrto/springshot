@@ -126,8 +126,12 @@ try {
   watch(page, errors, "desktop");
   const t0 = Date.now();
   await page.goto(base);
+  await page.waitForFunction(() => window.__springshot.previews > 0 && document.getElementById("shot").naturalWidth > 0, null, { timeout: 60_000 });
+  const firstPaint = Date.now() - t0;
+  const previewWidth = await page.evaluate(() => document.getElementById("shot").naturalWidth);
   let r = await nextRender(page, 0);
-  check(true, "first render appears", `${Date.now() - t0} ms after navigation, render ${Math.round(r.ms)} ms`);
+  check(previewWidth > 0, "a preview appears first", `${previewWidth} px wide, ${firstPaint} ms after navigation`);
+  check(true, "the full-size render follows", `${Date.now() - t0} ms after navigation, render ${Math.round(r.ms)} ms`);
   check((await page.title()) === "springshot", "page title is springshot");
   check((await page.locator('a[href="https://github.com/juanluisrto/springshot"]').count()) === 1, "links to the repository");
 
@@ -244,7 +248,7 @@ try {
   await page.waitForSelector("#problem:not([hidden])");
   let problem = await page.evaluate(() => window.__springshot.problem);
   check(problem.source === "JSON" && problem.line === 2, "broken JSON is reported with its line", `${problem.message} @ ${problem.line}:${problem.col}`);
-  check(await page.locator("#controls").isDisabled(), "quick controls are disabled while the JSON is broken");
+  check(await page.locator("#device").isDisabled(), "quick controls are disabled while the JSON is broken");
 
   // An error from the engine is shown too.
   await page.fill("#scene", good.replace('"iphone-17-pro"', '"iphone-0"'));
@@ -256,6 +260,19 @@ try {
   await page.fill("#scene", good);
   r = await nextRender(page, r.renders);
   check(await page.locator("#problem").isHidden(), "the error clears when the scene is valid again");
+
+  // Typing while the slow full-size render runs cancels it: the next preview is not stuck behind it.
+  const previewsBefore = await page.evaluate(() => window.__springshot.previews);
+  await page.fill("#scene", good.replace('"badge": 3', '"badge": 4'));
+  await page.waitForFunction((n) => window.__springshot.previews > n, previewsBefore);
+  await page.waitForTimeout(450); // the full-size render has started by now
+  const tEdit = Date.now();
+  await page.fill("#scene", good.replace('"badge": 3', '"badge": 5'));
+  await page.waitForFunction((n) => window.__springshot.previews > n, previewsBefore + 1);
+  const previewLatency = Date.now() - tEdit;
+  check(previewLatency < 1500, "an edit during a full-size render previews promptly", `${previewLatency} ms`);
+  await page.fill("#scene", good);
+  r = await nextRender(page, r.renders);
 
   // Exports.
   const [pngDownload] = await Promise.all([page.waitForEvent("download"), page.click("#download-png")]);

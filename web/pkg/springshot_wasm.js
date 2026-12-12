@@ -78,15 +78,20 @@ export function remove_asset(name) {
 /**
  * Like [`render_png`], but returns
  * `{ png: Uint8Array, width, height, scale, pixelWidth, pixelHeight, warnings: string[] }`
- * (`width`/`height` in points).
+ * (`width`/`height` in points, `scale` in pixels per point).
+ *
+ * `scale` overrides the device scale (3 on current iPhones): pass `1` for a
+ * fast preview, `undefined` for the real screenshot size.
  * @param {string} scene_json
  * @param {any} assets
+ * @param {number | null} [scale]
  * @returns {any}
  */
-export function render(scene_json, assets) {
+export function render(scene_json, assets, scale) {
+    const val2 = +(isLikeNone(scale) ? Number.MAX_SAFE_INTEGER : Math.fround(scale));
     const ptr0 = passStringToWasm0(scene_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.render(ptr0, len0, assets);
+    const ret = wasm.render(ptr0, len0, assets, val2);
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }

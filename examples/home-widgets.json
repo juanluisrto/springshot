@@ -1,0 +1,41 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "statusBar": { "battery": 0.82 },
+  "wallpaper": { "preset": "sunrise" },
+  "items": [
+    {
+      "widget": {
+        "kind": "weather", "city": "Lisbon", "temp": 22, "condition": "partly-cloudy",
+        "conditionText": "Partly Cloudy", "high": 26, "low": 17, "unit": "C"
+      },
+      "size": "small", "label": "Weather"
+    },
+    {
+      "widget": {
+        "kind": "calendar",
+        "events": [
+          { "title": "Design review", "start": "10:30", "end": "11:15", "color": "#ff9500" },
+          { "title": "Lunch with Ines", "start": "13:00", "end": "14:00", "color": "#34c759" }
+        ]
+      },
+      "size": "small", "label": "Calendar"
+    },
+    {
+      "widget": {
+        "kind": "reminders", "list": "Today", "color": "#007aff",
+        "items": [
+          { "title": "Book train tickets to Porto" },
+          { "title": "Call the dentist" },
+          { "title": "Pick up dry cleaning" },
+          { "title": "Renew gym membership" }
+        ]
+      },
+      "size": "medium", "label": "Reminders"
+    },
+    "photos", "camera", "maps", { "app": "mail", "badge": 4 },
+    "notes", "music", "podcasts", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "whatsapp"]
+}

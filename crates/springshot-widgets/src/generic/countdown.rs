@@ -34,7 +34,7 @@ pub fn render(p: &Value, ctx: &WidgetCtx) -> Result<WidgetSvg, String> {
     // Progress from `start` (default: 100 days out, or the count if larger).
     let start = pstr(p, "start").and_then(parse_date).map(|(y, mo, d)| day_number(y, mo, d));
     let frac = pnum(p, "progress").unwrap_or_else(|| {
-        let s = start.unwrap_or_else(|| target - (days.max(0) * 100 / 55).max(100).min(366));
+        let s = start.unwrap_or_else(|| target - (days.max(0) * 100 / 55).clamp(100, 366));
         let total = (target - s).max(1) as f32;
         ((today - s) as f32 / total).clamp(0.0, 1.0)
     });

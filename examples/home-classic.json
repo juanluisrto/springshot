@@ -1,0 +1,14 @@
+{
+  "device": "iphone-17-pro",
+  "appearance": "light",
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": { "preset": "glacier" },
+  "items": [
+    "facetime", "calendar", "photos", "camera",
+    "mail", "notes", "reminders", "clock",
+    "news", "tv", "podcasts", "app-store",
+    "maps", "health", "wallet", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "music"],
+  "pageIndicator": "search"
+}
