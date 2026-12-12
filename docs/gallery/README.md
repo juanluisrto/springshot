@@ -20,3 +20,4 @@ script again.
 | ![](home-large-icons.webp) | [`home-large-icons.json`](../../examples/home-large-icons.json) | Large icons (`"icons": {"size": "large"}`): bigger icons and no labels, a small Weather widget on the same grid, badges, page dots. |
 | ![](home-dark-icons.webp) | [`home-dark-icons.json`](../../examples/home-dark-icons.json) | Dark icons (`"icons": {"appearance": "dark"}`) in dark appearance on the `graphite` wallpaper: the dark variant of every Apple app icon. |
 | ![](home-tinted.webp) | [`home-tinted.json`](../../examples/home-tinted.json) | Tinted icons (`"icons": {"appearance": "tinted", "tint": "#4f8cff"}`): every icon redrawn in one colour on dark tiles, `midnight` wallpaper. |
+| ![](home-iphone-18.webp) | [`home-iphone-18.json`](../../examples/home-iphone-18.json) | `iphone-18-pro` with `"frame": "silver"`: the narrower Dynamic Island (its width is an estimate), Weather and Fitness widgets (small), Calendar (medium), a badge, `lilac` wallpaper. |

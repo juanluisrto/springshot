@@ -51,8 +51,17 @@ pub fn run(args: &ListArgs) -> Result<(), Failure> {
                 let n = devices.iter().map(|d| d.name.chars().count()).max().unwrap_or(4).max(4);
                 outln!(out, "{:<w$}  {:<n$}  {:<9}  {}", "ID", "NAME", "POINTS", "PIXELS");
                 for d in devices {
+                    // A layout the engine approximates (the screen size is published, the Home Screen
+                    // geometry is not), or a device whose cut-out alone is an estimate.
+                    let note = if d.provisional {
+                        "  (layout approximate)"
+                    } else if d.island_estimated {
+                        "  (Dynamic Island estimated)"
+                    } else {
+                        ""
+                    };
                     outln!(out, 
-                        "{:<w$}  {:<n$}  {:<9}  {}x{}",
+                        "{:<w$}  {:<n$}  {:<9}  {}x{}{note}",
                         d.id,
                         d.name,
                         format!("{}x{}", d.width, d.height),

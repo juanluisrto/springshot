@@ -5,30 +5,59 @@
 //! `NO_PROXY` honoured). Trust is the bundled Mozilla roots plus every
 //! certificate in `SSL_CERT_FILE`, so the same binary works on a plain
 //! machine and behind a TLS-inspecting proxy that has its own CA.
+//!
+//! All of it sits behind the default-on `net` cargo feature. Without it
+//! (`cargo build -p springshot-cli --no-default-features`) the binary has no
+//! HTTP or TLS code and every request fails with a message that says so.
 
 use std::time::Duration;
 
+#[cfg(feature = "net")]
 use ureq::tls::{parse_pem, Certificate, PemItem, RootCerts, TlsConfig};
 
 /// Largest body we are willing to hold in memory (icons are ~1 MB).
+#[cfg(feature = "net")]
 const MAX_BODY: u64 = 64 * 1024 * 1024;
 
+#[cfg(feature = "net")]
 pub struct Http {
     agent: ureq::Agent,
 }
 
+/// The build without the `net` feature: nothing to hold.
+#[cfg(not(feature = "net"))]
+pub struct Http;
+
+#[cfg(not(feature = "net"))]
 impl Http {
     pub fn new() -> Http {
-        let mut tls = TlsConfig::builder();
-        let extra = extra_roots();
-        if !extra.is_empty() {
-            let mut all: Vec<Certificate<'static>> = webpki_root_certs::TLS_SERVER_ROOT_CERTS
-                .iter()
-                .map(|c| Certificate::from_der(c.as_ref()).to_owned())
-                .collect();
-            all.extend(extra);
-            tls = tls.root_certs(RootCerts::new_with_certs(&all));
-        }
+        Http
+    }
+
+    pub fn get(&self, _url: &str) -> Result<Vec<u8>, HttpError> {
+        Err(HttpError { status: None, message: "this springshot was built without network support (the `net` cargo feature)".to_string() })
+    }
+}
+
+#[cfg(feature = "net")]
+impl Http {
+    pub fn new() -> Http {
+        // One copy of the Mozilla roots (as DER, so SSL_CERT_FILE can add to
+        // them), and ring named explicitly: ureq's own default provider is
+        // aws-lc-rs, which makes the binary 0.8 MB larger and needs cmake or
+        // NASM on some targets. rustls marks the ring provider deprecated
+        // only because it has no post-quantum key exchange, which fetching
+        // public App Store artwork does not need.
+        let mut roots: Vec<Certificate<'static>> = webpki_root_certs::TLS_SERVER_ROOT_CERTS
+            .iter()
+            .map(|c| Certificate::from_der(c.as_ref()).to_owned())
+            .collect();
+        roots.extend(extra_roots());
+        #[allow(deprecated)]
+        let provider = rustls::crypto::ring::default_provider();
+        let tls = TlsConfig::builder()
+            .unversioned_rustls_crypto_provider(std::sync::Arc::new(provider))
+            .root_certs(RootCerts::new_with_certs(&roots));
         let config = ureq::Agent::config_builder()
             .tls_config(tls.build())
             .proxy(ureq::Proxy::try_from_env())
@@ -47,7 +76,9 @@ impl Http {
             .read_to_vec()
             .map_err(|e| explain(url, &e))
     }
+}
 
+impl Http {
     /// Like [`Http::get`], but waits and retries when the server says it is
     /// busy (429 / 503), which the iTunes API does under bursts.
     pub fn get_patiently(&self, url: &str) -> Result<Vec<u8>, HttpError> {
@@ -77,6 +108,7 @@ impl std::fmt::Display for HttpError {
     }
 }
 
+#[cfg(feature = "net")]
 fn explain(url: &str, e: &ureq::Error) -> HttpError {
     let host = url.split("://").nth(1).unwrap_or(url).split(['/', '?']).next().unwrap_or(url);
     match e {
@@ -87,6 +119,7 @@ fn explain(url: &str, e: &ureq::Error) -> HttpError {
 
 /// Certificates from `SSL_CERT_FILE` (a PEM bundle). Unreadable or empty
 /// files are ignored: the Mozilla roots still apply.
+#[cfg(feature = "net")]
 fn extra_roots() -> Vec<Certificate<'static>> {
     let Some(path) = std::env::var_os("SSL_CERT_FILE").filter(|p| !p.is_empty()) else {
         return Vec::new();

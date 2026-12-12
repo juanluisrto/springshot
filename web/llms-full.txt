@@ -7,10 +7,11 @@ What an agent needs first:
 - **Input.** One JSON object = one Home Screen page. Every field is optional (`{}` is valid); keys are camelCase. Apps are named by id and flow in order into a 4-column x 6-row grid; the dock takes up to 4 apps. A widget takes 2x2 (`small`), 4x2 (`medium`) or 4x4 (`large`) cells.
 - **Output.** A PNG of the bare screen at 3x (1206 x 2622 px for the default device), optionally the SVG it is made from. Deterministic: the clock is the scene's `now`, never the real time; rendering never goes online.
 - **CLI.** `springshot render scene.json -o home.png` (`-` reads the scene from stdin). Exit 0 = written. A `warning:` on stderr means a placeholder was drawn (unknown app id, missing file): fix the scene. Exit 3 = invalid scene, 4 = an item does not fit, 2 = bad flag, 5 = I/O.
-- **Install.** `git clone https://github.com/juanluisrto/springshot && cd springshot && cargo build --release -p springshot-cli`; the binary is `target/release/springshot`. A stable Rust toolchain is all it needs.
-- **WebAssembly.** `import init, { render_png, check } from "https://juanluisrto.github.io/springshot/playground/pkg/springshot_wasm.js"`, `await init()`, then `render_png(sceneJson, assets)` returns PNG bytes and `check(sceneJson, assets)` returns `{ width, height, scale, warnings }`. `assets` maps the file names used in the scene to bytes.
-- **Validate.** JSON Schema (draft 2020-12): https://juanluisrto.github.io/springshot/schema/scene.schema.json. It rejects misspelt keys and out-of-range values that the engine silently ignores.
+- **Install.** No Rust, Xcode, simulator or browser is needed: `npm install -g springshot` (or, without installing, `npx springshot render scene.json -o home.png`) brings a prebuilt binary for macOS, Linux or Windows. Without npm: `curl -fsSL https://github.com/juanluisrto/springshot/releases/latest/download/install.sh | sh`, or in PowerShell `irm https://github.com/juanluisrto/springshot/releases/latest/download/install.ps1 | iex`; it downloads the latest release, checks its SHA-256 and puts `springshot` in `~/.local/bin`. It is one self-contained binary of about 7.6 MB (the download is under 4 MB). As a library for Node and browsers: `npm install springshot-core` (the same engine as WebAssembly). From source, with a Rust toolchain: `cargo install --locked --git https://github.com/juanluisrto/springshot springshot-cli`. Every way to install: https://github.com/juanluisrto/springshot/blob/main/docs/INSTALL.md.
+- **WebAssembly.** `import init, { render_png, check } from "https://www.juanluis.me/springshot/playground/pkg/springshot_wasm.js"`, `await init()`, then `render_png(sceneJson, assets)` returns PNG bytes and `check(sceneJson, assets)` returns `{ width, height, scale, warnings }`. `assets` maps the file names used in the scene to bytes.
+- **Validate.** JSON Schema (draft 2020-12): https://www.juanluis.me/springshot/schema/scene.schema.json. It rejects misspelt keys and out-of-range values that the engine silently ignores.
 - **Your own artwork.** App icon: `{"app": "my-app", "label": "My App", "icon": "my-icon.png"}`. Widget picture: `{"widget": {"kind": "image", "src": "my-widget.png"}, "size": "medium", "label": "My App"}`. With the CLI, paths resolve relative to the scene file.
+- **Examples.** The scenes listed under Examples render without a warning. Some refer to files, published next to them in `examples/assets/` (`fernway-icon.svg`, `fernway-widget-medium.svg`, `oeschinen-lake.jpg`): fetch those to the same relative path, or the render warns and draws a placeholder.
 
 A small complete scene:
 
@@ -29,12 +30,12 @@ A small complete scene:
 
 Top-level fields: `device`, `appearance`, `style`, `now`, `statusBar`, `wallpaper`, `items`, `dock`, `pageIndicator`, `pages`, `currentPage`, `icons`, `labels`, `labelColor`, `frame`, `roundedCorners`, `dynamicIsland`.
 
-- `device`: `iphone-17-pro` (default), `iphone-17-pro-max`, `iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-15-pro`.
+- `device`: `iphone-17-pro` (default), `iphone-18-pro`, `iphone-18-pro-max`, `iphone-duo` (cover display; layout approximate; status bar and dock in a column on the right), `iphone-duo-inner` (inner display; layout approximate), `iphone-17-pro-max`, `iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-15-pro`. A device marked *layout approximate* (`provisional: true` in devices.json) has no published Home Screen geometry: choose it only when that device is the point. `islandEstimated: true` there means only the Dynamic Island, drawn with `frame`, is an estimate.
 - `wallpaper`: a preset (`aurora`, `ember`, `glacier`, `graphite`, `lilac`, `meadow`, `midnight`, `ocean`, `sand`, `sunrise`, `glass-blue`), a `#hex` colour, `{"gradient": ...}` or `{"image": "photo.jpg", "blur": 12, "dim": 0.2}`.
-- Widget kinds: `calendar`, `weather`, `clock`, `batteries`, `fitness`, `reminders`, `stocks`, `music`, `notes`, `stat`, `list`, `text`, `countdown`, `ring`; and `image`, `svg`, `color` for your own picture or a flat card.
+- Widget kinds: `calendar`, `weather`, `clock`, `batteries`, `fitness`, `reminders`, `stocks`, `music`, `notes` look like Apple's widgets and draw sample content when they get no parameters; `stat`, `list`, `text`, `countdown`, `ring` are cards drawn from your data; `image`, `svg`, `color` are for your own picture or a flat card. A widget is `{"widget": {"kind": "weather", "city": "Madrid", "temp": 31}, "size": "small", "label": "Weather"}`: the parameters sit next to `kind`. They are NOT checked: a name the kind does not know (`"location"`, `"temperature"`) is ignored without a warning and the sample content is drawn. The parameter tables are in recipes.md: recipe 11 for the system kinds, recipe 10 for the generic ones.
 - App ids: see apps.json below, plus `calendar` and `clock` (drawn from `now`). Unknown ids are allowed and get a placeholder.
 
-This file is the whole manual in one piece: the recipes, the scene reference, the CLI reference and the id tables. The same content as separate files is listed in https://juanluisrto.github.io/springshot/llms.txt.
+This file is the whole manual in one piece: the recipes, the scene reference, the CLI reference and the id tables. The same content as separate files is listed in https://www.juanluis.me/springshot/llms.txt.
 
 ## Recipes
 
@@ -44,24 +45,28 @@ the same directory, and read the PNG.
 
 Conventions used below:
 
-* `springshot` is the CLI binary. Build it once with a stable Rust toolchain:
-  `git clone https://github.com/juanluisrto/springshot && cd springshot && cargo build --release -p springshot-cli`,
-  then use `target/release/springshot`.
+* `springshot` is the CLI binary. `npm install -g springshot` puts a prebuilt
+  one on your `PATH` (macOS, Linux, Windows; no Rust needed), and
+  `npx springshot ...` runs it without installing. Without npm:
+  `curl -fsSL https://github.com/juanluisrto/springshot/releases/latest/download/install.sh | sh`.
+  From source, with a Rust toolchain:
+  `cargo install --locked --git https://github.com/juanluisrto/springshot springshot-cli`.
+  [llms.txt](https://www.juanluis.me/springshot/llms.txt) lists every way to install.
 * A scene is ONE JSON object describing ONE Home Screen page. Every field is
-  optional. Field reference: [scene.md](https://juanluisrto.github.io/springshot/docs/scene.md). JSON Schema:
-  [scene.schema.json](https://juanluisrto.github.io/springshot/schema/scene.schema.json). Flags and exit
-  codes: [cli.md](https://juanluisrto.github.io/springshot/docs/cli.md).
+  optional. Field reference: [scene.md](https://www.juanluis.me/springshot/docs/scene.md). JSON Schema:
+  [scene.schema.json](https://www.juanluis.me/springshot/schema/scene.schema.json). Flags and exit
+  codes: [cli.md](https://www.juanluis.me/springshot/docs/cli.md).
 * Success is exit code 0 and nothing on stderr. A `warning:` line on stderr
   means something was replaced by a placeholder: the PNG is written, but fix
   the scene. Always read stderr.
 * The output is the bare screen at 3x the device's point size, exactly like
   a real screenshot. Pixel sizes per device are in
-  [devices.json](https://juanluisrto.github.io/springshot/data/devices.json).
+  [devices.json](https://www.juanluis.me/springshot/data/devices.json).
 * `my-icon.png`, `my-widget.png` and `photo.jpg` stand for your own files,
   next to `scene.json`. Nothing at hand? Sample files are in `../examples/assets/`:
-  [fernway-icon.svg](https://juanluisrto.github.io/springshot/examples/assets/fernway-icon.svg),
-  [fernway-widget-medium.svg](https://juanluisrto.github.io/springshot/examples/assets/fernway-widget-medium.svg),
-  [oeschinen-lake.jpg](https://juanluisrto.github.io/springshot/examples/assets/oeschinen-lake.jpg).
+  [fernway-icon.svg](https://www.juanluis.me/springshot/examples/assets/fernway-icon.svg),
+  [fernway-widget-medium.svg](https://www.juanluis.me/springshot/examples/assets/fernway-widget-medium.svg),
+  [oeschinen-lake.jpg](https://www.juanluis.me/springshot/examples/assets/oeschinen-lake.jpg).
 
 Every scene and command on this page is run by `tools/check-recipes.sh` in
 the repository, and every scene is validated against the schema by
@@ -83,7 +88,7 @@ the repository, and every scene is validated against the schema by
 springshot render scene.json -o home.png
 ```
 
-App ids are in [apps.json](https://juanluisrto.github.io/springshot/data/apps.json) (`springshot list apps`).
+App ids are in [apps.json](https://www.juanluis.me/springshot/data/apps.json) (`springshot list apps`).
 A scene can also come from a pipe: `echo '{"items":["mail"]}' | springshot render - -o home.png`.
 
 ### 2. My app icon and my widget on a Home Screen
@@ -116,7 +121,7 @@ springshot render scene.json -o home.png
 * Widget picture: `"size"` is `small` (2x2 cells, square), `medium` (4x2,
   about 2.1 : 1) or `large` (4x4, about 0.96 : 1). The exact point sizes per
   device are `widgetSmall` / `widgetMedium` / `widgetLarge` in
-  [devices.json](https://juanluisrto.github.io/springshot/data/devices.json); export at 3x. The picture is
+  [devices.json](https://www.juanluis.me/springshot/data/devices.json); export at 3x. The picture is
   scaled to fill and cropped (`"fit": "cover"`); use `"fit": "contain"` with a
   `"background": "#hex"` to letterbox instead.
 * Preview only the widget: `springshot widget image --size medium --params '{"src":"my-widget.png"}' -o widget.png`
@@ -227,7 +232,7 @@ springshot render scene.json -o home.png
 stays visible. Label and status bar colours adapt to the wallpaper; force
 them with `"labelColor"` and `"statusBar": {"color": ...}` (`light` or
 `dark`). Other wallpaper forms: `"aurora"` (a preset from
-[wallpapers.json](https://juanluisrto.github.io/springshot/data/wallpapers.json)), `"#1c1c1e"` (a colour),
+[wallpapers.json](https://www.juanluis.me/springshot/data/wallpapers.json)), `"#1c1c1e"` (a colour),
 `{"gradient": {"stops": ["#ff9a8b", "#6a5af9"], "angle": 180}}`. Flags on any
 scene: `--wallpaper photo.jpg --wallpaper-blur 12 --wallpaper-dim 0.2` (the
 flag's path is relative to the working directory).
@@ -320,14 +325,33 @@ the same scene renders on every device.
 ```sh
 springshot render scene.json -o home.png
 springshot render scene.json -o home-plus.png --device iphone-16-plus
+springshot render scene.json -o home-18-pro.png --device iphone-18-pro --frame
 for d in $(springshot list devices --json | python3 -c 'import json,sys; print(" ".join(x["id"] for x in json.load(sys.stdin)))'); do
   springshot render scene.json -o "home-$d.png" --device "$d"
 done
 ```
 
 Device ids with their point and pixel sizes are in
-[devices.json](https://juanluisrto.github.io/springshot/data/devices.json) (`springshot list devices`). The
+[devices.json](https://www.juanluis.me/springshot/data/devices.json) (`springshot list devices`). The
 flag wins over the scene.
+
+The iPhone 18 line-up:
+
+* `iphone-18-pro` and `iphone-18-pro-max` have the screens of
+  `iphone-17-pro` and `iphone-17-pro-max`: a bare screenshot of the same
+  scene is the same picture, pixel for pixel. Only the Dynamic Island is
+  narrower, and it is drawn only with `frame`, `roundedCorners` or
+  `dynamicIsland`.
+* `iphone-duo` is the cover display of the foldable iPhone Duo and
+  `iphone-duo-inner` its inner display, held upright. Their Home Screen
+  geometry is not published, so both are approximations: `"provisional":
+  true` in devices.json, `(layout approximate)` in `springshot list devices`.
+  On `iphone-duo` the status bar and the dock (a vertical one) are stacked in
+  a column on the right edge and the grid sits to its left; on
+  `iphone-duo-inner` the page is centred with wallpaper on both sides. Scenes
+  need no change, but pick these two only when the foldable is what you want
+  to show: choosing a device by size alone lands you on a layout that does
+  not look like a regular iPhone.
 
 ### 10. A tracker widget from data (`stat`)
 
@@ -341,7 +365,7 @@ third-party widget, or one you have not built yet.
   "items": [
     {
       "widget": {
-        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "green",
+        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "orange",
         "value": 27, "goal": 50, "caption": "23 to go today",
         "chart": { "type": "bars", "days": [0, 26, 34, 50, 0, 42, 27] },
         "buttons": ["<", "+6", "+10", { "type": "stepper", "label": "+7" }]
@@ -373,7 +397,9 @@ third-party widget, or one you have not built yet.
 springshot render scene.json -o home.png
 ```
 
-`stat` parameters, all optional (with none, the widget draws demo content):
+`stat` parameters, all optional (with none, the widget draws demo content).
+A `symbol` or `tint` that is not in the list, like any parameter the widget
+does not know, is ignored without a warning:
 
 | Param | Meaning |
 |---|---|
@@ -388,11 +414,249 @@ The other generic kinds work the same way: `list` (`title`, `rows`: strings
 or `{text, value, done}`), `text` (`eyebrow`, `text`, `footnote`,
 `background`), `countdown` (`title`, `date`, `start`, `style`: `bar` or
 `ring`), `ring` (`rings`: 1 to 3 of `{label, value, goal, unit, tint}`). See
-[home-planner.json](https://juanluisrto.github.io/springshot/examples/home-planner.json) and
-[home-tracker.json](https://juanluisrto.github.io/springshot/examples/home-tracker.json). Iterate on
+[home-planner.json](https://www.juanluis.me/springshot/examples/home-planner.json) and
+[home-tracker.json](https://www.juanluis.me/springshot/examples/home-tracker.json). Iterate on
 one widget without a scene: `springshot widget stat --size medium --params '{"title":"Steps","value":8200,"goal":10000}' -o widget.png`.
 
-### 11. Page dots, a pinned widget, SVG output
+### 11. System widgets with your own content
+
+The nine look-alikes of Apple's widgets (`calendar`, `weather`, `clock`,
+`batteries`, `fitness`, `reminders`, `stocks`, `music`, `notes`) draw demo
+content when they get no parameters. To show your own content, put the
+parameters next to `kind`. The date and the time always come from the
+scene's `now`, never from a parameter.
+
+```json
+{
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": "glacier",
+  "items": [
+    {
+      "widget": {
+        "kind": "calendar", "weekStart": "monday",
+        "events": [
+          { "title": "Design review", "start": "10:00", "end": "11:00", "color": "purple" },
+          { "title": "Lunch with Ines", "time": "13:00", "color": "#34c759" }
+        ]
+      },
+      "size": "medium", "label": "Calendar"
+    },
+    {
+      "widget": { "kind": "clock", "code": "TYO", "offsetHours": 7, "accent": "orange" },
+      "size": "small", "label": "Clock"
+    },
+    {
+      "widget": {
+        "kind": "reminders", "list": "Groceries", "color": "orange", "count": 5,
+        "items": ["Oat milk", "Lemons", { "title": "Sourdough" }, { "title": "Eggs", "done": true }]
+      },
+      "size": "small", "label": "Reminders"
+    },
+    {
+      "widget": {
+        "kind": "notes", "folder": "Trips",
+        "notes": [{ "title": "Lisbon in May", "snippet": "Book the tram tour, pack the good camera.", "date": "Monday" }]
+      },
+      "size": "small", "label": "Notes"
+    },
+    "photos", "camera", "maps", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+Stocks, Music, Fitness and Batteries, in dark appearance:
+
+```json
+{
+  "appearance": "dark",
+  "wallpaper": "midnight",
+  "items": [
+    {
+      "widget": {
+        "kind": "stocks",
+        "symbols": [
+          "AAPL",
+          { "symbol": "ACME", "name": "Acme Corp.", "price": 84.2, "changePercent": -1.8 },
+          { "symbol": "FERN", "name": "Fernway", "price": 12.4, "change": 0.6, "points": [11.8, 11.9, 11.7, 12.1, 12.0, 12.4] }
+        ]
+      },
+      "size": "medium", "label": "Stocks"
+    },
+    {
+      "widget": {
+        "kind": "music", "title": "Slow Tide", "artist": "Marlowe", "colors": ["#ff9a8b", "#6a5af9"], "playing": true,
+        "recent": [{ "title": "Night Drive", "artist": "Neon Harbor", "colors": ["#0a84ff", "#30d158"] }]
+      },
+      "size": "medium", "label": "Music"
+    },
+    {
+      "widget": {
+        "kind": "fitness",
+        "move": { "value": 410, "goal": 600 }, "exercise": { "value": 22, "goal": 30 }, "stand": { "value": 9, "goal": 12 }
+      },
+      "size": "small", "label": "Fitness"
+    },
+    {
+      "widget": {
+        "kind": "batteries",
+        "devices": [
+          { "kind": "iphone", "level": 76 },
+          { "kind": "watch", "level": 41, "charging": true },
+          { "kind": "airpods", "level": 100 }
+        ]
+      },
+      "size": "small", "label": "Batteries"
+    }
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+A larger size shows more of the same data: the large Weather widget adds the
+hourly row (medium has it too) and the daily list; a medium or large Clock is
+a world clock.
+
+```json
+{
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": "ocean",
+  "items": [
+    {
+      "widget": {
+        "kind": "weather", "city": "Madrid", "temp": 31,
+        "condition": "partly-cloudy", "conditionText": "Mostly Sunny", "high": 33, "low": 19,
+        "hourly": [
+          { "time": "Now", "temp": 31 }, { "time": "11AM", "temp": 32 }, { "time": "12PM", "temp": 33 },
+          { "time": "1PM", "temp": 33, "condition": "sunny" }, { "time": "2PM", "temp": 32, "condition": "cloudy" },
+          { "time": "3PM", "temp": 30, "condition": "storm" }
+        ],
+        "daily": [
+          { "day": "Today", "high": 33, "low": 19 }, { "day": "Wed", "high": 34, "low": 20, "condition": "sunny" },
+          { "day": "Thu", "high": 29, "low": 18, "condition": "rain" }, { "day": "Fri", "high": 27, "low": 16, "condition": "cloudy" },
+          { "day": "Sat", "high": 30, "low": 17, "condition": "sunny" }
+        ]
+      },
+      "size": "large", "label": "Weather"
+    },
+    {
+      "widget": {
+        "kind": "clock",
+        "cities": [
+          { "city": "Madrid", "offsetHours": 0 }, { "city": "New York", "offsetHours": -6 },
+          { "city": "Tokyo", "offsetHours": 7 }, { "city": "Sydney", "offsetHours": 8 }
+        ]
+      },
+      "size": "medium", "label": "Clock"
+    }
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+The parameters of each kind, all optional. **A parameter that is not in
+these tables is ignored without a warning**: `"location": "Madrid"` on
+`weather` draws the default "Cupertino". Neither the engine nor the JSON
+Schema checks widget parameters, so copy the names from here and look at the
+PNG. A colour is a name (`red`, `orange`, `yellow`, `green`, `mint`, `teal`,
+`cyan`, `blue`, `indigo`, `purple`, `pink`, `brown`, `grey`) or `#rrggbb`.
+Every kind works at every size; a size draws what it has room for.
+
+#### `weather`
+
+| Parameter | Meaning |
+|---|---|
+| `city` | The place name. Default "Cupertino". |
+| `temp` | The current temperature, a number. Default 72. |
+| `high`, `low` | The "H:33° L:19°" line. Default: made up around `temp`. |
+| `condition` | The symbol and the sky colour: `sunny`, `partly-cloudy`, `cloudy`, `rain`, `snow`, `storm` or `night-clear`. Default `sunny`, or `night-clear` when `now` is between 20:00 and 06:00. |
+| `conditionText` | The words next to the symbol. Default: from `condition` ("Partly Cloudy"). |
+| `hourly` | Medium and large: up to 6 of `{"time": "1PM", "temp": 33, "condition": "sunny"}` (`condition` is optional). Default: made up from `temp`. |
+| `daily` | Large: up to 5 of `{"day": "Wed", "high": 34, "low": 20, "condition": "sunny"}` (`condition` is optional). Default: made up from `high` and `low`. |
+
+Temperatures are drawn as given, with a degree sign and no unit letter:
+nothing is converted. `"unit": "c"` only narrows the made-up values (the
+default `high` / `low` and forecasts) to a Celsius-sized range.
+
+#### `calendar`
+
+The weekday, the day number and the month grid come from `now`.
+
+| Parameter | Meaning |
+|---|---|
+| `events` | An array of `{"title": "Design review", "start": "10:00", "end": "11:00", "color": "purple"}`. `"time"` replaces `start` / `end` with any text; with none of the three the line reads "all-day". A bare string is a title alone. Small and medium draw the first 2, large the first 4. Leave the key out for a sample day; `[]` draws "No events today". |
+| `weekStart` | `"monday"` starts the month grid (medium and large) on Monday. Default: Sunday. |
+
+#### `clock`
+
+| Parameter | Meaning |
+|---|---|
+| `offsetHours` | Small: hours added to the scene's `now`, so with `now` at 09:41, `7` shows 16:41. Default 0. |
+| `code` | Small: the letters on the dial, up to three. Instead of it, `"city": "Tokyo"` uses the first three letters of the name. Default "CUP". |
+| `accent` | The colour of the second hand. Default red. |
+| `cities` | Medium and large: up to 4 of `{"city": "Tokyo", "offsetHours": 7}`, one dial each with the name, Today / Tomorrow / Yesterday and the offset. Default: Cupertino, New York, London, Tokyo. Small ignores it. |
+
+#### `batteries`
+
+| Parameter | Meaning |
+|---|---|
+| `devices` | Up to 4 of `{"kind": "watch", "level": 41, "charging": true}`. `kind` picks the glyph: `iphone`, `watch`, `airpods`, `case` or `ipad`. `level` is a percentage from 0 to 100. `"name"` replaces the device name, which only large draws. A single device on small is drawn with a big percentage. Default: four sample devices. |
+
+#### `fitness`
+
+| Parameter | Meaning |
+|---|---|
+| `move`, `exercise`, `stand` | Each `{"value": 410, "goal": 600}`: kilocalories, minutes and hours. A ring is full once `value` reaches `goal`. Defaults: 320 of 500, 18 of 30, 7 of 12. |
+
+#### `reminders`
+
+| Parameter | Meaning |
+|---|---|
+| `list` | The list name. Default "Reminders". |
+| `color` | The colour of the name and the list icon. Default blue. |
+| `items` | Strings, or `{"title": "Eggs", "done": true}`; a done item is not drawn. Small draws about 3, medium 4, large 7. Leave the key out for sample items. |
+| `count` | The big number. Default: the number of open items. |
+
+#### `stocks`
+
+Always dark, like the app.
+
+| Parameter | Meaning |
+|---|---|
+| `symbols` | An array; small draws the first entry, medium 3, large 6. An entry is a ticker string (`AAPL`, `^DJI`, `TSLA`, `GOOGL`, `AMZN` and `MSFT` come with a name and a sample quote) or `{"symbol": "ACME", "name": "Acme Corp.", "price": 84.2, "changePercent": -1.8}`. `"change"`, in currency, can stand in for `changePercent`. `"points"` (2 or more numbers) is the sparkline; without it one is made up that ends where the change says. |
+
+#### `music`
+
+| Parameter | Meaning |
+|---|---|
+| `title`, `artist` | The main track. |
+| `colors` | Two colours for its artwork, which is a drawn gradient: no cover picture is loaded. |
+| `playing` | `true` makes the caption "NOW PLAYING". Default: "RECENTLY PLAYED". |
+| `recent` | Medium and large: the small tiles, each `{"title": ..., "artist": ..., "colors": [...]}`. Medium draws 4 tiles without text, large 8 with their titles; missing ones are made up. |
+
+#### `notes`
+
+| Parameter | Meaning |
+|---|---|
+| `folder` | The header text. Default "Notes". |
+| `notes` | An array of `{"title": ..., "snippet": ..., "date": ...}`; `date` is free text ("Monday", "9:12 AM"). Small draws the first note, medium 2, large about 6. Default: sample notes. |
+
+Iterate on one widget without a scene:
+`springshot widget weather --size large --params '{"city":"Madrid","temp":31}' -o widget.png`.
+
+### 12. Page dots, a pinned widget, SVG output
 
 ```json
 {
@@ -414,14 +678,14 @@ springshot render scene.json -o home.png --svg home.svg --flatten-text
 `--svg` writes the vector document the PNG is made from; `--flatten-text`
 turns its text into paths so it looks the same in any viewer.
 
-### 12. From JavaScript, without the CLI (WebAssembly)
+### 13. From JavaScript, without the CLI (WebAssembly)
 
 The same engine runs in the browser and in Node. The module is published
 with the site at `playground/pkg/`; in the repository it is
 `web/playground/pkg/`.
 
 ```js
-import init, { render_png, check } from "https://juanluisrto.github.io/springshot/playground/pkg/springshot_wasm.js";
+import init, { render_png, check } from "https://www.juanluis.me/springshot/playground/pkg/springshot_wasm.js";
 
 await init(); // Node: await init({ module_or_path: fs.readFileSync("web/playground/pkg/springshot_wasm_bg.wasm") })
 
@@ -446,7 +710,7 @@ a plain object or a `Map` of name to bytes.
 
 **An app id that is not in the catalog.** It renders, as a gradient
 placeholder with the initial, and warns. Use an id from
-[apps.json](https://juanluisrto.github.io/springshot/data/apps.json), or bring an `icon` (recipe 2).
+[apps.json](https://www.juanluis.me/springshot/data/apps.json), or bring an `icon` (recipe 2).
 
 <!-- expect: exit 0, stderr: no icon for app "my-cool-app" -->
 ```json
@@ -502,9 +766,16 @@ replace one, set `icon` on the item or pass `--icons-dir`.
 * A fifth dock entry, or a widget in the dock: skipped with a warning.
 * A misspelt key (`"wallpapr"`, `"statusbar"`): the engine ignores unknown
   keys silently. Keys are camelCase. Validate against
-  [scene.schema.json](https://juanluisrto.github.io/springshot/schema/scene.schema.json), which rejects them.
+  [scene.schema.json](https://www.juanluis.me/springshot/schema/scene.schema.json), which rejects them.
 * An unknown wallpaper preset, widget kind or frame colour: default
   wallpaper, placeholder card or black bezel.
+* A widget parameter the kind does not have (`"location"` or
+  `"temperature"` on `weather`), or a value it does not know (`"condition":
+  "foggy"`, `"symbol": "rocket"` or `"tint": "magenta"` on `stat`): ignored
+  without a warning, and the default is drawn. Nothing checks widget
+  parameters, not even the schema. Use the names in recipes 10 and 11.
+* Choosing `iphone-duo` or `iphone-duo-inner` for their size: they are the
+  foldable's two displays, with an approximate layout (recipe 9).
 * Emoji in a label or widget text: there is no colour emoji font; they do
   not render.
 * Expecting a Dynamic Island or rounded corners in the bare output: a real
@@ -562,8 +833,8 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | `labels` | bool | `true` | Draw app and widget labels. Large icons mode never draws them. |
 | `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.86). The Search pill follows the labels (near-black text on light glass). White labels get a soft shadow on photo/preset wallpapers. |
 | `frame` | bool \| string | `false` | `true` or a colour draws a generic phone bezel around the screen on a transparent canvas. Colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, or `#hex`. The output grows by 16 pt on every side. |
-| `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radius (transparent corners). |
-| `dynamicIsland` | bool | `null` | Draw the Dynamic Island pill. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the hardware cut-out. |
+| `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radii (transparent corners). |
+| `dynamicIsland` | bool | `null` | Draw the hardware cut-out: the Dynamic Island pill (narrower on the iPhone 18 Pro family), or the round camera hole of `iphone-duo`. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the cut-out. `iphone-duo-inner` has no visible cut-out: nothing is drawn there. |
 
 By default the output is exactly the screen, a plain rectangle like a real
 screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
@@ -573,6 +844,10 @@ screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
 | id | Points | Pixels (@3x) |
 |---|---|---|
 | `iphone-17-pro` (default) | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro` | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro-max` | 440 x 956 | 1320 x 2868 |
+| `iphone-duo` (cover display; layout approximate) | 466 x 678 | 1398 x 2034 |
+| `iphone-duo-inner` (inner display, upright; point size inferred, layout approximate) | 669 x 951 | 2007 x 2853 |
 | `iphone-17-pro-max` | 440 x 956 | 1320 x 2868 |
 | `iphone-air` | 420 x 912 | 1260 x 2736 |
 | `iphone-17` | 402 x 874 | 1206 x 2622 |
@@ -583,6 +858,47 @@ screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
 | `iphone-15-pro` | 393 x 852 | 1179 x 2556 |
 
 Every device has a 4-column x 6-row grid plus the dock.
+
+**iPhone 18 family** (sources and the status of every number:
+[`METRICS.md`](https://github.com/juanluisrto/springshot/blob/main/docs/METRICS.md#9-iphone-18-family)):
+
+* `iphone-18-pro` and `iphone-18-pro-max` have the screens of `iphone-17-pro`
+  and `iphone-17-pro-max`: the same pixels, grid, widgets and dock in every
+  mode. A plain screenshot of the same scene is the same picture. Only the
+  Dynamic Island differs, and it is drawn only with `frame`,
+  `roundedCorners` or `dynamicIsland`: 96 x 36.67 pt instead of 125.67 x
+  36.67. The 96 pt is an estimate (Apple says "smaller" and gives no size:
+  `"islandEstimated": true` in `springshot list devices --json`); the status
+  bar stays where it is on the 17 Pro.
+* `iphone-duo` is the **cover (outer) display** of the iPhone Duo, closed.
+  The screen size is published; the Home Screen geometry is not, so this
+  layout is an approximation (`"provisional": true` in
+  `springshot list devices --json`). It follows what Apple describes: the
+  camera in the top-right corner, the status bar and the Dock on the right
+  side. The engine reserves an 84 pt column on the right edge for them (the
+  time, then signal and Wi-Fi, then the battery, stacked under the camera;
+  a vertical Dock of four 50 pt icons at the bottom of the column) and lays
+  the 4 x 6 grid out in the 382 pt to its left, with the Search pill or the
+  page dots centred under the grid. Scenes need no change: `dock` still takes
+  up to four apps and `items` flow as on any other device. The display's
+  corners are 8 pt on the hinge (left) side and 59 pt on the right; `frame`
+  draws a bezel of that shape with one side button.
+* `iphone-duo-inner` is the **inner (folding) display** of the iPhone Duo,
+  open and held upright. Apple publishes the panel (1878 x 2670 px) and an
+  App Store screenshot size of 2007 x 2853 px; the 669 x 951 pt size is
+  inferred from that screenshot size, and nothing about this display's Home
+  Screen is published, so this is an approximation too (`"provisional":
+  true`). The engine draws one page the way the 440 x 956 class
+  (`iphone-18-pro-max`) lays it out, centred on the wider screen: the same
+  icons, widgets, Dock and Search pill, with 114.5 pt of wallpaper on each
+  side, the time and the battery near the corners, and no cut-out (the
+  camera is under the display). `frame` draws a bezel without buttons.
+* Not devices: the open Duo in its landscape pose, where Apple shows two Home
+  Screen pages side by side with Today View (one scene describes one page),
+  and the rumoured iPhone 18, 18e and Air 2 (nothing about their screens is
+  published).
+* The default device stays `iphone-17-pro`. `iphone-18-pro` gives the same
+  1206 x 2622 px screenshot.
 
 ### Icons
 
@@ -611,6 +927,11 @@ effect). Widgets are exact blocks of cells and line up with the icon columns
 column pitch, and badges keep their regular size (about 25 pt, overhanging the
 icon by 10.5 pt). The Search pill and the page dots keep their distance to the
 dock top. The geometry depends on `style`, as on iOS:
+
+On `iphone-duo` both rules below apply to the 382 pt page beside the side
+column (icons 70.9 pt in `ios26`, 71.25 pt in `ios18`), and the side Dock
+keeps its 50 pt icons. On `iphone-duo-inner` they give the Large layout of
+the 440 pt class, centred.
 
 * `ios26` (measured on 440x956, `docs/METRICS.md`; other widths scale it):
   icon = 0.1855 x screen width (72.9 / 74.6 / 77.9 / 79.7 / 81.6 pt on 393 /
@@ -662,6 +983,11 @@ those follow the scene `appearance`.
 | `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the top 60 pt of the wallpaper: black only when that band is near-white (mean luminance above 0.82). |
 | `hidden` | bool | `false` | Draw no status bar. |
 | `carrier` | string | none | Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen). |
+
+On `iphone-duo` the same fields are drawn stacked in the side column: the
+time, under it the signal bars with the Wi-Fi glyph (or `network`), under
+those the battery. `color: "auto"` is decided from the wallpaper under the
+column.
 
 ### Wallpaper
 
@@ -746,6 +1072,16 @@ let host = springshot_core::Host { assets: &my_assets, widgets: &[&springshot_wi
 let (png, rendered) = springshot_core::render_png(&scene, &host)?;   // rendered.svg, .width, .height, .scale, .warnings
 ```
 
+`Device` has the screen (`width`, `height`, `scale`, `corner_radii` clockwise
+from the top-left, the cut-out `island`: its width is 0 and
+`Device::has_cutout()` is false on `iphone-duo-inner`), the grid, the widget
+sizes, the dock (`dock`, `dock_icon_size`, `Device::dock_layout(ios26, n)`
+returns the platter, its radius and the top-left corner of each icon),
+`side_column` (the width of the control column on the right edge, 0 except
+on `iphone-duo`), `provisional` (the whole layout is an approximation: the
+two Duo displays) and `island_estimated` (the size or place of the cut-out
+is an estimate: the iPhone 18 Pro family, `iphone-duo`, `iphone-air`).
+
 `springshot_core::devices()` lists the devices with their regular layout,
 `large_devices()` (or `Device::large()` / `find_device_for(id, true)`) the
 same devices laid out for large icons in the `ios26` style, and
@@ -765,10 +1101,15 @@ engine looks for real app artwork. Preview without a CLI:
 `springshot` renders an iOS Home Screen from a JSON scene to PNG (and SVG).
 No simulator, no browser, no network unless you ask for it.
 
-    cargo build --release -p springshot-cli      # binary: target/release/springshot
+    npm install -g springshot                    # a prebuilt binary; the other ways are in INSTALL.md
     springshot render examples/basic.json -o home.png
 
-The scene format is described in [`SCENE.md`](https://juanluisrto.github.io/springshot/docs/scene.md).
+[`INSTALL.md`](https://github.com/juanluisrto/springshot/blob/main/docs/INSTALL.md) lists every way to install it (npm, an install
+script, a plain download, cargo). In a clone of the repository,
+`cargo build --release -p springshot-cli` builds `target/release/springshot`;
+the `examples/` paths on this page are files of the repository.
+
+The scene format is described in [`SCENE.md`](https://www.juanluis.me/springshot/docs/scene.md).
 
 | Command | What it does |
 |---|---|
@@ -865,6 +1206,15 @@ text from a flag and one from the scene's `statusBar`. What fits:
 |---|---|---|
 | network name | about four characters: `5G`, `LTE`, `5G+`, `5G E` fit on every device; `5G UC`, `5G UW`, a carrier name do not | whatever is left beside the time: `T-Mobile 5G+` fits beside `9:41` |
 | time | clock times: `9:41`, `21:41`, `9:41 AM` | the same, and more as long as it stays clear of the signal bars |
+
+`iphone-18-pro` and `iphone-18-pro-max` have a narrower Dynamic Island (an
+estimate, see `docs/METRICS.md`), so slightly longer names such as `5G UC`
+fit beside it. `iphone-duo` stacks its status bar in a column on the right
+edge: there the time and the network name each have the column's width
+(about 76 pt: clock times, `5G`, `LTE`, `5G UC`), with or without a frame,
+and the warning says `too wide for the side column`. `iphone-duo-inner` has
+no cut-out, so the right-hand column of the table applies to it with a frame
+too.
 
 Nothing is reported for a network name that is not drawn (`--wifi 1` or more
 shows the Wi-Fi symbol instead) or for a hidden status bar.
@@ -1044,11 +1394,19 @@ Prints the directories searched for real icons, in order (without
 | | Plain output | `--json` |
 |---|---|---|
 | `apps` | table: id, Home Screen name, `store` (`icons fetch` downloads the real artwork) or `drawn` (the drawn icon is what you get: Apple's own apps and apps that are not on the App Store), aliases | the catalog entries: `id`, `name`, `aliases`, `bundleId`, `appStoreId`, `icon` |
-| `devices` | table: id, name, size in points and pixels | every metric of each device (screen, grid, widget sizes, dock) |
+| `devices` | table: id, name, size in points and pixels; `(layout approximate)` marks a device whose Home Screen geometry is not published (`iphone-duo`, `iphone-duo-inner`), `(Dynamic Island estimated)` one whose cut-out size or place is an estimate (`iphone-18-pro`, `iphone-18-pro-max`, `iphone-air`) | every metric of each device (screen, `cornerRadii`, the cut-out `island`, grid, widget sizes, dock, `sideColumn`) and two flags: `provisional` (the whole layout is an approximation) and `islandEstimated` (the `island` rectangle is an estimate; also true on `iphone-duo`). `island.w` is 0 on a screen with no visible cut-out (`iphone-duo-inner`) |
 | `wallpapers` | one preset id per line | array of ids |
 | `widgets` | one kind per line; the engine's own `image` / `svg` / `color` come with a hint | `[{"kind", "source": "builtin" \| "engine"}]` |
 
     springshot list devices
+
+The devices, default first: `iphone-17-pro`, `iphone-18-pro`,
+`iphone-18-pro-max`, `iphone-duo` (the cover display of the foldable),
+`iphone-duo-inner` (its inner display, upright), `iphone-17-pro-max`,
+`iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`,
+`iphone-16-pro-max`, `iphone-15-pro`. Sizes and notes are in
+[`SCENE.md`](https://www.juanluis.me/springshot/docs/scene.md#devices).
+
     springshot list apps --json | jq -r '.[] | select(.bundleId) | .id'
 
 ### `springshot widget`
@@ -1099,13 +1457,17 @@ The engine's own kinds take the same parameters as in a scene
 
 ## Id tables
 
-Generated from `springshot list ... --json`. The same data as JSON: https://juanluisrto.github.io/springshot/data/devices.json, https://juanluisrto.github.io/springshot/data/widgets.json, https://juanluisrto.github.io/springshot/data/wallpapers.json, https://juanluisrto.github.io/springshot/data/apps.json.
+Generated from `springshot list ... --json`. The same data as JSON: https://www.juanluis.me/springshot/data/devices.json, https://www.juanluis.me/springshot/data/widgets.json, https://www.juanluis.me/springshot/data/wallpapers.json, https://www.juanluis.me/springshot/data/apps.json.
 
 ### Devices
 
 | id | name | points | pixels |
 |---|---|---|---|
 | `iphone-17-pro` (default) | iPhone 17 Pro | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro` | iPhone 18 Pro | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro-max` | iPhone 18 Pro Max | 440 x 956 | 1320 x 2868 |
+| `iphone-duo` | iPhone Duo (cover display) | 466 x 678 | 1398 x 2034 |
+| `iphone-duo-inner` | iPhone Duo (inner display) | 669 x 951 | 2007 x 2853 |
 | `iphone-17-pro-max` | iPhone 17 Pro Max | 440 x 956 | 1320 x 2868 |
 | `iphone-air` | iPhone Air | 420 x 912 | 1260 x 2736 |
 | `iphone-17` | iPhone 17 | 402 x 874 | 1206 x 2622 |
@@ -1293,16 +1655,17 @@ Drawn icons by default; `springshot icons fetch <id>` caches the real App Store 
 
 ### Examples
 
-- [home-classic](https://juanluisrto.github.io/springshot/examples/home-classic.json): The stock first page: Apple apps, the Search pill, a light wallpaper with dark labels. Device `iphone-17-pro`.
-- [home-custom](https://juanluisrto.github.io/springshot/examples/home-custom.json): Bring your own: an app with its own `icon` file, `image` widgets from an SVG and a JPEG. Device `iphone-17-pro`.
-- [home-dark-icons](https://juanluisrto.github.io/springshot/examples/home-dark-icons.json): `"icons": {"appearance": "dark"}`: the dark variant of every icon. Device `iphone-17-pro`.
-- [home-dark](https://juanluisrto.github.io/springshot/examples/home-dark.json): Dark appearance: Music, Fitness and Stocks widgets, badges, battery percentage. Device `iphone-17-pro`.
-- [home-ios18](https://juanluisrto.github.io/springshot/examples/home-ios18.json): `"style": "ios18"`: flat icons, frosted dock, Batteries and Clock widgets. Device `iphone-16`.
-- [home-large-icons](https://juanluisrto.github.io/springshot/examples/home-large-icons.json): `"icons": {"size": "large"}`: bigger icons, no labels, a widget on the same grid. Device `iphone-17-pro`.
-- [home-photo](https://juanluisrto.github.io/springshot/examples/home-photo.json): A photo as wallpaper with `blur` and `dim`; icons pinned to the lower rows with `at`. Device `iphone-17-pro`.
-- [home-planner](https://juanluisrto.github.io/springshot/examples/home-planner.json): The other generic widgets (`countdown`, `ring`, `list`, `text`), rounded corners. Device `iphone-air`.
-- [home-promax-framed](https://juanluisrto.github.io/springshot/examples/home-promax-framed.json): A device frame in a colour, with a large Calendar widget. Device `iphone-17-pro-max`.
-- [home-social](https://juanluisrto.github.io/springshot/examples/home-social.json): A full page of third-party apps, numeric and text badges, a 5G status bar. Device `iphone-17-pro`.
-- [home-tinted](https://juanluisrto.github.io/springshot/examples/home-tinted.json): `"icons": {"appearance": "tinted"}`: every icon in one tint colour on dark tiles. Device `iphone-17-pro`.
-- [home-tracker](https://juanluisrto.github.io/springshot/examples/home-tracker.json): A habit tracker mocked up with the generic `stat` widget (bars, squares, steppers); page dots. Device `iphone-17-pro`.
-- [home-widgets](https://juanluisrto.github.io/springshot/examples/home-widgets.json): System widgets next to apps: Weather, Calendar, Reminders. Device `iphone-17-pro`.
+- [home-classic](https://www.juanluis.me/springshot/examples/home-classic.json): The stock first page: Apple apps, the Search pill, a light wallpaper with dark labels. Device `iphone-17-pro`.
+- [home-custom](https://www.juanluis.me/springshot/examples/home-custom.json): Bring your own: an app with its own `icon` file, `image` widgets from an SVG and a JPEG. Device `iphone-17-pro`.
+- [home-dark-icons](https://www.juanluis.me/springshot/examples/home-dark-icons.json): `"icons": {"appearance": "dark"}`: the dark variant of every icon. Device `iphone-17-pro`.
+- [home-dark](https://www.juanluis.me/springshot/examples/home-dark.json): Dark appearance: Music, Fitness and Stocks widgets, badges, battery percentage. Device `iphone-17-pro`.
+- [home-ios18](https://www.juanluis.me/springshot/examples/home-ios18.json): `"style": "ios18"`: flat icons, frosted dock, Batteries and Clock widgets. Device `iphone-16`.
+- [home-iphone-18](https://www.juanluis.me/springshot/examples/home-iphone-18.json): The iPhone 18 Pro in a silver `frame`, which shows its narrower Dynamic Island; Weather, Fitness and Calendar widgets with their own content (`city`, `temp`, the three rings, `events`). Device `iphone-18-pro`.
+- [home-large-icons](https://www.juanluis.me/springshot/examples/home-large-icons.json): `"icons": {"size": "large"}`: bigger icons, no labels, a widget on the same grid. Device `iphone-17-pro`.
+- [home-photo](https://www.juanluis.me/springshot/examples/home-photo.json): A photo as wallpaper with `blur` and `dim`; icons pinned to the lower rows with `at`. Device `iphone-17-pro`.
+- [home-planner](https://www.juanluis.me/springshot/examples/home-planner.json): The other generic widgets (`countdown`, `ring`, `list`, `text`), rounded corners. Device `iphone-air`.
+- [home-promax-framed](https://www.juanluis.me/springshot/examples/home-promax-framed.json): A device frame in a colour, with a large Calendar widget. Device `iphone-17-pro-max`.
+- [home-social](https://www.juanluis.me/springshot/examples/home-social.json): A full page of third-party apps, numeric and text badges, a 5G status bar. Device `iphone-17-pro`.
+- [home-tinted](https://www.juanluis.me/springshot/examples/home-tinted.json): `"icons": {"appearance": "tinted"}`: every icon in one tint colour on dark tiles. Device `iphone-17-pro`.
+- [home-tracker](https://www.juanluis.me/springshot/examples/home-tracker.json): A habit tracker mocked up with the generic `stat` widget (bars, squares, steppers); page dots. Device `iphone-17-pro`.
+- [home-widgets](https://www.juanluis.me/springshot/examples/home-widgets.json): System widgets next to apps: Weather, Calendar, Reminders. Device `iphone-17-pro`.

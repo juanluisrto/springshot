@@ -22,11 +22,21 @@ pub const UI_DISPLAY: &str = "SF Pro Display, SF Pro, Inter Display, Inter";
 /// `font-family` for rounded numerals (clock/timers), falls back to display.
 pub const UI_ROUNDED: &str = "SF Pro Rounded, SF Pro Display, Inter Display, Inter";
 
-const EMBEDDED: &[&[u8]] = &[
+/// The embedded Inter text cut (what draws text below 20 pt), in the order
+/// Regular (400), Medium (500), SemiBold (600), Bold (700). Public so that
+/// text can be measured with the very bytes the rasterizer draws with: take
+/// the files from here instead of embedding them a second time (a second
+/// `include_bytes!` is a second copy in every build without fat LTO, the
+/// WebAssembly module included).
+pub static INTER_TEXT: [&[u8]; 4] = [
     include_bytes!("../../../assets/fonts/Inter-Regular.otf"),
     include_bytes!("../../../assets/fonts/Inter-Medium.otf"),
     include_bytes!("../../../assets/fonts/Inter-SemiBold.otf"),
     include_bytes!("../../../assets/fonts/Inter-Bold.otf"),
+];
+
+/// The embedded Inter Display cut (from 20 pt), same order as [`INTER_TEXT`].
+pub static INTER_DISPLAY: [&[u8]; 4] = [
     include_bytes!("../../../assets/fonts/InterDisplay-Regular.otf"),
     include_bytes!("../../../assets/fonts/InterDisplay-Medium.otf"),
     include_bytes!("../../../assets/fonts/InterDisplay-SemiBold.otf"),
@@ -51,7 +61,9 @@ impl Fonts {
 
     fn embedded_db() -> fontdb::Database {
         let mut db = fontdb::Database::new();
-        for bytes in EMBEDDED {
+        // Text cut first, then display: the order the faces have always been
+        // loaded in (fontdb numbers them in this order).
+        for bytes in INTER_TEXT.iter().chain(INTER_DISPLAY.iter()) {
             db.load_font_data(bytes.to_vec());
         }
         db.set_sans_serif_family("Inter");

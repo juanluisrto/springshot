@@ -3,27 +3,94 @@ name: Site
 # Publishes web/ to GitHub Pages: the landing page, the WebAssembly
 # playground (web/playground, with the prebuilt web/playground/pkg) and the
 # files for agents (llms.txt, schema/, data/, docs/, examples/). Everything in
-# web/ is committed, so nothing is built here.
-# Enable it once under Settings -> Pages -> Source: GitHub Actions.
+# web/ is committed, so nothing is built for the site here.
+#
+# Before it publishes, the `check` job makes sure that what is committed in
+# web/ was generated from the engine, the examples and the docs as they are in
+# the same commit. It runs on every push that can make web/ stale, so a new
+# device or example without regeneration fails here instead of deploying an
+# old site (or deploying nothing and staying green). A manual run
+# (workflow_dispatch) on another branch runs the checks and deploys nothing.
+#
+# Pages is enabled under Settings -> Pages -> Source: GitHub Actions. The
+# site's public address is another site that forwards to what this publishes:
+# web/README.md, "Deploy".
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths:
+      - "web/**"
+      - "crates/**"
+      - "assets/**"
+      - "examples/**"
+      - "docs/**"
+      - "tools/**"
+      - "README.md"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # What each step needs, and where it comes from:
+  #   cargo, rustc          dtolnay/rust-toolchain (the CLI only: no wasm target,
+  #                         no wasm-bindgen; the --check modes build no module)
+  #   python3 + Pillow      tools/site-images.sh --check reads the sizes of the
+  #                         committed WebP pictures and of one render
+  #   python3 + jsonschema  tools/check-schema.sh
+  #   node                  tools/check-site.sh runs the script of the index
+  #                         pages; it is part of the runner image
+  # Nothing else: no fontTools, brotli, cwebp, wasm-opt or browser.
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SPRINGSHOT_BIN: ${{ github.workspace }}/target/debug/springshot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python packages for the checks
+        run: python3 -m pip install --quiet "pillow>=10" "jsonschema>=4"
+      - name: The tools the checks need are there
+        run: |
+          python3 -c "import jsonschema; from PIL import features; assert features.check('webp'), 'Pillow has no WebP support'"
+          node --version
+      - name: Build the CLI
+        run: cargo build --locked -p springshot-cli
+      - name: Agent-facing files and the index pages' URLs are up to date
+        run: tools/build-site-data.sh --check
+      - name: Index pages work without a trailing slash and give agents absolute links
+        run: tools/check-site.sh
+      - name: The JSON Schema accepts what the engine accepts
+        run: tools/check-schema.sh
+      - name: Every recipe and published example renders
+        run: tools/check-recipes.sh
+      - name: Landing page and README device list are up to date
+        run: tools/site-images.sh --check
+      - name: Playground module and examples are up to date
+        run: tools/build-wasm.sh --check
+
+  deploy:
+    needs: check
+    # A manual run from another branch checks, and publishes nothing.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

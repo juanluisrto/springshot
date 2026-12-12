@@ -1,0 +1,45 @@
+{
+  "name": "springshot",
+  "version": "0.1.0",
+  "description": "Render an iOS Home Screen from a JSON scene to PNG or SVG. No simulator, no Xcode, no browser.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanluisrto/springshot.git",
+    "directory": "npm/springshot"
+  },
+  "homepage": "https://www.juanluis.me/springshot",
+  "bugs": "https://github.com/juanluisrto/springshot/issues",
+  "keywords": [
+    "ios",
+    "iphone",
+    "home-screen",
+    "screenshot",
+    "mockup",
+    "app-icon",
+    "widget",
+    "png",
+    "svg",
+    "render",
+    "cli"
+  ],
+  "bin": {
+    "springshot": "bin/springshot.js"
+  },
+  "files": [
+    "bin/springshot.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "springshot-darwin-arm64": "0.1.0",
+    "springshot-darwin-x64": "0.1.0",
+    "springshot-linux-arm64": "0.1.0",
+    "springshot-linux-x64": "0.1.0",
+    "springshot-win32-x64": "0.1.0"
+  }
+}

@@ -35,10 +35,12 @@ Reference images used below (see `refs/README.md`):
 | Class | Devices | Points | Pixels | Display corner radius | Safe-area top | Dynamic Island x, y, w, h |
 |---|---|---|---|---|---|---|
 | A | iPhone 15 / 15 Pro / 16 | 393 x 852 | 1179 x 2556 | 55 | 59 | 133.67, 11, 125.67, 36.67 |
-| B | iPhone 16 Pro / 17 / 17 Pro | 402 x 874 | 1206 x 2622 | 62 | 62 | 138.17, 14, 125.67, 36.67 |
+| B | iPhone 16 Pro / 17 / 17 Pro / 18 Pro (narrower island, section 9) | 402 x 874 | 1206 x 2622 | 62 | 62 | 138.17, 14, 125.67, 36.67 |
 | C | iPhone 15 Plus / 15 Pro Max / 16 Plus | 430 x 932 | 1290 x 2796 | 55 | 59 | 152.17, 11, 125.67, 36.67 |
-| D | iPhone 16 Pro Max / 17 Pro Max | 440 x 956 | 1320 x 2868 | 62 | 62 | 157.17, 14, 125.67, 36.67 |
+| D | iPhone 16 Pro Max / 17 Pro Max / 18 Pro Max (narrower island, section 9) | 440 x 956 | 1320 x 2868 | 62 | 62 | 157.17, 14, 125.67, 36.67 |
 | E | iPhone Air | 420 x 912 | 1260 x 2736 | 62 (estimated) | 68 (estimated) | 147.17, 20, 125.67, 36.67 (estimated) |
+| F | iPhone Duo, cover display (section 9) | 466 x 678 | 1398 x 2034 | 8 left / 59 right | not published | round camera hole 405.67, 23.67, 36.67, 36.67 (estimated) |
+| G | iPhone Duo, inner display, upright (section 9) | 669 x 951 (inferred) | 2007 x 2853 | 55 | not published | none visible (camera under the display) |
 
 * Point/pixel sizes: documented (Apple HIG Layout, https://developer.apple.com/design/human-interface-guidelines/layout ).
 * Corner radii 55 / 62: documented by community measurement of the private `_displayCornerRadius` (https://github.com/kylebashour/ScreenCorners ); class E estimated.
@@ -226,3 +228,163 @@ Look at `refs/09` (Apple press: default and Clear), `refs/01` and `refs/02`
 * No untouched native-resolution Home Screen capture (1179x2556, 1206x2622,
   1290x2796, 1320x2868) was found online in the time available; class A, D, E
   grid tops and the class A status bar x positions therefore remain estimates.
+
+## 9. iPhone 18 family
+
+Added 2026-12 from research fetched on 2026-12-12. Apple publishes pixel
+sizes and pixel density for these phones and nothing else that the engine
+needs: no point sizes, scale factors, corner radii, safe-area insets, cut-out
+dimensions or Home Screen grid. The tags below are the ones from the top of
+this file, plus **published** for a number Apple itself states. Nothing in
+this section was measured from a screenshot.
+
+### 9.1 What is in the device table
+
+| id | Model | Points | Pixels | Class | Status of the size |
+|---|---|---|---|---|---|
+| `iphone-18-pro` | iPhone 18 Pro | 402 x 874 | 1206 x 2622 | B, unchanged | pixels and 460 ppi published; points derived (pixels / 3), listed the same by iosref.com and ios-resolution.com |
+| `iphone-18-pro-max` | iPhone 18 Pro Max | 440 x 956 | 1320 x 2868 | D, unchanged | same |
+| `iphone-duo` | iPhone Duo, cover (outer) display, closed | 466 x 678 | 1398 x 2034 | F, new | pixels and 460 ppi published, and 1398 x 2034 is Apple's App Store screenshot size for it; points derived (pixels / 3) |
+| `iphone-duo-inner` | iPhone Duo, inner (folding) display, open, held upright | 669 x 951 | 2007 x 2853 | G, new | **inferred**: 2007 x 2853 is Apple's App Store screenshot size for the inner display, and 669 x 951 is that size / 3 (section 9.4). The panel itself is 1878 x 2670 px at 430 ppi (published) |
+
+In `springshot list devices --json` the two Duo displays carry
+`"provisional": true` (the whole layout is an approximation), and
+`"islandEstimated": true` marks a cut-out whose size or place is an estimate:
+`iphone-18-pro`, `iphone-18-pro-max`, `iphone-duo`, and `iphone-air` (class
+E, section 1). The plain `list devices` table prints `(layout approximate)`
+and `(Dynamic Island estimated)` beside them.
+
+Not in the table:
+
+* **iPhone Duo, open, in its natural landscape pose (951 x 669).** Apple says
+  the open display "shows two Home Screen pages with Today View", with the
+  Dock on the side. One scene describes one page, and nothing about that
+  layout is published, so it is not drawn; `iphone-duo-inner` is the same
+  display held upright with one page.
+* **iPhone 18, iPhone 18e, iPhone Air 2.** Not announced. MacRumors expects
+  them in spring 2027 and gives no resolution. The current models (iPhone 17,
+  17e 390 x 844, Air 420 x 912) are not part of the 18 family.
+
+The default device stays `iphone-17-pro`: the same 402 x 874 class as
+`iphone-18-pro` (so a screenshot is the same 1206 x 2622 px picture), and its
+Dynamic Island is measured while the 18 Pro's is an estimate.
+
+### 9.2 iPhone 18 Pro and 18 Pro Max
+
+| | Value | Status |
+|---|---|---|
+| Screen, grid, widgets, dock, Search pill, Large icons mode | classes B and D exactly as in sections 1 to 5 | same panel sizes as the 17 Pro and 17 Pro Max (published); Apple's iOS 27 page describes Liquid Glass refinements and no Home Screen layout change |
+| Display corner radius | 62 | BezelKit lists 62 for both, the same as its 17 Pro rows; one third-party source, so: reused from classes B and D |
+| Dynamic Island | **96 x 36.67**, top 14, centred: x 153 (18 Pro), x 172 (18 Pro Max) | **estimated**. Apple: "a smaller and even more useful Dynamic Island", no dimensions. Reports: "around 25% smaller" (9to5Mac review; 0.75 x 125.67 = 94.3), under 100 layout points, 16.57 mm against 20.76 mm (pre-launch iOS 27 code, via MacRumors; at 460 ppi and 3x that is 100.0 pt against 125.3 pt). 96 is inside that 94 to 99 pt range. Height, top offset and centring are reused from classes B and D: no source gives them |
+| Status bar | time centre x 72.5 (18 Pro) / 82.5 (18 Pro Max), glyphs as in section 6 | reused from classes B and D. Nothing says the time or the glyphs moved, so the rule "time centre = 0.525 x island left" is **not** applied to the narrower island |
+| Safe-area top | not published | not used by the engine |
+
+The island is drawn only with `frame`, `roundedCorners` or `dynamicIsland`,
+so a plain render on `iphone-18-pro` is byte-identical to `iphone-17-pro`.
+Because its width is an estimate, both devices have `"islandEstimated": true`
+in the device data. iOS version: both ship with iOS 27 (published).
+
+### 9.3 iPhone Duo, cover display (class F)
+
+Published by Apple: 5.4 inch, 1398 x 2034 px at 460 ppi; the outer camera "is
+in the corner and is always visible, vertically aligned with controls on the
+side", and its region "expands into the Dynamic Island for Live Activities";
+the Dynamic Island is "redesigned to fit vertically on the side"; the status
+bar is "a circular, flexible system that nestles into the corner of the
+screen"; "the Dock on the Home Screen, and app navigation and controls now
+appear on the side"; the status bar and camera are on the right edge of the
+outer display; top to bottom the side holds the Dynamic Island, the status
+bar, then an app's toolbar and tab bar. Ships with iOS 27.1.
+
+Not published anywhere found: the icon grid (columns, rows, sizes), the width
+of the side column, the Dock's size, the camera's size and position, what the
+status bar looks like, any safe-area value. **The layout below is therefore an
+approximation**, marked `provisional` in the device table. Every row is
+estimated unless it says otherwise.
+
+| | Value | How it was chosen |
+|---|---|---|
+| Points, scale | 466 x 678 @3x | derived from the published pixels |
+| Display corner radii | 8 (top-left, bottom-left: the hinge side), 59 (top-right, bottom-right) | BezelKit, one third-party source |
+| Side column | the right 84 pt of the screen (x 382 to 466) | 84 pt is a "vertical bar" safe-area inset quoted in Apple developer forum search snippets that could not be opened: unverified |
+| Page | the 382 x 678 pt left of the column; grid 4 columns x 6 rows | 382 pt is between the 375 and 393 pt classes, which hold 4 x 6; the real grid is not published |
+| Icon | 60 | as on the 375 to 393 pt classes |
+| Left margin = gap, column pitch | 28.4, 88.4 | rule 2 of section 0 on the page width: (382 - 4 x 60) / 5 |
+| Row pitch | 96 | interpolated by page width between 375 (95, from Apple's widget row: (345 - 155) / 2) and 393 (98) |
+| First-row icon top | 44 | a guess: there is no status bar above the grid, so it starts higher than on the other classes; six rows with labels then end at 605, 28 pt above the Search pill |
+| Widgets small / medium / large | 156 x 156, 332 x 156, 332 x 348 | interpolated between Apple's documented 375 pt row (155 / 329 / 345) and 393 pt row (158 / 338 / 354); small.h = row pitch + icon, large.h = small.h + 2 x row pitch. Medium left edge 25 |
+| Search pill, page dots | centre x 191 (the page centre); pill centre y 647 (31 pt above the bottom edge), dots 9.4 pt higher | position unknown; the 9.4 pt is the difference measured on the other classes (section 5) |
+| Camera | round hole, diameter 36.67, centre (424, 42): 42 pt from the top and from the right edge | "in the corner" is published; the size is the Dynamic Island's height, reused from the other classes; the position is a guess |
+| Status bar | stacked in the column, centred on x 424: time (Semibold 17) baseline 86; signal bars and Wi-Fi (or the network name) centre y 104; battery centre y 124 | under the camera, as published ("Dynamic Island, status bar" top to bottom). The glyphs are the ones of section 6; the real "circular" design is not drawn because nothing describes it |
+| Dock | platter 68 x 254 at x 390, y 399 (8 pt from the right edge and from the page, 25 pt from the bottom), capsule ends (radius 34; 0.36 x width = 24 in the `ios18` style); four icons of 50 pt at x 399, y 408 + i x 62, padding 9 | "on the side" is published. The width is what the 84 pt column leaves; smaller Dock icons were reported by one commentator (not re-verified). The lower cap's centre is level with the centre of the 59 pt display corner |
+| Large icons mode | the rules of section 2 applied to the 382 pt page: `ios26` icon 70.85, margin 20.8, pitch 89.9, first row 50; `ios18` icon 71.25, margin = gap 19.4, pitch 90.65, first row 41; the side Dock unchanged | derived from the measured large-mode proportions; whether the Duo scales them this way is unknown |
+| Frame | the generic bezel with the display's corner radii plus 12 pt, one side button on the right, none on the hinge side | Touch ID in the side button is published; the button's place is a guess |
+
+The `ios18` style is accepted on this device like on any other (frosted Dock,
+flat icons) although the phone never ran iOS 18.
+
+### 9.4 iPhone Duo, inner display (class G)
+
+Published by Apple: a 7.6 inch folding display, 1878 x 2670 px at 430 ppi;
+an "Under-display FaceTime camera" that "stays hidden until the camera is
+active"; an App Store screenshot size of 2007 x 2853 px for the inner
+display; open, "the display shows two Home Screen pages with Today View"; in
+portrait the inner display keeps standard horizontal bars (HIG, said of app
+bars). Ships with iOS 27.1.
+
+**The point size is inferred, not published.** 2007 x 2853 px is exactly
+669 x 951 pt at 3x, which the panel shows downsampled (about 2.81 px per
+point, so a point is as large as on the 460 ppi phones: 3 / 460 inch against
+2.81 / 430 inch). iosref.com lists 669 x 951 and BezelKit lists 2007 x 2853
+as the native size; ios-resolution.com lists 626 x 890 instead (panel pixels
+/ 3), which does not match Apple's screenshot size and is not used. Nobody
+has published a reading from the device or the simulator.
+
+Not published anywhere found: the Home Screen of this display in either
+orientation (grid, Dock, widget sizes), its status bar, any safe-area value.
+**The layout below is therefore an approximation**, marked `provisional`.
+It draws **one page, upright** (669 wide, 951 tall): the orientation of the
+App Store screenshot size, and the one where the HIG keeps horizontal bars.
+Every row is estimated unless it says otherwise.
+
+| | Value | How it was chosen |
+|---|---|---|
+| Points, scale | 669 x 951 @3x = 2007 x 2853 px | inferred from the published screenshot size (above) |
+| Display corner radius | 55, all four corners | BezelKit, one third-party source |
+| Cut-out | none: `island` has width 0, and `dynamicIsland`, `frame` and `roundedCorners` draw nothing there | the camera is under the display (published) |
+| Page | the page of class D (440 x 956, iPhone 18 Pro Max) centred on the screen: everything of that class shifted right by (669 - 440) / 2 = 114.5 | the screen is 5 pt shorter than class D and 229 pt wider, and a point is the same physical size, so one 4 x 6 page fits exactly as it does there. Whether the real Home Screen spreads its icons wider or shows more columns is unknown |
+| Icon, column pitch, row pitch, first row | 64, 100.8, 108, top 88; first icon at x 151.3 | class D (section 2) |
+| Widgets small / medium / large | 172 x 172, 372 x 172, 372 x 388, medium left edge 148.5 | class D as the engine draws it |
+| Dock | `ios26`: platter 405 x 99 at x 132, y 834.5 (17.5 pt from the bottom), icons at x 149.5 + i x 102; `ios18`: 411 x 105 at x 129, y 832.5, icons on the grid columns (151.3 + i x 100.8) | the class D Dock (section 4), centred under the grid, the same distance from the bottom edge |
+| Search pill, page dots | centre x 334.5; pill centre y 797.9, dots 788.5 | dock top - 36.6 and - 46 (section 5) |
+| Status bar | time centre x 82.5, baseline 38.1; glyphs centred on y 32.3, battery ending 45.5 pt from the right edge (x 623.5) | the two halves of the class D status bar (section 6), each as far from its side edge as there, with nothing between them. An "82 pt top status band" on this display is one developer's forum remark (unverified, not used) |
+| Large icons mode | the class D Large layouts (section 2) centred the same way: `ios26` icon 81.6, pitch 103.5, first icon at x 138.4, Dock 411.4 x 117.1 at x 128.8, y 820.3; `ios18` icon 76, pitch 103.2, first icon at x 141.7, Dock 411.2 x 110.3 at x 128.9, y 827.7 | as the row "Page" |
+| Frame | the generic bezel, corner radius 55 + 12, no buttons | where the side button and the volume buttons are in this pose is not published |
+| Fold | not drawn | a flat open display shows no reserved region (HIG: only when partially folded) |
+
+### 9.5 Sources
+
+Apple:
+
+* https://www.apple.com/iphone-18-pro/specs/ (6.3 inch 2622 x 1206, 6.9 inch 2868 x 1320, 460 ppi, iOS 27)
+* https://www.apple.com/iphone-duo/specs/ (outer 5.4 inch 1398 x 2034 at 460 ppi, inner 7.6 inch 1878 x 2670 at 430 ppi)
+* https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/ ("smaller" Dynamic Island)
+* https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/ (Dock, controls and Dynamic Island on the side; iOS 27.1)
+* https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/ (screenshot sizes: Duo outer 1398 x 2034, inner 2007 x 2853; 18 Pro with 17 Pro, 18 Pro Max with 17 Pro Max)
+* https://developer.apple.com/tutorials/data/design/human-interface-guidelines/designing-for-iphone-duo.md (camera in the corner, side column order)
+* https://developer.apple.com/videos/play/tech-talks/111461/ (status bar and camera on the right edge of the outer display)
+* https://www.apple.com/iphone/ (the current line-up) and https://www.apple.com/os/ios/ (iOS 27)
+
+Third party:
+
+* https://iosref.com/res and https://www.ios-resolution.com/ (point sizes; they disagree on the Duo inner display)
+* https://raw.githubusercontent.com/markbattistella/BezelKit/main/SupportedDeviceList.md (corner radii; 2007 x 2853 as the Duo inner native size)
+* https://9to5mac.com/2026/09/16/iphone-18-pro-review/ and https://macrumors.com/2026/09/09/leaked-video-shows-iphone-18-pro-dynamic-island/ (Dynamic Island size reports)
+* https://www.macrumors.com/roundup/iphone-18/ (iPhone 18, 18e, Air 2: expected, not announced)
+* https://developer.apple.com/forums/thread/848203 and https://developer.apple.com/forums/thread/847995 (developer forum remarks on the Duo insets; unverified)
+
+To replace the estimates: one untouched 1398 x 2034 screenshot of the Duo
+cover Home Screen gives the grid, the column and the Dock; one untouched
+screenshot of the open Duo (its pixel size alone settles 669 x 951 against
+626 x 890) gives the inner display's point size and Home Screen; one framed
+photo or simulator capture of an 18 Pro gives the island width.

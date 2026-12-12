@@ -1,0 +1,39 @@
+{
+  "device": "iphone-18-pro",
+  "appearance": "light",
+  "now": "2026-09-18T09:41:00",
+  "statusBar": { "battery": 0.94 },
+  "wallpaper": { "preset": "lilac" },
+  "frame": "silver",
+  "items": [
+    {
+      "widget": {
+        "kind": "weather", "city": "Cupertino", "temp": 24, "condition": "sunny",
+        "conditionText": "Sunny", "high": 28, "low": 15, "unit": "C"
+      },
+      "size": "small", "label": "Weather"
+    },
+    {
+      "widget": {
+        "kind": "fitness",
+        "move": { "value": 312, "goal": 520 },
+        "exercise": { "value": 18, "goal": 30 },
+        "stand": { "value": 5, "goal": 12 }
+      },
+      "size": "small", "label": "Fitness"
+    },
+    "facetime", "calendar", "photos", "camera",
+    { "app": "mail", "badge": 2 }, "notes", "reminders", "clock",
+    {
+      "widget": {
+        "kind": "calendar",
+        "events": [
+          { "title": "Pick up the new phone", "start": "10:30", "end": "11:00", "color": "#007aff" },
+          { "title": "Lunch with Ines", "start": "13:00", "end": "14:00", "color": "#34c759" }
+        ]
+      },
+      "size": "medium", "label": "Calendar"
+    }
+  ],
+  "dock": ["phone", "safari", "messages", "music"]
+}

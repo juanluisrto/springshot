@@ -44,8 +44,8 @@ by the device; the scene never contains coordinates (except `at`, in cells).
 | `labels` | bool | `true` | Draw app and widget labels. Large icons mode never draws them. |
 | `labelColor` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Label colour. `auto`: white, or near-black when the wallpaper under the grid is very light (mean luminance above 0.86). The Search pill follows the labels (near-black text on light glass). White labels get a soft shadow on photo/preset wallpapers. |
 | `frame` | bool \| string | `false` | `true` or a colour draws a generic phone bezel around the screen on a transparent canvas. Colours: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, or `#hex`. The output grows by 16 pt on every side. |
-| `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radius (transparent corners). |
-| `dynamicIsland` | bool | `null` | Draw the Dynamic Island pill. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the hardware cut-out. |
+| `roundedCorners` | bool | `false` | Without a frame: clip the screen to the display's corner radii (transparent corners). |
+| `dynamicIsland` | bool | `null` | Draw the hardware cut-out: the Dynamic Island pill (narrower on the iPhone 18 Pro family), or the round camera hole of `iphone-duo`. Default: drawn only with `frame` or `roundedCorners`, because a real screenshot does not contain the cut-out. `iphone-duo-inner` has no visible cut-out: nothing is drawn there. |
 
 By default the output is exactly the screen, a plain rectangle like a real
 screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
@@ -55,6 +55,10 @@ screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
 | id | Points | Pixels (@3x) |
 |---|---|---|
 | `iphone-17-pro` (default) | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro` | 402 x 874 | 1206 x 2622 |
+| `iphone-18-pro-max` | 440 x 956 | 1320 x 2868 |
+| `iphone-duo` (cover display; layout approximate) | 466 x 678 | 1398 x 2034 |
+| `iphone-duo-inner` (inner display, upright; point size inferred, layout approximate) | 669 x 951 | 2007 x 2853 |
 | `iphone-17-pro-max` | 440 x 956 | 1320 x 2868 |
 | `iphone-air` | 420 x 912 | 1260 x 2736 |
 | `iphone-17` | 402 x 874 | 1206 x 2622 |
@@ -65,6 +69,47 @@ screenshot: 402x874 pt rasterized at 3x = 1206x2622 px for the default device.
 | `iphone-15-pro` | 393 x 852 | 1179 x 2556 |
 
 Every device has a 4-column x 6-row grid plus the dock.
+
+**iPhone 18 family** (sources and the status of every number:
+[`METRICS.md`](https://github.com/juanluisrto/springshot/blob/main/docs/METRICS.md#9-iphone-18-family)):
+
+* `iphone-18-pro` and `iphone-18-pro-max` have the screens of `iphone-17-pro`
+  and `iphone-17-pro-max`: the same pixels, grid, widgets and dock in every
+  mode. A plain screenshot of the same scene is the same picture. Only the
+  Dynamic Island differs, and it is drawn only with `frame`,
+  `roundedCorners` or `dynamicIsland`: 96 x 36.67 pt instead of 125.67 x
+  36.67. The 96 pt is an estimate (Apple says "smaller" and gives no size:
+  `"islandEstimated": true` in `springshot list devices --json`); the status
+  bar stays where it is on the 17 Pro.
+* `iphone-duo` is the **cover (outer) display** of the iPhone Duo, closed.
+  The screen size is published; the Home Screen geometry is not, so this
+  layout is an approximation (`"provisional": true` in
+  `springshot list devices --json`). It follows what Apple describes: the
+  camera in the top-right corner, the status bar and the Dock on the right
+  side. The engine reserves an 84 pt column on the right edge for them (the
+  time, then signal and Wi-Fi, then the battery, stacked under the camera;
+  a vertical Dock of four 50 pt icons at the bottom of the column) and lays
+  the 4 x 6 grid out in the 382 pt to its left, with the Search pill or the
+  page dots centred under the grid. Scenes need no change: `dock` still takes
+  up to four apps and `items` flow as on any other device. The display's
+  corners are 8 pt on the hinge (left) side and 59 pt on the right; `frame`
+  draws a bezel of that shape with one side button.
+* `iphone-duo-inner` is the **inner (folding) display** of the iPhone Duo,
+  open and held upright. Apple publishes the panel (1878 x 2670 px) and an
+  App Store screenshot size of 2007 x 2853 px; the 669 x 951 pt size is
+  inferred from that screenshot size, and nothing about this display's Home
+  Screen is published, so this is an approximation too (`"provisional":
+  true`). The engine draws one page the way the 440 x 956 class
+  (`iphone-18-pro-max`) lays it out, centred on the wider screen: the same
+  icons, widgets, Dock and Search pill, with 114.5 pt of wallpaper on each
+  side, the time and the battery near the corners, and no cut-out (the
+  camera is under the display). `frame` draws a bezel without buttons.
+* Not devices: the open Duo in its landscape pose, where Apple shows two Home
+  Screen pages side by side with Today View (one scene describes one page),
+  and the rumoured iPhone 18, 18e and Air 2 (nothing about their screens is
+  published).
+* The default device stays `iphone-17-pro`. `iphone-18-pro` gives the same
+  1206 x 2622 px screenshot.
 
 ## Icons
 
@@ -93,6 +138,11 @@ effect). Widgets are exact blocks of cells and line up with the icon columns
 column pitch, and badges keep their regular size (about 25 pt, overhanging the
 icon by 10.5 pt). The Search pill and the page dots keep their distance to the
 dock top. The geometry depends on `style`, as on iOS:
+
+On `iphone-duo` both rules below apply to the 382 pt page beside the side
+column (icons 70.9 pt in `ios26`, 71.25 pt in `ios18`), and the side Dock
+keeps its 50 pt icons. On `iphone-duo-inner` they give the Large layout of
+the 440 pt class, centred.
 
 * `ios26` (measured on 440x956, `docs/METRICS.md`; other widths scale it):
   icon = 0.1855 x screen width (72.9 / 74.6 / 77.9 / 79.7 / 81.6 pt on 393 /
@@ -144,6 +194,11 @@ those follow the scene `appearance`.
 | `color` | `"auto"` \| `"light"` \| `"dark"` | `"auto"` | Like `labelColor`, decided from the top 60 pt of the wallpaper: black only when that band is near-white (mean luminance above 0.82). |
 | `hidden` | bool | `false` | Draw no status bar. |
 | `carrier` | string | none | Accepted, not drawn (Dynamic Island phones show no carrier on the Home Screen). |
+
+On `iphone-duo` the same fields are drawn stacked in the side column: the
+time, under it the signal bars with the Wi-Fi glyph (or `network`), under
+those the battery. `color: "auto"` is decided from the wallpaper under the
+column.
 
 ## Wallpaper
 
@@ -227,6 +282,16 @@ let scene = springshot_core::Scene::from_json(json)?;
 let host = springshot_core::Host { assets: &my_assets, widgets: &[&springshot_widgets::BuiltinWidgets], fonts: Default::default() };
 let (png, rendered) = springshot_core::render_png(&scene, &host)?;   // rendered.svg, .width, .height, .scale, .warnings
 ```
+
+`Device` has the screen (`width`, `height`, `scale`, `corner_radii` clockwise
+from the top-left, the cut-out `island`: its width is 0 and
+`Device::has_cutout()` is false on `iphone-duo-inner`), the grid, the widget
+sizes, the dock (`dock`, `dock_icon_size`, `Device::dock_layout(ios26, n)`
+returns the platter, its radius and the top-left corner of each icon),
+`side_column` (the width of the control column on the right edge, 0 except
+on `iphone-duo`), `provisional` (the whole layout is an approximation: the
+two Duo displays) and `island_estimated` (the size or place of the cut-out
+is an estimate: the iPhone 18 Pro family, `iphone-duo`, `iphone-air`).
 
 `springshot_core::devices()` lists the devices with their regular layout,
 `large_devices()` (or `Device::large()` / `find_device_for(id, true)`) the

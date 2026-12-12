@@ -1,7 +1,7 @@
 //! Embeds the repository's `examples/*.json` scenes so `info().examples`
 //! can list them. Only the scene text is embedded; the images an example
 //! refers to are the host's business (the playground ships them in
-//! `web/examples.js`, written by `tools/build-wasm.sh`).
+//! `web/playground/examples.js`, written by `tools/build-wasm.sh`).
 
 use std::fmt::Write as _;
 use std::path::PathBuf;

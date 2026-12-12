@@ -1,7 +1,7 @@
 # springshot. Everything here is public and meant to be read, by people,
 # crawlers and AI agents alike. Agents: start at llms.txt.
-#   https://juanluisrto.github.io/springshot/llms.txt
-#   https://juanluisrto.github.io/springshot/llms-full.txt
+#   https://www.juanluis.me/springshot/llms.txt
+#   https://www.juanluis.me/springshot/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -29,4 +29,4 @@ User-agent: MistralAI-User
 User-agent: DuckAssistBot
 Allow: /
 
-Sitemap: https://juanluisrto.github.io/springshot/sitemap.xml
+Sitemap: https://www.juanluis.me/springshot/sitemap.xml

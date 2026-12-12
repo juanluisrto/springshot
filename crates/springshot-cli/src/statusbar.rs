@@ -36,13 +36,17 @@ pub struct Layout {
 
 /// The status bar layout of `scene`; `None` when it draws no status bar (or
 /// names a device the engine does not know, which is reported elsewhere).
+/// Also `None` on a device that stacks the status bar in a side column (the
+/// iPhone Duo cover display), see [`fit_warnings`].
 pub fn layout(scene: &Scene) -> Option<Layout> {
     let sb = &scene.status_bar;
     if sb.hidden {
         return None;
     }
     let dev = find_device_styled(&scene.device, scene.icons.large(), scene.style == Style::Ios26)?;
-    let ear = dev.island.x;
+    if dev.side_column > 0.0 {
+        return None;
+    }
 
     let time_text = sb.time.clone().unwrap_or_else(|| {
         let now = scene.now.as_deref().and_then(Moment::parse).unwrap_or_default();
@@ -53,10 +57,10 @@ pub fn layout(scene: &Scene) -> Option<Layout> {
         }
     });
     let time_w = springshot_core::text::width(&time_text, 17.0, 600, -0.2);
-    let time_cx = ear * 0.525;
+    let time_cx = dev.status_time_x;
 
     // Right ear, right to left: battery, Wi-Fi or the network name, signal bars.
-    let battery_x = dev.width - ear * 0.525 + 37.0 - 27.8;
+    let battery_x = dev.status_right - 27.8;
     let mut x = battery_x - 7.4;
     let mut network_x = None;
     if sb.wifi > 0 {
@@ -68,17 +72,42 @@ pub fn layout(scene: &Scene) -> Option<Layout> {
     }
     let cellular_x = x - 20.0;
 
-    let island = scene
-        .dynamic_island
-        .unwrap_or(scene.frame.enabled() || scene.rounded_corners)
+    // A screen with no visible cut-out (the iPhone Duo inner display) never draws one.
+    let island = (dev.has_cutout() && scene.dynamic_island.unwrap_or(scene.frame.enabled() || scene.rounded_corners))
         .then_some((dev.island.x, dev.island.x + dev.island.w));
     Some(Layout { time_text, time: (time_cx - time_w / 2.0, time_cx + time_w / 2.0), network_x, cellular_x, island })
+}
+
+/// Status bar texts wider than the side column they are stacked in (the time
+/// on one line, the signal bars and the network name on the next).
+fn side_column_warnings(scene: &Scene, column: f32) -> Vec<String> {
+    let sb = &scene.status_bar;
+    let room = column - 2.0 * EDGE_GAP;
+    let mut out = Vec::new();
+    if let Some(t) = sb.time.as_deref() {
+        if springshot_core::text::width(t, 17.0, 600, -0.2) > room {
+            out.push(format!("status bar: the time {t:?} is too wide for the side column of {}; a clock time such as 9:41 fits", scene.device));
+        }
+    }
+    if let Some(n) = sb.network.as_deref().filter(|n| !n.is_empty() && sb.wifi == 0) {
+        if 20.0 + 7.0 + springshot_core::text::width(n, 15.0, 600, 0.0) > room {
+            out.push(format!(
+                "status bar: the network name {n:?} is too wide for the side column of {}. A short name such as 5G or LTE fits",
+                scene.device
+            ));
+        }
+    }
+    out
 }
 
 /// One warning per status bar text that is drawn over something else.
 pub fn fit_warnings(scene: &Scene) -> Vec<String> {
     let Some(l) = layout(scene) else {
-        return Vec::new();
+        let dev = find_device_styled(&scene.device, scene.icons.large(), scene.style == Style::Ios26);
+        return match dev {
+            Some(dev) if dev.side_column > 0.0 && !scene.status_bar.hidden => side_column_warnings(scene, dev.side_column),
+            _ => Vec::new(),
+        };
     };
     let sb = &scene.status_bar;
     // The clock the engine makes from `now` always fits; only a given text can be too wide.
@@ -148,7 +177,7 @@ mod tests {
     /// a status bar with the engine and compare where things are.
     #[test]
     fn layout_matches_the_engine() {
-        for device in ["iphone-17-pro", "iphone-16", "iphone-17-pro-max", "iphone-air"] {
+        for device in ["iphone-17-pro", "iphone-16", "iphone-17-pro-max", "iphone-air", "iphone-18-pro", "iphone-18-pro-max"] {
             let s = scene(&format!(
                 r#"{{"device":"{device}","frame":true,"statusBar":{{"time":"18:30","network":"Verizon","wifi":0}},"items":["phone"]}}"#
             ));
@@ -193,18 +222,30 @@ mod tests {
                 assert!(w[0].contains(&format!("{net:?}")) && w[0].contains(part) && w[0].contains("iphone-17-pro"), "{how} {net}: {}", w[0]);
             }
         }
-        // No island: the whole width between the time and the battery is free, on every device.
-        for device in springshot_core::devices().iter().map(|d| d.id) {
+        // No island: the whole width between the time and the battery is free,
+        // on every device with the status bar on top.
+        for dev in springshot_core::devices().iter().filter(|d| d.side_column == 0.0) {
+            let device = dev.id;
             for how in [r#""frame":false"#, r#""frame":true,"dynamicIsland":false"#] {
                 for net in ["5G UW", "Verizon", "T-Mobile 5G+"] {
                     let w = warnings(&format!(r#"{{"device":"{device}",{how},"statusBar":{{"network":"{net}","wifi":0}}}}"#));
                     assert!(w.is_empty(), "{device} {how} {net}: {w:?}");
                 }
             }
-            // ... and with the island, none of these fits on any device.
+            // ... and with the island, none of these fits beside the
+            // 125.67 pt pill. The narrower island of the iPhone 18 Pro family
+            // leaves room for the shorter ones.
+            let narrow = dev.island.w < 100.0;
             for net in ["5G UC", "5G UW", "Verizon", "T-Mobile 5G+"] {
                 let w = warnings(&format!(r#"{{"device":"{device}","frame":true,"statusBar":{{"network":"{net}","wifi":0}}}}"#));
-                assert_eq!(w.len(), 1, "{device} {net}: {w:?}");
+                if !dev.has_cutout() {
+                    // No cut-out (the iPhone Duo inner display): a frame changes nothing.
+                    assert!(w.is_empty() && layout(&scene(&format!(r#"{{"device":"{device}","frame":true}}"#))).unwrap().island.is_none(), "{device} {net}: {w:?}");
+                } else if !narrow || net == "T-Mobile 5G+" {
+                    assert_eq!(w.len(), 1, "{device} {net}: {w:?}");
+                } else if net == "5G UC" {
+                    assert!(w.is_empty(), "{device} {net}: {w:?}");
+                }
             }
         }
         // Not drawn (Wi-Fi shows instead), or no status bar at all: nothing to report.
@@ -233,5 +274,36 @@ mod tests {
         assert_eq!(w.len(), 2, "{w:?}");
         // The clock made from `now` is never reported, whatever else is going on.
         assert!(warnings(r#"{"now":"2026-12-24T22:30","statusBar":{"hour24":true}}"#).is_empty());
+    }
+
+    /// A status bar stacked in a side column (the iPhone Duo cover display)
+    /// has the column's width for each text, with or without a frame.
+    #[test]
+    fn side_column_texts_are_measured_against_the_column() {
+        let side: Vec<&str> = springshot_core::devices().iter().filter(|d| d.side_column > 0.0).map(|d| d.id).collect();
+        assert_eq!(side, ["iphone-duo"]);
+        for frame in [true, false] {
+            let duo = |status: &str| warnings(&format!(r#"{{"device":"iphone-duo","frame":{frame},"statusBar":{{{status}}}}}"#));
+            assert!(layout(&scene(r#"{"device":"iphone-duo"}"#)).is_none());
+            for ok in [r#""time":"23:59""#, r#""network":"5G","wifi":0"#, r#""network":"5G UC","wifi":0"#, r#""network":"T-Mobile 5G+""#] {
+                assert!(duo(ok).is_empty(), "{ok}: {:?}", duo(ok));
+            }
+            let w = duo(r#""network":"T-Mobile 5G+","wifi":0"#);
+            assert!(w.len() == 1 && w[0].contains("side column of iphone-duo") && w[0].contains("T-Mobile 5G+"), "{w:?}");
+            let w = duo(r#""time":"WWWWWWWWWWWW","network":"Verizon","wifi":0"#);
+            assert_eq!(w.len(), 2, "{w:?}");
+            assert!(duo(r#""time":"WWWWWWWWWWWW","hidden":true"#).is_empty());
+        }
+        // The engine draws what is measured here: signal bars and the name
+        // centred as one group on the column, 20 + 7 + the name wide.
+        let s = scene(r#"{"device":"iphone-duo","statusBar":{"network":"LTE","wifi":0}}"#);
+        let svg = springshot_core::render_svg(&s, &springshot_core::Host::bare()).unwrap().svg;
+        let dev = springshot_core::find_device("iphone-duo").unwrap();
+        let name_w = springshot_core::text::width("LTE", 15.0, 600, 0.0);
+        let bar_end = svg.find(r#" width="3.5" height="4.6" rx="1.1""#).expect("signal bars are drawn");
+        let bar_x = attr_before(&svg, bar_end + 1, "x");
+        assert!((bar_x - (dev.status_time_x - (27.0 + name_w) / 2.0)).abs() < 0.06, "{bar_x}");
+        let net_end = svg.find(">LTE</text>").expect("the network name is drawn");
+        assert!((attr_before(&svg, net_end, "x") - (bar_x + 27.0)).abs() < 0.06);
     }
 }

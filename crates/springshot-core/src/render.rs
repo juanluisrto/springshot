@@ -14,6 +14,8 @@ const WHITE: &str = "#ffffff";
 const INK: &str = "#0b0b0c";
 /// Pixels per point of the wallpaper copy used for glass crops and contrast.
 const BACKDROP_SCALE: f32 = 2.0 / 3.0;
+/// Distance between the two glyph rows of a side-column status bar.
+const SIDE_STATUS_ROW: f32 = 20.0;
 
 struct Cx<'a> {
     scene: &'a Scene,
@@ -68,8 +70,11 @@ impl<'a> Cx<'a> {
         self.defs.push_str(&format!(r#"<clipPath id="{id}"><path d="{d}"/></clipPath>"#));
         if self.ios26 {
             let (shadow_op, dy) = if pill { (0.12, 3.0) } else { (0.18, 5.0) };
+            // A side Dock is narrow and tall: the shared filter region
+            // (20% of the width) would cut its shadow off beside it.
+            let filter = if !pill && self.dev.side_column > 0.0 { "glass-shadow-side" } else { "glass-shadow" };
             out.push_str(&format!(
-                r##"<path d="{d}" fill="#000" fill-opacity="{shadow_op}" transform="translate(0 {dy})" filter="url(#glass-shadow)"/>"##
+                r##"<path d="{d}" fill="#000" fill-opacity="{shadow_op}" transform="translate(0 {dy})" filter="url(#{filter})"/>"##
             ));
         }
         out.push_str(&format!(r#"<g clip-path="url(#{id})">{crop}"#));
@@ -191,7 +196,9 @@ impl<'a> Cx<'a> {
     }
 
     /// One app icon at (`x`, `y`): shadow, clipped art, glass edge, badge.
-    fn icon(&mut self, item: &Item, x: f32, y: f32, with_label: bool) -> String {
+    /// It is drawn at the grid icon size and scaled to `size` (a side Dock
+    /// holds smaller icons than the grid).
+    fn icon(&mut self, item: &Item, x: f32, y: f32, with_label: bool, size: f32) -> String {
         let s = self.dev.icon_size;
         let mode = item.icon_appearance.unwrap_or(self.scene.icons.appearance).resolved(self.scene.appearance);
         let uid = self.next_id("i");
@@ -209,7 +216,11 @@ impl<'a> Cx<'a> {
                 s = num(s)
             );
         }
-        let mut out = format!(r#"<g transform="translate({} {})">"#, num(x), num(y));
+        let mut out = if size == s {
+            format!(r#"<g transform="translate({} {})">"#, num(x), num(y))
+        } else {
+            format!(r#"<g transform="translate({} {}) scale({})">"#, num(x), num(y), num(size / s))
+        };
         if self.ios26 {
             out.push_str(r##"<use xlink:href="#icon-shape" fill="#000" fill-opacity="0.2" transform="translate(0 2.5)" filter="url(#icon-shadow)"/>"##);
         }
@@ -275,10 +286,10 @@ impl<'a> Cx<'a> {
         let by1 = dev.grid_y + (p.row + p.rows - 1) as f32 * dev.row_pitch + dev.icon_size;
         // Small widgets hug the medium widget's left/right edge; everything
         // else is centred on its block. The top sits on the icon-row top.
-        let edge = (dev.width - dev.widget_medium.w) / 2.0;
+        let edge = dev.grid_center_x() - dev.widget_medium.w / 2.0;
         let x = match (family, p.col) {
             (WidgetFamily::Small, 0) => edge,
-            (WidgetFamily::Small, 2) => dev.width - edge - w,
+            (WidgetFamily::Small, 2) => 2.0 * dev.grid_center_x() - edge - w,
             _ => (bx0 + bx1 - w) / 2.0,
         };
         let y = by0 + ((by1 - by0 - h) / 2.0).min(0.0);
@@ -429,12 +440,11 @@ impl<'a> Cx<'a> {
             self.warnings.push(format!("dock holds 4 apps; {} extra ignored", apps.len() - 4));
         }
         let apps = &apps[..apps.len().min(4)];
-        let (rect, radius, xs) = dev.dock_layout(self.ios26, apps.len());
+        let (rect, radius, at) = dev.dock_layout(self.ios26, apps.len());
         let d = continuous_rect(rect.x, rect.y, rect.w, rect.h, radius);
         let mut out = self.glass(&d, rect, false);
-        let y = rect.y + (rect.h - dev.icon_size) / 2.0;
-        for (item, x) in apps.iter().zip(xs) {
-            out.push_str(&self.icon(item, x, y, false));
+        for (item, (x, y)) in apps.iter().zip(at) {
+            out.push_str(&self.icon(item, x, y, false, dev.dock_icon_size));
         }
         out
     }
@@ -448,8 +458,8 @@ impl<'a> Cx<'a> {
                 let n = self.scene.pages.clamp(1, 15);
                 let fg = self.label_fg;
                 let pitch = 17.0;
-                let cy = dev.dock.y - 46.0;
-                let x0 = dev.width / 2.0 - (n - 1) as f32 * pitch / 2.0;
+                let cy = dev.page_dots_y;
+                let x0 = dev.grid_center_x() - (n - 1) as f32 * pitch / 2.0;
                 let mut out = String::new();
                 for i in 0..n {
                     let active = i == self.scene.current_page.min(n - 1);
@@ -468,7 +478,7 @@ impl<'a> Cx<'a> {
                 let glyph = 10.5;
                 let gap = 4.5;
                 let (w, h) = if self.ios26 { ((tw + glyph + gap + 21.0).round(), 28.7) } else { ((tw + glyph + gap + 20.0).round(), 30.0) };
-                let bbox = Rect::new((dev.width - w) / 2.0, cy - h / 2.0, w, h);
+                let bbox = Rect::new(dev.grid_center_x() - w / 2.0, cy - h / 2.0, w, h);
                 let d = continuous_rect(bbox.x, bbox.y, bbox.w, bbox.h, h / 2.0);
                 let mut out = self.glass(&d, bbox, true);
                 // Same rule as the labels: white, or near-black on light glass.
@@ -509,8 +519,10 @@ impl<'a> Cx<'a> {
             return String::new();
         }
         let cy = dev.status_center_y;
-        // Flip to black only on a near-white top band.
-        let fg = self.auto_fg(sb.color, Rect::new(0.0, 0.0, dev.width, 60.0), 0.82);
+        let side = dev.side_column > 0.0;
+        // Flip to black only on a near-white top band (or side column).
+        let band = if side { Rect::new(dev.width - dev.side_column, 0.0, dev.side_column, cy + 40.0) } else { Rect::new(0.0, 0.0, dev.width, 60.0) };
+        let fg = self.auto_fg(sb.color, band, 0.82);
         let time = sb.time.clone().unwrap_or_else(|| {
             if sb.hour24 {
                 format!("{:02}:{:02}", self.now.hour, self.now.minute)
@@ -522,17 +534,40 @@ impl<'a> Cx<'a> {
                 format!("{h}:{:02}", self.now.minute)
             }
         });
-        let ear = dev.island.x;
         let mut out = format!(
             r#"<text x="{}" y="{}" text-anchor="middle" font-family="{UI_TEXT}" font-size="17" font-weight="600" letter-spacing="-0.2" fill="{fg}">{}</text>"#,
-            num(ear * 0.525),
+            num(dev.status_time_x),
             num(dev.status_baseline),
             esc(&time)
         );
-        // Right ear, laid out right to left: battery, Wi-Fi (or network text), cellular.
-        let right = dev.width - ear * 0.525 + 37.0;
         let bw = 27.8;
-        let bx = right - bw;
+        let bx = dev.status_right - bw;
+        if side {
+            // Side column, stacked under the time: the signal bars with Wi-Fi
+            // (or the network name) centred on the column, the battery 20 pt
+            // lower.
+            let net = sb.network.as_deref().filter(|n| !n.is_empty());
+            let extra = if sb.wifi > 0 {
+                7.4 + 16.7
+            } else {
+                net.map_or(0.0, |n| 7.0 + text::width(n, 15.0, 600, 0.0))
+            };
+            let x = dev.status_time_x - (20.0 + extra) / 2.0;
+            out.push_str(&cellular(x, cy, fg, sb.signal));
+            if sb.wifi > 0 {
+                out.push_str(&wifi(x + 20.0 + 7.4, cy, fg, sb.wifi));
+            } else if let Some(net) = net {
+                out.push_str(&format!(
+                    r#"<text x="{}" y="{}" font-family="{UI_TEXT}" font-size="15" font-weight="600" fill="{fg}">{}</text>"#,
+                    num(x + 20.0 + 7.0),
+                    num(cy + 5.4),
+                    esc(net)
+                ));
+            }
+            out.push_str(&battery(bx, cy + SIDE_STATUS_ROW, fg, sb.battery, sb.charging, sb.show_percentage));
+            return out;
+        }
+        // Right ear, laid out right to left: battery, Wi-Fi (or network text), cellular.
         out.push_str(&battery(bx, cy, fg, sb.battery, sb.charging, sb.show_percentage));
         let mut x = bx - 7.4;
         if sb.wifi > 0 {
@@ -558,15 +593,62 @@ impl<'a> Cx<'a> {
 
     fn island(&self) -> String {
         let i = self.dev.island;
+        if !self.dev.has_cutout() {
+            return String::new();
+        }
         format!(
             r##"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#000"/>"##,
             num(i.x),
             num(i.y),
             num(i.w),
             num(i.h),
-            num(i.h / 2.0)
+            num(i.w.min(i.h) / 2.0)
         )
     }
+}
+
+/// [`continuous_rect`] with one radius per corner, clockwise from the
+/// top-left. Equal radii give exactly the shared shape.
+fn continuous_rect4(x: f32, y: f32, w: f32, h: f32, radii: [f32; 4]) -> String {
+    if radii.iter().all(|r| *r == radii[0]) {
+        return continuous_rect(x, y, w, h, radii[0]);
+    }
+    // Same constants as the shared shape (UIBezierPath continuous corners).
+    const A: f32 = 1.528_665;
+    const B: f32 = 1.088_493;
+    const C: f32 = 0.868_407;
+    const D: f32 = 0.631_494;
+    const E: f32 = 0.074_911;
+    const F: f32 = 0.372_824;
+    const G: f32 = 0.169_060;
+    let limit = w.min(h) / 2.0 / A;
+    let [tl, tr, br, bl] = radii.map(|r| r.clamp(0.0, limit));
+    let (l, t, rt, b) = (x, y, x + w, y + h);
+    let c = |x1: f32, y1: f32, x2: f32, y2: f32, x3: f32, y3: f32| {
+        format!("C{} {} {} {} {} {}", num(x1), num(y1), num(x2), num(y2), num(x3), num(y3))
+    };
+    let mut d = format!("M{} {}L{} {}", num(l + A * tl), num(t), num(rt - A * tr), num(t));
+    let r = tr;
+    d.push_str(&c(rt - B * r, t, rt - C * r, t, rt - D * r, t + E * r));
+    d.push_str(&c(rt - F * r, t + G * r, rt - G * r, t + F * r, rt - E * r, t + D * r));
+    d.push_str(&c(rt, t + C * r, rt, t + B * r, rt, t + A * r));
+    let r = br;
+    d.push_str(&format!("L{} {}", num(rt), num(b - A * r)));
+    d.push_str(&c(rt, b - B * r, rt, b - C * r, rt - E * r, b - D * r));
+    d.push_str(&c(rt - G * r, b - F * r, rt - F * r, b - G * r, rt - D * r, b - E * r));
+    d.push_str(&c(rt - C * r, b, rt - B * r, b, rt - A * r, b));
+    let r = bl;
+    d.push_str(&format!("L{} {}", num(l + A * r), num(b)));
+    d.push_str(&c(l + B * r, b, l + C * r, b, l + D * r, b - E * r));
+    d.push_str(&c(l + F * r, b - G * r, l + G * r, b - F * r, l + E * r, b - D * r));
+    d.push_str(&c(l, b - C * r, l, b - B * r, l, b - A * r));
+    let r = tl;
+    d.push_str(&format!("L{} {}", num(l), num(t + A * r)));
+    d.push_str(&c(l, t + B * r, l, t + C * r, l + E * r, t + D * r));
+    d.push_str(&c(l + G * r, t + F * r, l + F * r, t + G * r, l + D * r, t + E * r));
+    d.push_str(&c(l + C * r, t, l + B * r, t, l + A * r, t));
+    d.push('Z');
+    d
 }
 
 fn cellular(x: f32, cy: f32, fg: &str, level: u8) -> String {
@@ -805,7 +887,13 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         tint_filters: Vec::new(),
         badge_base: dev.regular().icon_size,
     };
-    let grid_area = Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y);
+    // The labels' backdrop: the grid down to the Dock, or, with a side Dock,
+    // the page down to the Search pill.
+    let grid_area = if dev.side_column > 0.0 {
+        Rect::new(0.0, dev.grid_y, w - dev.side_column, dev.page_indicator_y - dev.grid_y)
+    } else {
+        Rect::new(0.0, dev.grid_y, w, dev.dock.y - dev.grid_y)
+    };
     cx.label_fg = cx.auto_fg(scene.label_color, grid_area, 0.86);
 
     // Shared definitions.
@@ -815,6 +903,12 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         r##"<path id="icon-shape" d="{mask}"/><linearGradient id="icon-tint-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#29292b"/><stop offset="1" stop-color="#0d0d0e"/></linearGradient><clipPath id="icon-clip"><path d="{mask}"/></clipPath><linearGradient id="icon-rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.32" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="widget-rim" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.25"/></linearGradient><filter id="icon-shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter><filter id="widget-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur stdDeviation="10"/></filter><filter id="glass-shadow" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter><filter id="glass-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="label-shadow" x="-20%" y="-60%" width="140%" height="240%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feOffset in="b" dy="0.8" result="o"/><feComponentTransfer in="o" result="s"><feFuncA type="linear" slope="0.42"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>"##,
         mask = if ios26 { continuous_rect(0.0, 0.0, s, s, s * 0.26) } else { icon_mask(0.0, 0.0, s) }
     ));
+
+    if dev.side_column > 0.0 {
+        // The shadow of the side Dock: blur reach 24 pt plus the 5 pt offset
+        // on a platter about 68 pt wide and 254 pt tall.
+        cx.defs.push_str(r#"<filter id="glass-shadow-side" x="-50%" y="-15%" width="200%" height="130%"><feGaussianBlur stdDeviation="8"/></filter>"#);
+    }
 
     // Grid.
     let placements = layout::flow(&scene.items, dev.columns, dev.rows)?;
@@ -833,7 +927,7 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
             }
             let x = dev.grid_x + p.col as f32 * dev.col_pitch;
             let y = dev.grid_y + p.row as f32 * dev.row_pitch;
-            body.push_str(&cx.icon(item, x, y, true));
+            body.push_str(&cx.icon(item, x, y, true, dev.icon_size));
         }
     }
     body.push_str(&cx.page_indicator());
@@ -854,7 +948,7 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
     };
     let screen_clip = format!(
         r#"<clipPath id="screen-clip"><path d="{}"/></clipPath>"#,
-        continuous_rect(0.0, 0.0, w, h, dev.corner_radius)
+        continuous_rect4(0.0, 0.0, w, h, dev.corner_radii)
     );
     let (svg, tw, th) = if framed {
         let margin = 4.0; // room for the side buttons
@@ -863,8 +957,8 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
         let off = margin + band + bezel;
         let (tw, th) = (w + 2.0 * off, h + 2.0 * off);
         let (c0, c1) = frame_colors(&scene.frame);
-        let outer = continuous_rect(margin, margin, tw - 2.0 * margin, th - 2.0 * margin, dev.corner_radius + band + bezel);
-        let inner = continuous_rect(margin + band, margin + band, w + 2.0 * bezel, h + 2.0 * bezel, dev.corner_radius + bezel);
+        let outer = continuous_rect4(margin, margin, tw - 2.0 * margin, th - 2.0 * margin, dev.corner_radii.map(|r| r + band + bezel));
+        let inner = continuous_rect4(margin + band, margin + band, w + 2.0 * bezel, h + 2.0 * bezel, dev.corner_radii.map(|r| r + bezel));
         let button = |x: f32, y: f32, len: f32| {
             format!(r#"<rect x="{}" y="{}" width="5" height="{}" rx="1.6" fill="url(#frame-band)"/>"#, num(x), num(y), num(len))
         };
@@ -873,11 +967,17 @@ pub fn render(scene: &Scene, host: &Host) -> Result<Rendered, Error> {
             r##"<defs>{}{screen_clip}<linearGradient id="frame-band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c0}"/><stop offset="0.5" stop-color="{c1}"/><stop offset="1" stop-color="{c0}"/></linearGradient></defs>"##,
             cx.defs
         ));
-        // Left: action button, volume up/down. Right: side button.
-        f.push_str(&button(margin - 2.2, off + h * 0.165, h * 0.036));
-        f.push_str(&button(margin - 2.2, off + h * 0.235, h * 0.066));
-        f.push_str(&button(margin - 2.2, off + h * 0.318, h * 0.066));
-        f.push_str(&button(tw - margin - 2.8, off + h * 0.27, h * 0.105));
+        // Left: action button, volume up/down. Right: side button. The Duo
+        // cover display has its hinge on the left; its inner display gets none.
+        let (left, right) = dev.frame_buttons();
+        if left {
+            f.push_str(&button(margin - 2.2, off + h * 0.165, h * 0.036));
+            f.push_str(&button(margin - 2.2, off + h * 0.235, h * 0.066));
+            f.push_str(&button(margin - 2.2, off + h * 0.318, h * 0.066));
+        }
+        if right {
+            f.push_str(&button(tw - margin - 2.8, off + h * 0.27, h * 0.105));
+        }
         f.push_str(&format!(
             r##"<path d="{outer}" fill="url(#frame-band)"/><path d="{outer}" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="0.6"/><path d="{inner}" fill="#050505"/><path d="{inner}" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="0.5"/>"##
         ));

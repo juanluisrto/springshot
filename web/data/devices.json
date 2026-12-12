@@ -2,6 +2,12 @@
   {
     "colPitch": 92.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 97,
@@ -9,6 +15,7 @@
       "x": 17.5,
       "y": 759.5
     },
+    "dockIconSize": 62,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 30.8,
@@ -22,15 +29,83 @@
       "x": 138.165,
       "y": 14
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 17 Pro",
+    "pageDotsY": 713.5,
     "pageIndicatorY": 722.9,
+    "provisional": false,
     "rowPitch": 100.2,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 38.135,
     "statusCenterY": 32.335,
+    "statusRight": 366.463,
+    "statusTimeX": 72.537,
+    "widgetLarge": {
+      "h": 364,
+      "w": 349
+    },
+    "widgetMedium": {
+      "h": 164,
+      "w": 349
+    },
+    "widgetRadius": 28,
+    "widgetSmall": {
+      "h": 164,
+      "w": 164
+    },
+    "width": 402,
+    "pixelWidth": 1206,
+    "pixelHeight": 2622
+  },
+  {
+    "colPitch": 92.8,
+    "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
+    "cornerRadius": 62,
+    "dock": {
+      "h": 97,
+      "w": 367,
+      "x": 17.5,
+      "y": 759.5
+    },
+    "dockIconSize": 62,
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 30.8,
+    "gridY": 92,
+    "height": 874,
+    "iconSize": 62,
+    "id": "iphone-18-pro",
+    "island": {
+      "h": 36.67,
+      "w": 96,
+      "x": 153,
+      "y": 14
+    },
+    "islandEstimated": true,
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 18 Pro",
+    "pageDotsY": 713.5,
+    "pageIndicatorY": 722.9,
+    "provisional": false,
+    "rowPitch": 100.2,
+    "rows": 6,
+    "scale": 3,
+    "sideColumn": 0,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "statusRight": 366.463,
+    "statusTimeX": 72.537,
     "widgetLarge": {
       "h": 364,
       "w": 349
@@ -51,6 +126,12 @@
   {
     "colPitch": 100.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 99,
@@ -58,6 +139,193 @@
       "x": 17.5,
       "y": 839.5
     },
+    "dockIconSize": 64,
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 36.8,
+    "gridY": 88,
+    "height": 956,
+    "iconSize": 64,
+    "id": "iphone-18-pro-max",
+    "island": {
+      "h": 36.67,
+      "w": 96,
+      "x": 172,
+      "y": 14
+    },
+    "islandEstimated": true,
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone 18 Pro Max",
+    "pageDotsY": 793.5,
+    "pageIndicatorY": 802.9,
+    "provisional": false,
+    "rowPitch": 108,
+    "rows": 6,
+    "scale": 3,
+    "sideColumn": 0,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "statusRight": 394.488,
+    "statusTimeX": 82.512,
+    "widgetLarge": {
+      "h": 388,
+      "w": 372
+    },
+    "widgetMedium": {
+      "h": 172,
+      "w": 372
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 172,
+      "w": 172
+    },
+    "width": 440,
+    "pixelWidth": 1320,
+    "pixelHeight": 2868
+  },
+  {
+    "colPitch": 88.4,
+    "columns": 4,
+    "cornerRadii": [
+      8,
+      59,
+      59,
+      8
+    ],
+    "cornerRadius": 59,
+    "dock": {
+      "h": 254,
+      "w": 68,
+      "x": 390,
+      "y": 399
+    },
+    "dockIconSize": 50,
+    "dockPadding": 9,
+    "dockRadius": 34,
+    "gridX": 28.4,
+    "gridY": 44,
+    "height": 678,
+    "iconSize": 60,
+    "id": "iphone-duo",
+    "island": {
+      "h": 36.67,
+      "w": 36.67,
+      "x": 405.665,
+      "y": 23.665
+    },
+    "islandEstimated": true,
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone Duo (cover display)",
+    "pageDotsY": 637.6,
+    "pageIndicatorY": 647,
+    "provisional": true,
+    "rowPitch": 96,
+    "rows": 6,
+    "scale": 3,
+    "sideColumn": 84,
+    "statusBaseline": 86,
+    "statusCenterY": 104,
+    "statusRight": 437.9,
+    "statusTimeX": 424,
+    "widgetLarge": {
+      "h": 348,
+      "w": 332
+    },
+    "widgetMedium": {
+      "h": 156,
+      "w": 332
+    },
+    "widgetRadius": 27,
+    "widgetSmall": {
+      "h": 156,
+      "w": 156
+    },
+    "width": 466,
+    "pixelWidth": 1398,
+    "pixelHeight": 2034
+  },
+  {
+    "colPitch": 100.8,
+    "columns": 4,
+    "cornerRadii": [
+      55,
+      55,
+      55,
+      55
+    ],
+    "cornerRadius": 55,
+    "dock": {
+      "h": 99,
+      "w": 405,
+      "x": 132,
+      "y": 834.5
+    },
+    "dockIconSize": 64,
+    "dockPadding": 17.5,
+    "dockRadius": 44.5,
+    "gridX": 151.3,
+    "gridY": 88,
+    "height": 951,
+    "iconSize": 64,
+    "id": "iphone-duo-inner",
+    "island": {
+      "h": 0,
+      "w": 0,
+      "x": 334.5,
+      "y": 0
+    },
+    "islandEstimated": false,
+    "labelSize": 12,
+    "largeIcons": false,
+    "name": "iPhone Duo (inner display)",
+    "pageDotsY": 788.5,
+    "pageIndicatorY": 797.9,
+    "provisional": true,
+    "rowPitch": 108,
+    "rows": 6,
+    "scale": 3,
+    "sideColumn": 0,
+    "statusBaseline": 38.135,
+    "statusCenterY": 32.335,
+    "statusRight": 623.488,
+    "statusTimeX": 82.512,
+    "widgetLarge": {
+      "h": 388,
+      "w": 372
+    },
+    "widgetMedium": {
+      "h": 172,
+      "w": 372
+    },
+    "widgetRadius": 29,
+    "widgetSmall": {
+      "h": 172,
+      "w": 172
+    },
+    "width": 669,
+    "pixelWidth": 2007,
+    "pixelHeight": 2853
+  },
+  {
+    "colPitch": 100.8,
+    "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
+    "cornerRadius": 62,
+    "dock": {
+      "h": 99,
+      "w": 405,
+      "x": 17.5,
+      "y": 839.5
+    },
+    "dockIconSize": 64,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 36.8,
@@ -71,15 +339,21 @@
       "x": 157.165,
       "y": 14
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 17 Pro Max",
+    "pageDotsY": 793.5,
     "pageIndicatorY": 802.9,
+    "provisional": false,
     "rowPitch": 108,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 38.135,
     "statusCenterY": 32.335,
+    "statusRight": 394.488,
+    "statusTimeX": 82.512,
     "widgetLarge": {
       "h": 388,
       "w": 372
@@ -100,6 +374,12 @@
   {
     "colPitch": 96.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 99,
@@ -107,6 +387,7 @@
       "x": 17.5,
       "y": 795.5
     },
+    "dockIconSize": 64,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 32.8,
@@ -120,15 +401,21 @@
       "x": 147.165,
       "y": 20
     },
+    "islandEstimated": true,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone Air",
+    "pageDotsY": 749.5,
     "pageIndicatorY": 758.9,
+    "provisional": false,
     "rowPitch": 104,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 44.135,
     "statusCenterY": 38.335,
+    "statusRight": 379.738,
+    "statusTimeX": 77.262,
     "widgetLarge": {
       "h": 376,
       "w": 360
@@ -149,6 +436,12 @@
   {
     "colPitch": 92.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 97,
@@ -156,6 +449,7 @@
       "x": 17.5,
       "y": 759.5
     },
+    "dockIconSize": 62,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 30.8,
@@ -169,15 +463,21 @@
       "x": 138.165,
       "y": 14
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 17",
+    "pageDotsY": 713.5,
     "pageIndicatorY": 722.9,
+    "provisional": false,
     "rowPitch": 100.2,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 38.135,
     "statusCenterY": 32.335,
+    "statusRight": 366.463,
+    "statusTimeX": 72.537,
     "widgetLarge": {
       "h": 364,
       "w": 349
@@ -198,6 +498,12 @@
   {
     "colPitch": 90.6,
     "columns": 4,
+    "cornerRadii": [
+      55,
+      55,
+      55,
+      55
+    ],
     "cornerRadius": 55,
     "dock": {
       "h": 95,
@@ -205,6 +511,7 @@
       "x": 17.5,
       "y": 739.5
     },
+    "dockIconSize": 60,
     "dockPadding": 17.5,
     "dockRadius": 37.5,
     "gridX": 30.6,
@@ -218,15 +525,21 @@
       "x": 133.665,
       "y": 11
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 16",
+    "pageDotsY": 693.5,
     "pageIndicatorY": 702.9,
+    "provisional": false,
     "rowPitch": 98,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 35.135,
     "statusCenterY": 29.335,
+    "statusRight": 359.826,
+    "statusTimeX": 70.174,
     "widgetLarge": {
       "h": 354,
       "w": 338
@@ -247,6 +560,12 @@
   {
     "colPitch": 98.8,
     "columns": 4,
+    "cornerRadii": [
+      55,
+      55,
+      55,
+      55
+    ],
     "cornerRadius": 55,
     "dock": {
       "h": 99,
@@ -254,6 +573,7 @@
       "x": 17.5,
       "y": 815.5
     },
+    "dockIconSize": 64,
     "dockPadding": 17.5,
     "dockRadius": 37.5,
     "gridX": 34.8,
@@ -267,15 +587,21 @@
       "x": 152.165,
       "y": 11
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 16 Plus",
+    "pageDotsY": 769.5,
     "pageIndicatorY": 778.9,
+    "provisional": false,
     "rowPitch": 106,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 35.135,
     "statusCenterY": 29.335,
+    "statusRight": 387.113,
+    "statusTimeX": 79.887,
     "widgetLarge": {
       "h": 382,
       "w": 364
@@ -296,6 +622,12 @@
   {
     "colPitch": 92.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 97,
@@ -303,6 +635,7 @@
       "x": 17.5,
       "y": 759.5
     },
+    "dockIconSize": 62,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 30.8,
@@ -316,15 +649,21 @@
       "x": 138.165,
       "y": 14
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 16 Pro",
+    "pageDotsY": 713.5,
     "pageIndicatorY": 722.9,
+    "provisional": false,
     "rowPitch": 100.2,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 38.135,
     "statusCenterY": 32.335,
+    "statusRight": 366.463,
+    "statusTimeX": 72.537,
     "widgetLarge": {
       "h": 364,
       "w": 349
@@ -345,6 +684,12 @@
   {
     "colPitch": 100.8,
     "columns": 4,
+    "cornerRadii": [
+      62,
+      62,
+      62,
+      62
+    ],
     "cornerRadius": 62,
     "dock": {
       "h": 99,
@@ -352,6 +697,7 @@
       "x": 17.5,
       "y": 839.5
     },
+    "dockIconSize": 64,
     "dockPadding": 17.5,
     "dockRadius": 44.5,
     "gridX": 36.8,
@@ -365,15 +711,21 @@
       "x": 157.165,
       "y": 14
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 16 Pro Max",
+    "pageDotsY": 793.5,
     "pageIndicatorY": 802.9,
+    "provisional": false,
     "rowPitch": 108,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 38.135,
     "statusCenterY": 32.335,
+    "statusRight": 394.488,
+    "statusTimeX": 82.512,
     "widgetLarge": {
       "h": 388,
       "w": 372
@@ -394,6 +746,12 @@
   {
     "colPitch": 90.6,
     "columns": 4,
+    "cornerRadii": [
+      55,
+      55,
+      55,
+      55
+    ],
     "cornerRadius": 55,
     "dock": {
       "h": 95,
@@ -401,6 +759,7 @@
       "x": 17.5,
       "y": 739.5
     },
+    "dockIconSize": 60,
     "dockPadding": 17.5,
     "dockRadius": 37.5,
     "gridX": 30.6,
@@ -414,15 +773,21 @@
       "x": 133.665,
       "y": 11
     },
+    "islandEstimated": false,
     "labelSize": 12,
     "largeIcons": false,
     "name": "iPhone 15 Pro",
+    "pageDotsY": 693.5,
     "pageIndicatorY": 702.9,
+    "provisional": false,
     "rowPitch": 98,
     "rows": 6,
     "scale": 3,
+    "sideColumn": 0,
     "statusBaseline": 35.135,
     "statusCenterY": 29.335,
+    "statusRight": 359.826,
+    "statusTimeX": 70.174,
     "widgetLarge": {
       "h": 354,
       "w": 338

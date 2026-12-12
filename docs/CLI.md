@@ -3,8 +3,13 @@
 `springshot` renders an iOS Home Screen from a JSON scene to PNG (and SVG).
 No simulator, no browser, no network unless you ask for it.
 
-    cargo build --release -p springshot-cli      # binary: target/release/springshot
+    npm install -g springshot                    # a prebuilt binary; the other ways are in INSTALL.md
     springshot render examples/basic.json -o home.png
+
+[`INSTALL.md`](INSTALL.md) lists every way to install it (npm, an install
+script, a plain download, cargo). In a clone of the repository,
+`cargo build --release -p springshot-cli` builds `target/release/springshot`;
+the `examples/` paths on this page are files of the repository.
 
 The scene format is described in [`SCENE.md`](SCENE.md).
 
@@ -103,6 +108,15 @@ text from a flag and one from the scene's `statusBar`. What fits:
 |---|---|---|
 | network name | about four characters: `5G`, `LTE`, `5G+`, `5G E` fit on every device; `5G UC`, `5G UW`, a carrier name do not | whatever is left beside the time: `T-Mobile 5G+` fits beside `9:41` |
 | time | clock times: `9:41`, `21:41`, `9:41 AM` | the same, and more as long as it stays clear of the signal bars |
+
+`iphone-18-pro` and `iphone-18-pro-max` have a narrower Dynamic Island (an
+estimate, see `docs/METRICS.md`), so slightly longer names such as `5G UC`
+fit beside it. `iphone-duo` stacks its status bar in a column on the right
+edge: there the time and the network name each have the column's width
+(about 76 pt: clock times, `5G`, `LTE`, `5G UC`), with or without a frame,
+and the warning says `too wide for the side column`. `iphone-duo-inner` has
+no cut-out, so the right-hand column of the table applies to it with a frame
+too.
 
 Nothing is reported for a network name that is not drawn (`--wifi 1` or more
 shows the Wi-Fi symbol instead) or for a hidden status bar.
@@ -282,11 +296,19 @@ Prints the directories searched for real icons, in order (without
 | | Plain output | `--json` |
 |---|---|---|
 | `apps` | table: id, Home Screen name, `store` (`icons fetch` downloads the real artwork) or `drawn` (the drawn icon is what you get: Apple's own apps and apps that are not on the App Store), aliases | the catalog entries: `id`, `name`, `aliases`, `bundleId`, `appStoreId`, `icon` |
-| `devices` | table: id, name, size in points and pixels | every metric of each device (screen, grid, widget sizes, dock) |
+| `devices` | table: id, name, size in points and pixels; `(layout approximate)` marks a device whose Home Screen geometry is not published (`iphone-duo`, `iphone-duo-inner`), `(Dynamic Island estimated)` one whose cut-out size or place is an estimate (`iphone-18-pro`, `iphone-18-pro-max`, `iphone-air`) | every metric of each device (screen, `cornerRadii`, the cut-out `island`, grid, widget sizes, dock, `sideColumn`) and two flags: `provisional` (the whole layout is an approximation) and `islandEstimated` (the `island` rectangle is an estimate; also true on `iphone-duo`). `island.w` is 0 on a screen with no visible cut-out (`iphone-duo-inner`) |
 | `wallpapers` | one preset id per line | array of ids |
 | `widgets` | one kind per line; the engine's own `image` / `svg` / `color` come with a hint | `[{"kind", "source": "builtin" \| "engine"}]` |
 
     springshot list devices
+
+The devices, default first: `iphone-17-pro`, `iphone-18-pro`,
+`iphone-18-pro-max`, `iphone-duo` (the cover display of the foldable),
+`iphone-duo-inner` (its inner display, upright), `iphone-17-pro-max`,
+`iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`,
+`iphone-16-pro-max`, `iphone-15-pro`. Sizes and notes are in
+[`SCENE.md`](SCENE.md#devices).
+
     springshot list apps --json | jq -r '.[] | select(.bundleId) | .id'
 
 ## `springshot widget`

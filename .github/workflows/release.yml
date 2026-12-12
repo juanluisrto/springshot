@@ -1,0 +1,440 @@
+name: Release
+
+# Builds the `springshot` binary for five targets and, on a version tag,
+# publishes them as a GitHub Release. docs/RELEASING.md has the steps.
+#
+#   push of a tag vX.Y.Z[-suffix]   build, test, package, publish the release
+#   workflow_dispatch               dry run: build, test, package, upload the
+#                                   archives as workflow artifacts, no release
+#
+# Needs no secret: the release is created with the workflow's own token, and
+# only the `release` job is allowed to write.
+#
+# Every action is pinned to a commit, because what runs in the build job ends
+# up in the binaries people install. The comment after each one is the tag or
+# branch that commit was read from; to update, take the new commit from
+# `git ls-remote https://github.com/<owner>/<action> <tag>` and do a dry run.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # The event is part of the group, so a dry run started from a tag never
+  # shares a group with the release that the push of that tag started.
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  # A dry run is replaced by a newer one of the same ref; a release is never
+  # cancelled by another run.
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # macOS: run on macOS 11 and later, whatever the runner's own version is.
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+  # Windows: link the C runtime statically, so the .exe does not need the
+  # Visual C++ redistributable. (The musl targets are static by default.)
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-15
+          # Built on the Apple Silicon runner too (Xcode targets both
+          # architectures) and tested under Rosetta 2: GitHub's Intel macOS
+          # runners are being retired.
+          - target: x86_64-apple-darwin
+            os: macos-15
+          # musl: one static binary per architecture for every Linux
+          # distribution, whatever its libc and its age.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-24.04
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # branch stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.target }}
+          # Only runs on main write the cache; tags (and dry runs on other
+          # branches) read it. A cache written from a tag could not be read
+          # by any other ref anyway.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install the musl C toolchain
+        if: contains(matrix.target, '-linux-musl')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+
+      - name: Make sure Rosetta 2 is there
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+
+      - name: Read the version
+        id: version
+        run: |
+          # "path+file:///.../crates/springshot-cli#0.1.0" -> "0.1.0"
+          id="$(cargo pkgid --locked -p springshot-cli)"
+          version="${id##*[#@]}"
+          case "$version" in
+            [0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::cannot read the version from '$id'"; exit 1 ;;
+          esac
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the workspace version $version (expected v$version)"
+            exit 1
+          fi
+          ext=""
+          case "$TARGET" in *-windows-*) ext=".exe" ;; esac
+          {
+            echo "version=$version"
+            echo "bin=target/$TARGET/release/springshot$ext"
+            echo "name=springshot-$version-$TARGET"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: cargo build --release --locked -p springshot-cli --target "$TARGET"
+
+      - name: Strip and sign
+        if: runner.os != 'Windows'
+        env:
+          BIN: ${{ steps.version.outputs.bin }}
+        run: |
+          ls -l "$BIN"
+          # The release profile already strips (`strip = true` in Cargo.toml),
+          # so this changes nothing today; it keeps the archives small if the
+          # profile ever stops doing it.
+          strip "$BIN"
+          if [ "$RUNNER_OS" = macOS ]; then
+            # Apple Silicon only runs signed code, and stripping can leave
+            # the linker's ad-hoc signature invalid: sign again (ad hoc, no
+            # identity) and check the result.
+            codesign --force --sign - "$BIN"
+            codesign --verify --verbose "$BIN"
+          fi
+          ls -l "$BIN"
+
+      - name: Smoke test
+        env:
+          BIN: ${{ steps.version.outputs.bin }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          got="$("$BIN" --version)"
+          echo "$got"
+          if [ "$got" != "springshot $VERSION" ]; then
+            echo "::error::--version printed '$got', expected 'springshot $VERSION'"
+            exit 1
+          fi
+
+          # No fetched app icon and no font from this machine may take part:
+          # the render must come from what is embedded in the binary alone.
+          mkdir -p "$RUNNER_TEMP/empty-cache"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/empty-cache"
+          unset SPRINGSHOT_FONT_DIR
+          png="$RUNNER_TEMP/home-classic.png"
+          ref=docs/gallery/home-classic.png
+          "$BIN" render examples/home-classic.json -o "$png"
+          # A PNG starts with an 8-byte signature; the width and the height
+          # are the big-endian integers at bytes 16..24.
+          sig="$(od -An -tu1 -N8 "$png" | tr -s ' \n' ' ' | sed 's/^ //; s/ $//')"
+          if [ "$sig" != "137 80 78 71 13 10 26 10" ]; then
+            echo "::error::the render is not a PNG"
+            exit 1
+          fi
+          # shellcheck disable=SC2046
+          set -- $(od -An -tu1 -j16 -N8 "$png")
+          size="$(( ($1 << 24) | ($2 << 16) | ($3 << 8) | $4 ))x$(( ($5 << 24) | ($6 << 16) | ($7 << 8) | $8 ))"
+          echo "examples/home-classic.json -> $size"
+          if [ "$size" != "1206x2622" ]; then
+            echo "::error::examples/home-classic.json rendered at $size, expected 1206x2622"
+            exit 1
+          fi
+
+          # The picture itself: it must be the committed gallery picture of
+          # the same scene (tools/gallery.sh), so a binary that draws wrongly
+          # (a missing font, a wrong icon) is not published. Byte for byte
+          # where the platform's arithmetic allows it; otherwise the pixels
+          # are compared, and a rounding difference is reported as a warning.
+          if cmp -s "$png" "$ref"; then
+            echo "the render is byte-identical to $ref"
+            exit 0
+          fi
+          python=""
+          for candidate in python3 python; do
+            if "$candidate" -c 'import zlib' > /dev/null 2>&1; then
+              python="$candidate"
+              break
+            fi
+          done
+          if [ -z "$python" ]; then
+            echo "::error::$TARGET: the render differs from $ref and there is no Python on this runner to compare the pixels"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/pngdiff.py" << 'PY'
+          """pngdiff.py A.png B.png: compare the pixels of two 8-bit RGB(A) PNGs.
+
+          Prints one line. Exit status 0 when at most 1 pixel in 10000 differs by
+          more than 8 (of 255) in a channel (one changed letter of a label is
+          several times that), 1 when more do, 2 when the two files cannot be
+          compared.
+          """
+          import struct
+          import sys
+          import zlib
+
+
+          def load(path):
+              data = open(path, "rb").read()
+              if data[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"{path} is not a PNG")
+              head, idat, pos = None, [], 8
+              while pos + 8 <= len(data):
+                  length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+                  body = data[pos + 8:pos + 8 + length]
+                  pos += 12 + length
+                  if kind == b"IHDR":
+                      head = struct.unpack(">IIBBBBB", body)
+                  elif kind == b"IDAT":
+                      idat.append(body)
+                  elif kind == b"IEND":
+                      break
+              if head is None:
+                  sys.exit(f"{path} has no IHDR chunk")
+              width, height, depth, color, _, _, interlace = head
+              if depth != 8 or color not in (2, 6) or interlace:
+                  sys.exit(f"{path}: only 8-bit RGB or RGBA without interlacing is handled")
+              bpp = 3 if color == 2 else 4
+              stride = width * bpp
+              raw = zlib.decompress(b"".join(idat))
+              if len(raw) != height * (stride + 1):
+                  sys.exit(f"{path}: unexpected amount of pixel data")
+              rows, prev = [], bytes(stride)
+              for y in range(height):
+                  start = y * (stride + 1)
+                  kind = raw[start]
+                  line = bytearray(raw[start + 1:start + 1 + stride])
+                  if kind == 1:
+                      for x in range(bpp, stride):
+                          line[x] = (line[x] + line[x - bpp]) & 255
+                  elif kind == 2:
+                      line = bytearray((a + b) & 255 for a, b in zip(line, prev))
+                  elif kind == 3:
+                      for x in range(stride):
+                          left = line[x - bpp] if x >= bpp else 0
+                          line[x] = (line[x] + ((left + prev[x]) >> 1)) & 255
+                  elif kind == 4:
+                      for x in range(stride):
+                          a = line[x - bpp] if x >= bpp else 0
+                          b = prev[x]
+                          c = prev[x - bpp] if x >= bpp else 0
+                          pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - c - c)
+                          line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+                  elif kind != 0:
+                      sys.exit(f"{path}: unknown filter type {kind}")
+                  prev = bytes(line)
+                  rows.append(prev)
+              return width, height, bpp, rows
+
+
+          try:
+              one, two = load(sys.argv[1]), load(sys.argv[2])
+          except SystemExit as stop:
+              print(stop.code)
+              sys.exit(2)
+          except Exception as error:
+              print(f"cannot read the pictures: {error}")
+              sys.exit(2)
+          if one[:3] != two[:3]:
+              print(f"{one[0]}x{one[1]} with {one[2]} channels against {two[0]}x{two[1]} with {two[2]}")
+              sys.exit(2)
+          width, height, bpp, _ = one
+          changed = far = largest = 0
+          for a, b in zip(one[3], two[3]):
+              if a == b:
+                  continue
+              for x in range(0, len(a), bpp):
+                  if a[x:x + bpp] != b[x:x + bpp]:
+                      d = max(abs(a[x + k] - b[x + k]) for k in range(bpp))
+                      changed += 1
+                      far += d > 8
+                      largest = max(largest, d)
+          total = width * height
+          print(f"{changed} of {total} pixels differ, {far} of them by more than 8 of 255; largest difference {largest}")
+          sys.exit(0 if far * 10000 <= total else 1)
+          PY
+          status=0
+          result="$("$python" "$RUNNER_TEMP/pngdiff.py" "$png" "$ref")" || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "::warning::$TARGET: the render of examples/home-classic.json is not byte-identical to $ref, but it is the same picture: $result"
+          else
+            echo "::error::$TARGET: the render of examples/home-classic.json is not the picture in $ref: $result. If the engine changed, regenerate the gallery (tools/gallery.sh) and commit it before tagging."
+            exit 1
+          fi
+
+      - name: Keep the render when the smoke test fails
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          # Not "springshot-*": the release job downloads everything with that prefix.
+          name: failed-render-${{ matrix.target }}
+          path: ${{ runner.temp }}/home-classic.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Package
+        env:
+          BIN: ${{ steps.version.outputs.bin }}
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          mkdir -p "dist/$NAME"
+          cp "$BIN" LICENSE NOTICE README.md "dist/$NAME/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            archive="$NAME.zip"
+            7z a -tzip -mx=9 "$archive" "$NAME" > /dev/null
+          else
+            archive="$NAME.tar.gz"
+            # COPYFILE_DISABLE: no "._" resource-fork entries from macOS tar.
+            COPYFILE_DISABLE=1 tar -czf "$archive" "$NAME"
+          fi
+          rm -r "$NAME"
+          if command -v sha256sum > /dev/null; then
+            sha256sum "$archive" > "$archive.sha256"
+          else
+            shasum -a 256 "$archive" > "$archive.sha256"
+          fi
+          cat "$archive.sha256"
+          ls -l
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.version.outputs.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: publish the release
+    # Pushed tags only: a dry run stops after the builds, even when it is
+    # started from a tag.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check the tag against the workspace version
+        id: version
+        run: |
+          version="$(awk '
+            /^\[workspace\.package\]/ { inside = 1; next }
+            /^\[/                     { inside = 0 }
+            inside && /^version[ \t]*=/ { gsub(/[" \t]/, "", $0); sub(/^version=/, "", $0); print; exit }
+          ' Cargo.toml)"
+          if [ -z "$version" ]; then
+            echo "::error::no version under [workspace.package] in Cargo.toml"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the workspace version $version (expected v$version)"
+            exit 1
+          fi
+          prerelease=false
+          case "$version" in *-*) prerelease=true ;; esac
+          {
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: dist
+          pattern: springshot-*
+          merge-multiple: true
+
+      - name: Verify the archives and write SHA256SUMS
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cp web/install.sh web/install.ps1 dist/
+          cd dist
+          for target in \
+            aarch64-apple-darwin x86_64-apple-darwin \
+            x86_64-unknown-linux-musl aarch64-unknown-linux-musl \
+            x86_64-pc-windows-msvc
+          do
+            case "$target" in
+              *-windows-*) archive="springshot-$VERSION-$target.zip" ;;
+              *)           archive="springshot-$VERSION-$target.tar.gz" ;;
+            esac
+            if [ ! -f "$archive" ] || [ ! -f "$archive.sha256" ]; then
+              echo "::error::$archive or its .sha256 is missing"
+              exit 1
+            fi
+            sha256sum --check --strict "$archive.sha256"
+          done
+          sha256sum springshot-*.tar.gz springshot-*.zip install.sh install.ps1 > SHA256SUMS
+          cat SHA256SUMS
+          ls -l
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::error::a release for $GITHUB_REF_NAME already exists; its files are not replaced. Delete it first (docs/RELEASING.md)."
+            exit 1
+          fi
+          flags=()
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease)
+          fi
+          # gh uploads the files to a draft and publishes it last, so
+          # releases/latest never points at a half-uploaded release.
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "springshot $VERSION" \
+            --generate-notes \
+            "${flags[@]}" \
+            dist/springshot-*.tar.gz dist/springshot-*.zip dist/springshot-*.sha256 \
+            dist/SHA256SUMS dist/install.sh dist/install.ps1

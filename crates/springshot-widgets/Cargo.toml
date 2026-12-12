@@ -1,8 +1,14 @@
 [package]
 name = "springshot-widgets"
+description = "Built-in widgets for springshot: look-alikes of the stock iOS widgets and brand-neutral building blocks."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories = ["graphics", "rendering"]
 
 [dependencies]
 serde = { workspace = true }

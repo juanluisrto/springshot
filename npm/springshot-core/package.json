@@ -1,0 +1,81 @@
+{
+  "name": "springshot-core",
+  "version": "0.1.0",
+  "description": "Render an iOS Home Screen from a JSON scene to PNG or SVG, in Node and in the browser. The springshot engine as WebAssembly.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanluisrto/springshot.git",
+    "directory": "npm/springshot-core"
+  },
+  "homepage": "https://www.juanluis.me/springshot",
+  "bugs": "https://github.com/juanluisrto/springshot/issues",
+  "keywords": [
+    "ios",
+    "iphone",
+    "home-screen",
+    "screenshot",
+    "mockup",
+    "app-icon",
+    "widget",
+    "png",
+    "svg",
+    "render",
+    "wasm",
+    "webassembly"
+  ],
+  "type": "module",
+  "main": "./node.cjs",
+  "module": "./browser.js",
+  "types": "./index.d.ts",
+  "unpkg": "./browser.js",
+  "jsdelivr": "./browser.js",
+  "exports": {
+    ".": {
+      "node": {
+        "import": {
+          "types": "./index.d.ts",
+          "default": "./node.js"
+        },
+        "require": {
+          "types": "./index.d.cts",
+          "default": "./node.cjs"
+        }
+      },
+      "browser": {
+        "types": "./index.d.ts",
+        "default": "./browser.js"
+      },
+      "default": {
+        "types": "./index.d.ts",
+        "default": "./browser.js"
+      }
+    },
+    "./raw": {
+      "types": "./springshot_core.d.ts",
+      "default": "./springshot_core.js"
+    },
+    "./springshot_core_bg.wasm": "./springshot_core_bg.wasm",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "api.js",
+    "api.cjs",
+    "browser.js",
+    "node.js",
+    "node.cjs",
+    "index.d.ts",
+    "index.d.cts",
+    "springshot_core.js",
+    "springshot_core.cjs",
+    "springshot_core.d.ts",
+    "springshot_core_bg.wasm",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  }
+}

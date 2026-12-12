@@ -175,8 +175,27 @@ code { font-size: 0.88em; }
 .top-links { font-weight: 500; padding-left: 22px; border-left: 1px solid var(--rule); }
 
 @media (max-width: 860px) {
-  .top-nav { display: none; }
+  /* The section links move to a row of their own under the bar; it scrolls
+     sideways if it ever gets too long. */
+  .top-in { flex-wrap: wrap; row-gap: 0; }
   .top-links { margin-left: auto; border-left: 0; padding-left: 0; }
+  .top-nav {
+    order: 3;
+    flex: 0 0 calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    gap: 20px;
+    border-top: 1px solid var(--rule);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { padding: 9px 0; }
+}
+@media (max-width: 520px) {
+  .top-in { min-height: 52px; }
+  .top-nav { font-size: 13.5px; gap: 18px; }
 }
 
 /* --------------------------------------------------------------- hero -- */
@@ -187,7 +206,7 @@ code { font-size: 0.88em; }
   grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
   gap: 32px;
   align-items: center;
-  padding-block: 56px 64px;
+  padding-block: 48px 52px;
 }
 
 .hero h1 {
@@ -224,10 +243,17 @@ code { font-size: 0.88em; }
 .btn-primary:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
 .hero-note { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
 
-.hero-art {
+.hero-phones {
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   align-items: center;
+}
+.hero-art figcaption a { white-space: nowrap; }
+.hero-art figcaption {
+  margin-top: 18px;
+  font: 12px/1.5 var(--mono);
+  color: var(--muted);
+  text-align: center;
 }
 .hero-phone {
   grid-row: 1;
@@ -250,10 +276,25 @@ code { font-size: 0.88em; }
 
 @media (max-width: 940px) {
   .hero-in { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-block: 40px 48px; }
-  .hero-art { width: min(560px, 124%); margin-inline: auto; justify-self: center; }
+  .hero-art { width: min(560px, 100%); margin-inline: auto; justify-self: center; }
 }
 @media (max-width: 560px) {
-  .hero-art { width: 132%; margin-left: -16%; }
+  /* On a phone the first screen has to show a render: the headline and the
+     buttons come first, then the phones, then the paragraph. */
+  .hero-in { gap: 0; padding-block: 22px 40px; }
+  .hero-text { display: contents; }
+  .hero .eyebrow, .hero h1, .hero .actions { order: 1; }
+  .hero-art { order: 2; width: 100%; margin-top: 30px; }
+  .hero .lede { order: 3; margin-top: 26px; font-size: 1rem; }
+  .hero-note { display: none; }
+  .hero h1 { margin-top: 12px; font-size: 2rem; line-height: 1.04; }
+  .hero .actions { margin-top: 20px; gap: 8px; }
+  .hero .btn { min-height: 44px; padding: 0 16px; font-size: 14.5px; }
+  .hero-phones { width: 132%; margin-left: -16%; }
+  .hero-art figcaption { margin-top: 14px; font-size: 11.5px; }
+}
+@media (max-width: 400px) {
+  .hero .btn { padding: 0 14px; font-size: 14px; }
 }
 
 .facts {
@@ -348,12 +389,14 @@ code { font-size: 0.88em; }
   cursor: pointer;
 }
 .copy:hover { border-color: var(--ink); }
-.code:has(figcaption) .copy { top: 4px; }
+.code:has(figcaption) .copy { top: 3px; }
 @media (max-width: 700px) {
   /* Long commands scroll sideways here: the button goes under them. */
   .code pre { font-size: 12px; padding: 14px 16px; }
   .code--cmd pre { padding-right: 16px; }
   .copy { position: static; display: block; margin: 0 8px 8px auto; }
+  /* A block with a caption keeps the button in the caption's bar. */
+  .code:has(figcaption) .copy { position: absolute; margin: 0; }
 }
 @media (max-width: 400px) {
   .code pre { font-size: 11.5px; }
@@ -402,9 +445,20 @@ code { font-size: 0.88em; }
 @media (max-width: 1099px) { .shots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 22px; } }
 @media (max-width: 699px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; } }
 
-.shot-img { display: block; border-radius: 6px; cursor: zoom-in; }
+/* Every picture stands in a box of one shape, on its lower edge, so the
+   titles of a row line up whether or not a render has a device frame. */
+.shot-img {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 402 / 874;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
 .shot-img img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
   border-radius: 6px;
   box-shadow: 0 0 0 1px var(--rule), var(--shadow);
   transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -423,26 +477,8 @@ code { font-size: 0.88em; }
   color: var(--ink);
 }
 .shot-links a:first-child { font-family: var(--mono); font-size: 11.5px; }
-.shot-links a { padding-block: 3px; }
-
-.shot-cta a {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  aspect-ratio: 402 / 874;
-  padding: 18px;
-  border: 1px dashed var(--rule-strong);
-  border-radius: 6px;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--muted);
-  text-decoration: none;
-  transition: border-color 0.15s, color 0.15s;
-}
-.shot-cta a:hover { border-color: var(--ink); color: var(--ink); }
-.shot-cta-title { font: 600 1.5rem/1.1 var(--display); letter-spacing: -0.02em; color: var(--ink); }
-.shot-cta-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 500; color: var(--ink); }
+.shot-links a { padding-block: 8px; }
+.shot .shot-links { margin-top: 4px; gap: 0 14px; }
 
 /* ------------------------------------------------------------- plates -- */
 
@@ -464,7 +500,7 @@ code { font-size: 0.88em; }
 .tag { font-size: 12px; line-height: 1.4; color: var(--accent); }
 .plate h3 { font: 600 1.25rem/1.2 var(--display); letter-spacing: -0.012em; }
 .plate > p { font-size: 14.5px; color: var(--muted); max-width: 44em; }
-.plate .flag { margin-top: auto; font-size: 12.5px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; }
+.plate .flag { max-width: none; font-size: 12.5px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px; }
 .flag code {
   padding: 4px 8px;
   border: 1px solid var(--rule);
@@ -485,6 +521,16 @@ code { font-size: 0.88em; }
   .plate { padding: 32px 32px 36px; }
   .plate--7 { grid-column: span 7; padding-left: 0; border-right: 1px solid var(--rule); }
   .plate--5 { grid-column: span 5; padding-right: 0; }
+  .plate--wide { padding-inline: 0; }
+  /* A full row with the text on the left and the pictures on the right. */
+  .plate--split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 64px;
+  }
+  .plate--split > .row { grid-column: 2; grid-row: 1 / -1; }
+  .plate--split > :not(.row) { grid-column: 1; }
 }
 
 .row {
@@ -501,11 +547,15 @@ code { font-size: 0.88em; }
 }
 .row img.square { border-radius: 0; }
 .row img.cut { border-radius: 0; box-shadow: none; }
+/* A caption such as "roundedCorners": true stays on one line, or breaks at
+   its space on a phone, never inside a word. */
+.row--top figcaption code { white-space: nowrap; }
 @media (max-width: 999px) {
   .row { grid-auto-columns: minmax(0, 220px); justify-content: start; }
 }
 @media (max-width: 520px) {
   .row { gap: 10px; }
+  .row--top figcaption code { white-space: normal; overflow-wrap: normal; font-size: 9.5px; }
   .plate figcaption { font-size: 11.5px; }
   .plate figcaption code { font-size: 10.5px; }
 }
@@ -513,7 +563,7 @@ code { font-size: 0.88em; }
 .stack { display: grid; gap: 18px; }
 @media (max-width: 999px) { .stack { max-width: 440px; } }
 .strips { display: grid; gap: 16px; }
-.strips img { width: 100%; border-radius: 8px; }
+.strips img { width: 100%; border-radius: 8px; box-shadow: 0 0 0 1px var(--rule); }
 .strips figcaption { margin-top: 7px; }
 
 .widgets {
@@ -534,19 +584,48 @@ code { font-size: 0.88em; }
   .widgets-wide figcaption { margin-top: 10px; }
 }
 
-/* Pictures share one row and captions the next, so the phones stand on a line. */
+/* The devices. Every picture has the same number of pixels per point, and a
+   figure is as wide as its picture's share of the widest row (--sum, with
+   --n figures in it), so the scale stays the same in every row. The rows for
+   one, two and three lines are worked out by tools/site-images.sh, which
+   also puts a .devices-brk where a line ends. Each picture stands in a box
+   as tall as the tallest one, so the phones stand on a line and the captions
+   start on one. */
 .devices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-  gap: 0 14px;
+  --g: 20px;
+  --sum: var(--sum1);
+  --n: var(--n1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 var(--g);
 }
-.device { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 0; }
-.device img { width: calc(var(--w) / var(--max, 440) * 100%); align-self: end; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.16)); }
-.device figcaption { align-self: start; padding-bottom: 22px; }
+.device {
+  flex: none;
+  width: calc((100% - (var(--n) - 1) * var(--g)) * var(--w) / var(--sum) - 0.02px);
+  min-width: 0;
+}
+.device-pic {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: var(--w) / var(--tall);
+}
+.device img { width: 100%; filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.16)); }
+.device figcaption { margin-top: 14px; padding-bottom: 6px; }
 .device .pt { display: block; font: 11.5px/1.4 var(--mono); color: var(--ink); white-space: nowrap; }
 .device .fam { display: block; margin-top: 5px; font-size: 12px; line-height: 1.45; }
 .device ul { font-size: 12px; line-height: 1.45; color: var(--ink); }
 .device .prov { display: block; margin-top: 3px; font-size: 11px; line-height: 1.35; font-style: italic; }
+.devices-brk { display: none; flex: 0 0 100%; height: 0; }
+@media (max-width: 999px) {
+  .devices { --sum: var(--sum2); --n: var(--n2); row-gap: 22px; }
+  .devices-brk--2 { display: block; }
+}
+@media (max-width: 599px) {
+  .devices { --g: 12px; --sum: var(--sum3); --n: var(--n3); }
+  .devices-brk--2 { display: none; }
+  .devices-brk--3 { display: block; }
+}
 
 /* -------------------------------------------------------- quick start -- */
 
@@ -633,7 +712,7 @@ code { font-size: 0.88em; }
 /* --------------------------------------------------------------- zoom -- */
 
 .zoom {
-  width: min(960px, 100vw - 24px);
+  width: min(1040px, 100vw - 24px);
   max-height: calc(100dvh - 24px);
   padding: 0;
   border: 1px solid var(--rule-strong);
@@ -675,7 +754,7 @@ code { font-size: 0.88em; }
 }
 .zoom-body img {
   width: auto;
-  height: min(72dvh, 760px);
+  height: min(84dvh, 900px, 100dvh - 140px);
   max-width: 100%;
   object-fit: contain;
   border-radius: 6px;

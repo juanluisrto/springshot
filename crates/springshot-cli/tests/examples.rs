@@ -589,3 +589,52 @@ fn scene_errors_name_the_line_in_the_file() {
     assert!(stderr(&out).contains("\"icons\" must be an object or a string, found a number"), "{}", stderr(&out));
     assert!(!png.exists());
 }
+
+/// `--device <id>` for every listed device, old and new: a full page in both
+/// icon sizes and both styles, at the pixel size of the screen. The iPhone 18
+/// family sizes are the published ones (docs/METRICS.md).
+#[test]
+fn renders_a_full_page_on_every_device() {
+    let out = bin().args(["list", "devices", "--json"]).output().expect("run springshot");
+    assert!(out.status.success(), "{}", stderr(&out));
+    let devices: serde_json::Value = serde_json::from_slice(&out.stdout).expect("devices JSON");
+    let ids: Vec<&str> = devices.as_array().expect("array").iter().map(|d| d["id"].as_str().unwrap()).collect();
+    let family = [("iphone-18-pro", (1206, 2622)), ("iphone-18-pro-max", (1320, 2868)), ("iphone-duo", (1398, 2034)), ("iphone-duo-inner", (2007, 2853))];
+    for (id, pixels) in family {
+        assert!(ids.contains(&id), "{id} is not listed: {ids:?}");
+        assert_eq!(device_pixels(id), pixels, "{id}");
+    }
+    assert_eq!(ids[0], "iphone-17-pro", "the default device comes first");
+
+    // 24 apps and a full Dock.
+    let apps = [
+        "facetime", "calendar", "photos", "camera", "mail", "notes", "reminders", "clock", "news", "tv", "podcasts", "app-store",
+        "maps", "health", "wallet", "settings", "weather", "files", "books", "music", "safari", "messages", "phone", "fitness",
+    ];
+    let scene = out_dir().join("full-page.json");
+    std::fs::write(&scene, serde_json::json!({ "items": apps, "dock": ["phone", "safari", "messages", "music"] }).to_string()).unwrap();
+    for id in ids {
+        let expect = devices.as_array().unwrap().iter().find(|d| d["id"] == id).unwrap();
+        let pixels = ((expect["width"].as_f64().unwrap() * 3.0) as u32, (expect["height"].as_f64().unwrap() * 3.0) as u32);
+        for (mode, flags) in [
+            ("regular", vec![]),
+            ("large", vec!["--icon-size", "large"]),
+            ("ios18", vec!["--style", "ios18"]),
+            ("ios18-large", vec!["--style", "ios18", "--icon-size", "large"]),
+        ] {
+            let png = out_dir().join(format!("full-{id}-{mode}.png"));
+            let out = bin().arg("render").arg(&scene).args(["--device", id]).args(&flags).arg("-o").arg(&png).output().expect("run springshot");
+            assert!(out.status.success(), "{id} {mode}: exit {:?}\n{}", out.status.code(), stderr(&out));
+            assert!(!stderr(&out).contains("warning"), "{id} {mode}: {}", stderr(&out));
+            assert_eq!(png_size(&std::fs::read(&png).unwrap()), pixels, "{id} {mode}");
+        }
+    }
+    // A 25th app is an invalid scene on every device.
+    let mut over: Vec<&str> = apps.to_vec();
+    over.push("stocks");
+    std::fs::write(&scene, serde_json::json!({ "items": over }).to_string()).unwrap();
+    for id in ["iphone-18-pro", "iphone-duo", "iphone-duo-inner"] {
+        let out = bin().arg("render").arg(&scene).args(["--device", id, "-o"]).arg(out_dir().join("over.png")).output().expect("run springshot");
+        assert!(!out.status.success() && stderr(&out).contains("does not fit"), "{id}: {}", stderr(&out));
+    }
+}

@@ -3,7 +3,12 @@ name = "springshot-core"
 description = "springshot engine: scene JSON -> iOS Home Screen SVG/PNG."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories = ["graphics", "rendering", "multimedia::images"]
 build = "build.rs"
 
 [dependencies]

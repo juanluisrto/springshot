@@ -20,24 +20,40 @@ function copyText(text) {
   });
 }
 
+// One polite live region says what was copied: the button's own text changes
+// too, but a change of the focused button's name is not announced everywhere.
+const said = document.createElement("p");
+said.className = "sr";
+said.setAttribute("role", "status");
+document.body.append(said);
+
 for (const figure of document.querySelectorAll("figure.code")) {
-  const code = figure.querySelector("code.sh");
+  const code = figure.querySelector("code");
   if (!code) continue;
+  // "scene.json" for a block with a file name, "the commands" for a shell block.
+  const file = figure.querySelector(".file");
+  const what = file ? file.textContent.trim() : "the commands";
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy";
   button.textContent = "Copy";
-  button.setAttribute("aria-label", "Copy the commands");
+  button.title = `Copy ${what}`;
   let timer = 0;
   button.addEventListener("click", async () => {
     try {
+      // textContent leaves out the highlighting spans.
       await copyText(code.textContent.trim());
       button.textContent = "Copied";
+      said.textContent = `Copied ${what}`;
     } catch {
       button.textContent = "Failed";
+      said.textContent = "Copying failed";
     }
     clearTimeout(timer);
-    timer = setTimeout(() => (button.textContent = "Copy"), 1600);
+    timer = setTimeout(() => {
+      button.textContent = "Copy";
+      said.textContent = "";
+    }, 1600);
   });
   figure.append(button);
 }
@@ -48,7 +64,11 @@ const dialog = document.getElementById("zoom");
 const shots = [...document.querySelectorAll("#shots .shot")];
 
 if (dialog && typeof dialog.showModal === "function" && shots.length) {
-  const image = document.getElementById("zoom-img");
+  // The picture is made here, so the page has no <img> without a src.
+  const image = new Image();
+  image.id = "zoom-img";
+  dialog.querySelector(".zoom-body").prepend(image);
+  const close = dialog.querySelector(".zoom-close");
   const title = document.getElementById("zoom-title");
   const desc = document.getElementById("zoom-desc");
   const links = document.getElementById("zoom-links");
@@ -82,6 +102,7 @@ if (dialog && typeof dialog.showModal === "function" && shots.length) {
       event.preventDefault();
       show(index);
       dialog.showModal();
+      close.focus();
     });
   });
 

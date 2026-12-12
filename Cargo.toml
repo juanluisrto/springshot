@@ -5,8 +5,12 @@ members = ["crates/springshot-kit", "crates/springshot-widgets", "crates/springs
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+# The lowest toolchain the locked dependencies accept (resvg 0.51 asks for 1.89).
+rust-version = "1.89"
 license = "Apache-2.0"
 repository = "https://github.com/juanluisrto/springshot"
+homepage = "https://www.juanluis.me/springshot"
+keywords = ["ios", "screenshot", "mockup", "home-screen", "svg"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -17,4 +21,74 @@ base64 = "0.22"
 [profile.dev]
 opt-level = 1
 [profile.dev.package."*"]
+opt-level = 3
+
+# Release builds are tuned for a small binary that renders as fast as plain
+# opt-level 3 (measurements and the reasoning are in docs/SIZE.md).
+# * fat LTO + one codegen unit: -22% on its own, and it merges the font data
+#   that kit and core both embed.
+# * panic = "abort": nothing catches a panic; drops the unwind tables.
+# * The pixel work (rasterizer, filters, image decoders, PNG encoder) is the
+#   whole render time, so those crates stay at opt-level 3. Everything else
+#   (argument parsing, HTTPS, JSON, SVG parsing, text shaping, the widgets)
+#   is cold and is built for size.
+# Do not add an override for springshot-cli or springshot-wasm: the crate
+# that links sets the LTO optimisation level for everything (measured: "z"
+# there makes rendering 30% slower), and an override on the binary's package
+# makes cargo fall back to strip = "debuginfo".
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release.package."*"]
+opt-level = "z"
+[profile.release.package.springshot-widgets]
+opt-level = "z"
+
+[profile.release.package.tiny-skia]
+opt-level = 3
+[profile.release.package.tiny-skia-path]
+opt-level = 3
+[profile.release.package.resvg]
+opt-level = 3
+[profile.release.package.filtra]
+opt-level = 3
+[profile.release.package.filtra_core]
+opt-level = 3
+[profile.release.package.filtra_kernels]
+opt-level = 3
+[profile.release.package.filtra_types]
+opt-level = 3
+[profile.release.package.fearless_simd]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+[profile.release.package.fdeflate]
+opt-level = 3
+[profile.release.package.flate2]
+opt-level = 3
+[profile.release.package.miniz_oxide]
+opt-level = 3
+[profile.release.package.crc32fast]
+opt-level = 3
+[profile.release.package.simd-adler32]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+[profile.release.package.zune-core]
+opt-level = 3
+[profile.release.package.image-webp]
+opt-level = 3
+[profile.release.package.bytemuck]
+opt-level = 3
+[profile.release.package.strict-num]
+opt-level = 3
+[profile.release.package.arrayref]
+opt-level = 3
+[profile.release.package.arrayvec]
+opt-level = 3
+[profile.release.package.memchr]
 opt-level = 3

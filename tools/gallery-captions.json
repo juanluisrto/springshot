@@ -1,0 +1,58 @@
+{
+  "home-iphone-18": {
+    "title": "iPhone 18 Pro",
+    "text": "Its narrower Dynamic Island (the width is an estimate) in a silver frame, with Weather, Fitness and Calendar widgets."
+  },
+  "home-classic": {
+    "title": "The stock first page",
+    "text": "Apple's apps in their default order, the Search pill, a light wallpaper with dark labels."
+  },
+  "home-widgets": {
+    "title": "System widgets",
+    "text": "Weather, Calendar and Reminders next to apps, with a badge."
+  },
+  "home-tracker": {
+    "title": "A habit tracker",
+    "text": "Four widgets built from the generic <code>stat</code> kind, with page dots."
+  },
+  "home-dark": {
+    "title": "Dark appearance",
+    "text": "Music, Fitness and Stocks widgets, badges, the battery percentage."
+  },
+  "home-social": {
+    "title": "A full page",
+    "text": "Twenty-four third-party apps, numeric and text badges, a 5G status bar."
+  },
+  "home-photo": {
+    "title": "Your photo as wallpaper",
+    "text": "With <code>blur</code> and <code>dim</code>; icons pinned to the lower rows with <code>at</code>."
+  },
+  "home-promax-framed": {
+    "title": "In a device frame",
+    "text": "The largest phone screen in an orange bezel, with a large Calendar widget."
+  },
+  "home-ios18": {
+    "title": "iOS 18 style",
+    "text": "<code>\"style\": \"ios18\"</code>: flat icons, a frosted dock, Batteries and Clock widgets."
+  },
+  "home-custom": {
+    "title": "Bring your own",
+    "text": "An app with its own icon file, and widgets made from an SVG and a JPEG."
+  },
+  "home-planner": {
+    "title": "Generic widgets",
+    "text": "<code>countdown</code>, <code>ring</code>, <code>list</code> and <code>text</code>, dark, with rounded corners."
+  },
+  "home-large-icons": {
+    "title": "Large icons",
+    "text": "<code>\"icons\": {\"size\": \"large\"}</code>: bigger icons, no labels, a widget on the same grid."
+  },
+  "home-dark-icons": {
+    "title": "Dark icons",
+    "text": "<code>\"icons\": {\"appearance\": \"dark\"}</code>: the dark variant of every icon."
+  },
+  "home-tinted": {
+    "title": "Tinted icons",
+    "text": "<code>\"icons\": {\"appearance\": \"tinted\"}</code>: every icon in one colour on dark tiles."
+  }
+}

@@ -3,9 +3,18 @@ name = "springshot-kit"
 description = "Shared primitives for springshot: embedded fonts, SVG rasterizer, shapes, widget contract."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories = ["graphics", "rendering"]
 
 [dependencies]
-resvg = { workspace = true }
+# Not the workspace entry: default features off. Left out on purpose:
+# "system-fonts" (fontconfig and the OS font folders; only the embedded fonts
+# and --font-dir are ever used). Kept: "text", "memmap-fonts" (the font-dir
+# loader), "raster-images" (PNG, JPEG, WebP, GIF in scenes), "svgz".
+resvg = { version = "0.51", default-features = false, features = ["text", "memmap-fonts", "raster-images", "svgz"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

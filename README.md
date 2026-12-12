@@ -9,6 +9,11 @@ you need a picture of your app icon or your widget sitting on a Home Screen
 booting a simulator, arranging icons by hand and taking a screenshot is more
 work than the picture deserves.
 
+**Site:** <https://www.juanluis.me/springshot>, with a gallery, a
+[playground](https://www.juanluis.me/springshot/playground) that runs
+the engine in your browser, and
+[llms.txt](https://www.juanluis.me/springshot/llms.txt) for agents.
+
 It is the idea behind [xeet](https://github.com/rauchg/xeet), which renders
 X posts without a browser, applied to the iPhone Home Screen. xeet is the
 inspiration for this project and for the shape of this README.
@@ -20,6 +25,38 @@ Geometry comes from Apple's published numbers and from measurements of
 reference images, good to about a point ([docs/METRICS.md](docs/METRICS.md));
 the icons are redrawn by hand; the default font is Inter, not SF Pro. Put a
 render next to a real screenshot and you will find differences.
+
+## Install
+
+```sh
+npm install -g springshot      # or run it once: npx springshot render scene.json -o home.png
+```
+
+The npm package brings the prebuilt binary for your machine (macOS arm64 and
+x64, Linux x64 and arm64, Windows x64) and runs no install script. Without
+npm:
+
+```sh
+# macOS, Linux
+curl -fsSL https://github.com/juanluisrto/springshot/releases/latest/download/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://github.com/juanluisrto/springshot/releases/latest/download/install.ps1 | iex
+```
+
+Or build it from source, with a Rust toolchain:
+
+```sh
+cargo install --locked --git https://github.com/juanluisrto/springshot springshot-cli
+```
+
+What you get is one self-contained binary of about 7.6 MB; the download is
+under 4 MB; no Rust, Xcode, simulator or browser needed. In JavaScript,
+`npm install springshot-core` is the same engine as a WebAssembly library for
+Node and browsers. Versions, checksums, updating, uninstalling and the notes
+for macOS and Windows are in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Gallery
 
@@ -47,25 +84,38 @@ are the half-size previews; the full-resolution PNGs are next to them in
 <td align="center"><a href="examples/home-large-icons.json"><img src="docs/gallery/home-large-icons.webp" alt="Large icons without labels"></a><br><b>home-large-icons</b><br><code>"icons": {"size": "large"}</code>: bigger icons, no labels, a widget on the same grid.</td>
 <td align="center"><a href="examples/home-dark-icons.json"><img src="docs/gallery/home-dark-icons.webp" alt="Dark icons"></a><br><b>home-dark-icons</b><br><code>"icons": {"appearance": "dark"}</code>: the dark variant of every icon, dark appearance.</td>
 <td align="center"><a href="examples/home-tinted.json"><img src="docs/gallery/home-tinted.webp" alt="Tinted icons"></a><br><b>home-tinted</b><br><code>"icons": {"appearance": "tinted"}</code>: every icon in one tint colour on dark tiles.</td>
-<td></td>
+<td align="center"><a href="examples/home-iphone-18.json"><img src="docs/gallery/home-iphone-18.webp" alt="iPhone 18 Pro in a silver frame"></a><br><b>home-iphone-18</b><br><code>iphone-18-pro</code> in a silver frame: the narrower Dynamic Island (its width is an estimate), Weather, Fitness and Calendar widgets.</td>
 <td></td>
 </tr>
 </table>
 
 ## Quick start
 
-You need a Rust toolchain (stable) and nothing else.
+With `springshot` [installed](#install), a scene file is all it takes:
+
+```sh
+echo '{"wallpaper":"aurora","items":["photos","camera","maps","notes"],"dock":["phone","safari","mail","music"]}' > scene.json
+springshot render scene.json -o home.png
+```
+
+`home.png` is 1206 x 2622 px, the exact size of an iPhone 17 Pro screenshot.
+
+The commands in the rest of this README use the scenes in
+[`examples/`](examples), so run them in a clone of the repository:
 
 ```sh
 git clone https://github.com/juanluisrto/springshot
 cd springshot
-cargo build --release -p springshot-cli     # binary: target/release/springshot
-
-./target/release/springshot render examples/home-classic.json -o home.png
+springshot render examples/home-classic.json -o home.png
 ```
 
-`home.png` is 1206 x 2622 px, the exact size of an iPhone 17 Pro screenshot.
-The rest of this README writes `springshot` for `./target/release/springshot`.
+To build the binary from that clone instead of installing it (a stable Rust
+toolchain is all it needs):
+
+```sh
+cargo build --release -p springshot-cli     # binary: target/release/springshot
+export PATH="$PWD/target/release:$PATH"     # so that `springshot` below is this build
+```
 
 A few variations on the same scene:
 
@@ -90,7 +140,7 @@ All commands, flags and exit codes are in [docs/CLI.md](docs/CLI.md).
 
 Everything below can be written in the scene or passed to `render` as a
 flag. A flag changes only its own field and wins over the scene. The same
-controls are in the [playground](#playground).
+controls are in the [playground](#site-and-playground).
 
 **Wallpaper: your image, blurred and dimmed.** `blur` is a Gaussian blur in
 points, like the Blur option in the iOS wallpaper editor; `dim` is a black
@@ -196,7 +246,9 @@ three groups.
 **System look-alikes**: `calendar`, `weather`, `clock`, `batteries`,
 `fitness`, `reminders`, `stocks`, `music`, `notes`. With no parameters each
 draws plausible demo content; pass parameters to change it. The scenes in
-[`examples/`](examples) show the parameters in use.
+[`examples/`](examples) show the parameters in use, and recipes 10 and 11 of
+[`web/docs/recipes.md`](web/docs/recipes.md) tabulate every parameter of
+every kind.
 
 **Generic building blocks**: `stat`, `list`, `text`, `countdown`, `ring`.
 These are brand-neutral cards for mocking up a third-party widget, or one
@@ -321,7 +373,7 @@ scene's wallpaper, and `--wallpaper-blur <points>` and
 
 | Setting | Values | Default |
 |---|---|---|
-| `device` | `iphone-17-pro`, `iphone-17-pro-max`, `iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-15-pro` | `iphone-17-pro` |
+| `device` | <!-- gen:device-ids -->`iphone-17-pro`, `iphone-18-pro`, `iphone-18-pro-max`, `iphone-duo`, `iphone-duo-inner`, `iphone-17-pro-max`, `iphone-air`, `iphone-17`, `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-15-pro`<!-- /gen:device-ids --> | `iphone-17-pro` |
 | `appearance` | `light`, `dark` | `light` |
 | `style` | `ios26` (Liquid Glass: clear dock, glass rims, glass Search pill), `ios18` (flat icons, frosted dock) | `ios26` |
 | `frame` | `false`, `true`, or a colour: `black`, `silver`, `natural`, `gold`, `blue`, `orange`, `pink`, `green`, `#hex` | `false` |
@@ -329,7 +381,11 @@ scene's wallpaper, and `--wallpaper-blur <points>` and
 Each is a scene field and a `render` flag (`--device`, `--appearance`,
 `--style`, `--frame`). `appearance` does not change the app icons; that is
 `icons.appearance` ([Controlling the look](#controlling-the-look)). `springshot list devices` prints point and pixel
-sizes. Output is always at 3x.
+sizes. Output is always at 3x. What is measured and what is estimated for
+the newest devices (the iPhone 18 Pro family's Dynamic Island, the
+approximate layouts of `iphone-duo` and `iphone-duo-inner`, the cover and
+the inner display of the iPhone Duo) is in
+[docs/SCENE.md](docs/SCENE.md#devices).
 
 Without a frame the output is the bare screen, a plain rectangle like a real
 screenshot (no Dynamic Island, because screenshots do not contain it).
@@ -359,37 +415,57 @@ SPRINGSHOT_FONT_DIR=~/fonts/sf-pro springshot render scene.json -o home.png
 SF Pro is Apple's and is not redistributable; springshot never bundles it.
 Emoji do not render: there is no colour emoji font in the pipeline.
 
-## Playground
+## Site and playground
 
-[`web/`](web) is a static page that runs the same engine in the browser,
-compiled to WebAssembly: a scene editor on the left, the rendered phone on
-the right, with quick controls for device, wallpaper (blur and dim
-included), appearance, style, icon size and theme, labels, frame and the
-status bar. The built module is committed, so serving the directory is
-enough:
+[`web/`](web) is the project's site, as static files with no build step on
+the host: a landing page ([`web/index.html`](web/index.html)), the
+playground, and the plain-text files an LLM agent reads (`llms.txt`,
+`llms-full.txt`, a JSON Schema of the scene, the app, device, widget and
+wallpaper lists as JSON, the docs as Markdown; see [AGENTS.md](AGENTS.md)).
+
+The playground ([`web/playground/`](web/playground)) runs the same engine in
+the browser, compiled to WebAssembly: a scene editor on the left, the
+rendered phone on the right, with quick controls for device, wallpaper (blur
+and dim included), appearance, style, icon size and theme, labels, frame and
+the status bar. `playground/?example=home-dark` opens it on an example. The
+built module is committed, so serving the directory is enough:
 
 ```sh
 python3 -m http.server 8000 --directory web
-# open http://localhost:8000
+# open http://localhost:8000             the landing page
+# open http://localhost:8000/playground/  the playground
 ```
 
 The workflow in
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes
-`web/` to GitHub Pages on every push to `main` that touches it. It does
-nothing until Pages is enabled for the repository: Settings -> Pages ->
-Source: "GitHub Actions".
+`web/` with GitHub Pages on every push to `main` that can change it, and
+<https://www.juanluis.me/springshot> forwards to what it publishes
+([web/README.md](web/README.md#deploy) has the details).
 
-To rebuild it after changing the engine, an icon or an example:
+Most of the site is generated from the engine and committed. After changing
+the engine, an icon, a device or an example:
 
 ```sh
+tools/gallery.sh           # docs/gallery/ and web/gallery/
+tools/build-site-data.sh   # the agent-facing files, web/examples/
+tools/site-images.sh       # web/img/, the generated blocks of web/index.html, the device ids above
+
+# the playground's WebAssembly module
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 tools/build-wasm.sh
 ```
 
+Each of them has a `--check` that writes nothing and fails when what is
+committed is behind (`tools/gallery.sh` excepted: pictures are not compared).
+The Pages workflow runs those checks, with `tools/check-site.sh`,
+`tools/check-schema.sh` and `tools/check-recipes.sh`, before it publishes, so
+a change to a device or an example without regeneration fails there instead
+of deploying a stale site.
+
 The module is also usable on its own (`render_png(sceneJson, assets)` returns
-a `Uint8Array`). See [web/README.md](web/README.md) for the API, deployment
-notes and the smoke test.
+a `Uint8Array`). See [web/README.md](web/README.md) for the layout of the
+site, the API, deployment notes and the smoke test.
 
 ## How it works
 
@@ -425,12 +501,14 @@ add its own kinds. No crate uses `unsafe`.
 | `crates/springshot-widgets` | The built-in widgets: system look-alikes and generic kinds. |
 | `crates/springshot-kit` | Shared primitives: embedded fonts, SVG to PNG, the icon and widget corner shapes, the widget provider contract. |
 | `crates/springshot-cli` | The `springshot` binary: file and font loading, the icon cache, `icons fetch`. |
-| `crates/springshot-wasm`, `web/` | WebAssembly bindings and the playground. |
+| `crates/springshot-wasm` | WebAssembly bindings. |
+| `web/` | The site: landing page, `playground/`, `gallery/`, the files for agents (`llms.txt`, `schema/`, `data/`, `docs/`, `examples/`) and the install scripts. |
+| `npm/` | The npm packages: `springshot` (a launcher for the prebuilt binary) and `springshot-core` (the engine as WebAssembly). See [docs/NPM.md](docs/NPM.md). |
 | `assets/icons/`, `assets/catalog/` | Drawn app icons and the app catalog (names, aliases, bundle ids). |
 | `assets/wallpapers/`, `assets/fonts/` | Wallpaper presets; Inter. |
 | `examples/` | Example scenes, widget parameter sets and the files they use. |
-| `docs/` | [SCENE.md](docs/SCENE.md), [CLI.md](docs/CLI.md), [METRICS.md](docs/METRICS.md), [DESIGN.md](docs/DESIGN.md), the gallery. |
-| `tools/` | `gallery.sh` (re-render the gallery), `build-wasm.sh` (rebuild the playground). |
+| `docs/` | [SCENE.md](docs/SCENE.md), [CLI.md](docs/CLI.md), [INSTALL.md](docs/INSTALL.md), [METRICS.md](docs/METRICS.md), [DESIGN.md](docs/DESIGN.md), [SIZE.md](docs/SIZE.md) (what is in the binary), [RELEASING.md](docs/RELEASING.md), [NPM.md](docs/NPM.md), the gallery. |
+| `tools/` | `gallery.sh` (re-render the gallery), `site-images.sh` (the landing page's pictures and generated blocks), `build-site-data.sh` (the files for agents), `build-wasm.sh` (rebuild the playground), the `check-*.sh` scripts, `ship/` (the npm packages). |
 
 ## Roadmap
 
@@ -440,8 +518,7 @@ What exists today is one Home Screen page on an iPhone. Not done yet:
   pixel-diff suite, so "convincing" becomes a measured number.
 * **Lock Screen**, with its clock, widgets and notifications.
 * **Notifications**: banners and stacks.
-* **More widgets**, and a written reference for widget parameters (today the
-  examples are the documentation).
+* **More widgets.**
 * Folders, the App Library, iPad and landscape.
 
 ## Licence and trademarks

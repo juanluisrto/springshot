@@ -6,9 +6,13 @@ the same directory, and read the PNG.
 
 Conventions used below:
 
-* `springshot` is the CLI binary. Build it once with a stable Rust toolchain:
-  `git clone https://github.com/juanluisrto/springshot && cd springshot && cargo build --release -p springshot-cli`,
-  then use `target/release/springshot`.
+* `springshot` is the CLI binary. `npm install -g springshot` puts a prebuilt
+  one on your `PATH` (macOS, Linux, Windows; no Rust needed), and
+  `npx springshot ...` runs it without installing. Without npm:
+  `curl -fsSL https://github.com/juanluisrto/springshot/releases/latest/download/install.sh | sh`.
+  From source, with a Rust toolchain:
+  `cargo install --locked --git https://github.com/juanluisrto/springshot springshot-cli`.
+  [llms.txt](../llms.txt) lists every way to install.
 * A scene is ONE JSON object describing ONE Home Screen page. Every field is
   optional. Field reference: [scene.md](scene.md). JSON Schema:
   [scene.schema.json](../schema/scene.schema.json). Flags and exit
@@ -282,6 +286,7 @@ the same scene renders on every device.
 ```sh
 springshot render scene.json -o home.png
 springshot render scene.json -o home-plus.png --device iphone-16-plus
+springshot render scene.json -o home-18-pro.png --device iphone-18-pro --frame
 for d in $(springshot list devices --json | python3 -c 'import json,sys; print(" ".join(x["id"] for x in json.load(sys.stdin)))'); do
   springshot render scene.json -o "home-$d.png" --device "$d"
 done
@@ -290,6 +295,24 @@ done
 Device ids with their point and pixel sizes are in
 [devices.json](../data/devices.json) (`springshot list devices`). The
 flag wins over the scene.
+
+The iPhone 18 line-up:
+
+* `iphone-18-pro` and `iphone-18-pro-max` have the screens of
+  `iphone-17-pro` and `iphone-17-pro-max`: a bare screenshot of the same
+  scene is the same picture, pixel for pixel. Only the Dynamic Island is
+  narrower, and it is drawn only with `frame`, `roundedCorners` or
+  `dynamicIsland`.
+* `iphone-duo` is the cover display of the foldable iPhone Duo and
+  `iphone-duo-inner` its inner display, held upright. Their Home Screen
+  geometry is not published, so both are approximations: `"provisional":
+  true` in devices.json, `(layout approximate)` in `springshot list devices`.
+  On `iphone-duo` the status bar and the dock (a vertical one) are stacked in
+  a column on the right edge and the grid sits to its left; on
+  `iphone-duo-inner` the page is centred with wallpaper on both sides. Scenes
+  need no change, but pick these two only when the foldable is what you want
+  to show: choosing a device by size alone lands you on a layout that does
+  not look like a regular iPhone.
 
 ## 10. A tracker widget from data (`stat`)
 
@@ -303,7 +326,7 @@ third-party widget, or one you have not built yet.
   "items": [
     {
       "widget": {
-        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "green",
+        "kind": "stat", "title": "Pull-ups", "symbol": "pullup", "tint": "orange",
         "value": 27, "goal": 50, "caption": "23 to go today",
         "chart": { "type": "bars", "days": [0, 26, 34, 50, 0, 42, 27] },
         "buttons": ["<", "+6", "+10", { "type": "stepper", "label": "+7" }]
@@ -335,7 +358,9 @@ third-party widget, or one you have not built yet.
 springshot render scene.json -o home.png
 ```
 
-`stat` parameters, all optional (with none, the widget draws demo content):
+`stat` parameters, all optional (with none, the widget draws demo content).
+A `symbol` or `tint` that is not in the list, like any parameter the widget
+does not know, is ignored without a warning:
 
 | Param | Meaning |
 |---|---|
@@ -354,7 +379,245 @@ or `{text, value, done}`), `text` (`eyebrow`, `text`, `footnote`,
 [home-tracker.json](../examples/home-tracker.json). Iterate on
 one widget without a scene: `springshot widget stat --size medium --params '{"title":"Steps","value":8200,"goal":10000}' -o widget.png`.
 
-## 11. Page dots, a pinned widget, SVG output
+## 11. System widgets with your own content
+
+The nine look-alikes of Apple's widgets (`calendar`, `weather`, `clock`,
+`batteries`, `fitness`, `reminders`, `stocks`, `music`, `notes`) draw demo
+content when they get no parameters. To show your own content, put the
+parameters next to `kind`. The date and the time always come from the
+scene's `now`, never from a parameter.
+
+```json
+{
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": "glacier",
+  "items": [
+    {
+      "widget": {
+        "kind": "calendar", "weekStart": "monday",
+        "events": [
+          { "title": "Design review", "start": "10:00", "end": "11:00", "color": "purple" },
+          { "title": "Lunch with Ines", "time": "13:00", "color": "#34c759" }
+        ]
+      },
+      "size": "medium", "label": "Calendar"
+    },
+    {
+      "widget": { "kind": "clock", "code": "TYO", "offsetHours": 7, "accent": "orange" },
+      "size": "small", "label": "Clock"
+    },
+    {
+      "widget": {
+        "kind": "reminders", "list": "Groceries", "color": "orange", "count": 5,
+        "items": ["Oat milk", "Lemons", { "title": "Sourdough" }, { "title": "Eggs", "done": true }]
+      },
+      "size": "small", "label": "Reminders"
+    },
+    {
+      "widget": {
+        "kind": "notes", "folder": "Trips",
+        "notes": [{ "title": "Lisbon in May", "snippet": "Book the tram tour, pack the good camera.", "date": "Monday" }]
+      },
+      "size": "small", "label": "Notes"
+    },
+    "photos", "camera", "maps", "settings"
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+Stocks, Music, Fitness and Batteries, in dark appearance:
+
+```json
+{
+  "appearance": "dark",
+  "wallpaper": "midnight",
+  "items": [
+    {
+      "widget": {
+        "kind": "stocks",
+        "symbols": [
+          "AAPL",
+          { "symbol": "ACME", "name": "Acme Corp.", "price": 84.2, "changePercent": -1.8 },
+          { "symbol": "FERN", "name": "Fernway", "price": 12.4, "change": 0.6, "points": [11.8, 11.9, 11.7, 12.1, 12.0, 12.4] }
+        ]
+      },
+      "size": "medium", "label": "Stocks"
+    },
+    {
+      "widget": {
+        "kind": "music", "title": "Slow Tide", "artist": "Marlowe", "colors": ["#ff9a8b", "#6a5af9"], "playing": true,
+        "recent": [{ "title": "Night Drive", "artist": "Neon Harbor", "colors": ["#0a84ff", "#30d158"] }]
+      },
+      "size": "medium", "label": "Music"
+    },
+    {
+      "widget": {
+        "kind": "fitness",
+        "move": { "value": 410, "goal": 600 }, "exercise": { "value": 22, "goal": 30 }, "stand": { "value": 9, "goal": 12 }
+      },
+      "size": "small", "label": "Fitness"
+    },
+    {
+      "widget": {
+        "kind": "batteries",
+        "devices": [
+          { "kind": "iphone", "level": 76 },
+          { "kind": "watch", "level": 41, "charging": true },
+          { "kind": "airpods", "level": 100 }
+        ]
+      },
+      "size": "small", "label": "Batteries"
+    }
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+A larger size shows more of the same data: the large Weather widget adds the
+hourly row (medium has it too) and the daily list; a medium or large Clock is
+a world clock.
+
+```json
+{
+  "now": "2026-06-09T09:41:00",
+  "wallpaper": "ocean",
+  "items": [
+    {
+      "widget": {
+        "kind": "weather", "city": "Madrid", "temp": 31,
+        "condition": "partly-cloudy", "conditionText": "Mostly Sunny", "high": 33, "low": 19,
+        "hourly": [
+          { "time": "Now", "temp": 31 }, { "time": "11AM", "temp": 32 }, { "time": "12PM", "temp": 33 },
+          { "time": "1PM", "temp": 33, "condition": "sunny" }, { "time": "2PM", "temp": 32, "condition": "cloudy" },
+          { "time": "3PM", "temp": 30, "condition": "storm" }
+        ],
+        "daily": [
+          { "day": "Today", "high": 33, "low": 19 }, { "day": "Wed", "high": 34, "low": 20, "condition": "sunny" },
+          { "day": "Thu", "high": 29, "low": 18, "condition": "rain" }, { "day": "Fri", "high": 27, "low": 16, "condition": "cloudy" },
+          { "day": "Sat", "high": 30, "low": 17, "condition": "sunny" }
+        ]
+      },
+      "size": "large", "label": "Weather"
+    },
+    {
+      "widget": {
+        "kind": "clock",
+        "cities": [
+          { "city": "Madrid", "offsetHours": 0 }, { "city": "New York", "offsetHours": -6 },
+          { "city": "Tokyo", "offsetHours": 7 }, { "city": "Sydney", "offsetHours": 8 }
+        ]
+      },
+      "size": "medium", "label": "Clock"
+    }
+  ],
+  "dock": ["phone", "safari", "messages", "mail"]
+}
+```
+
+```sh
+springshot render scene.json -o home.png
+```
+
+The parameters of each kind, all optional. **A parameter that is not in
+these tables is ignored without a warning**: `"location": "Madrid"` on
+`weather` draws the default "Cupertino". Neither the engine nor the JSON
+Schema checks widget parameters, so copy the names from here and look at the
+PNG. A colour is a name (`red`, `orange`, `yellow`, `green`, `mint`, `teal`,
+`cyan`, `blue`, `indigo`, `purple`, `pink`, `brown`, `grey`) or `#rrggbb`.
+Every kind works at every size; a size draws what it has room for.
+
+### `weather`
+
+| Parameter | Meaning |
+|---|---|
+| `city` | The place name. Default "Cupertino". |
+| `temp` | The current temperature, a number. Default 72. |
+| `high`, `low` | The "H:33° L:19°" line. Default: made up around `temp`. |
+| `condition` | The symbol and the sky colour: `sunny`, `partly-cloudy`, `cloudy`, `rain`, `snow`, `storm` or `night-clear`. Default `sunny`, or `night-clear` when `now` is between 20:00 and 06:00. |
+| `conditionText` | The words next to the symbol. Default: from `condition` ("Partly Cloudy"). |
+| `hourly` | Medium and large: up to 6 of `{"time": "1PM", "temp": 33, "condition": "sunny"}` (`condition` is optional). Default: made up from `temp`. |
+| `daily` | Large: up to 5 of `{"day": "Wed", "high": 34, "low": 20, "condition": "sunny"}` (`condition` is optional). Default: made up from `high` and `low`. |
+
+Temperatures are drawn as given, with a degree sign and no unit letter:
+nothing is converted. `"unit": "c"` only narrows the made-up values (the
+default `high` / `low` and forecasts) to a Celsius-sized range.
+
+### `calendar`
+
+The weekday, the day number and the month grid come from `now`.
+
+| Parameter | Meaning |
+|---|---|
+| `events` | An array of `{"title": "Design review", "start": "10:00", "end": "11:00", "color": "purple"}`. `"time"` replaces `start` / `end` with any text; with none of the three the line reads "all-day". A bare string is a title alone. Small and medium draw the first 2, large the first 4. Leave the key out for a sample day; `[]` draws "No events today". |
+| `weekStart` | `"monday"` starts the month grid (medium and large) on Monday. Default: Sunday. |
+
+### `clock`
+
+| Parameter | Meaning |
+|---|---|
+| `offsetHours` | Small: hours added to the scene's `now`, so with `now` at 09:41, `7` shows 16:41. Default 0. |
+| `code` | Small: the letters on the dial, up to three. Instead of it, `"city": "Tokyo"` uses the first three letters of the name. Default "CUP". |
+| `accent` | The colour of the second hand. Default red. |
+| `cities` | Medium and large: up to 4 of `{"city": "Tokyo", "offsetHours": 7}`, one dial each with the name, Today / Tomorrow / Yesterday and the offset. Default: Cupertino, New York, London, Tokyo. Small ignores it. |
+
+### `batteries`
+
+| Parameter | Meaning |
+|---|---|
+| `devices` | Up to 4 of `{"kind": "watch", "level": 41, "charging": true}`. `kind` picks the glyph: `iphone`, `watch`, `airpods`, `case` or `ipad`. `level` is a percentage from 0 to 100. `"name"` replaces the device name, which only large draws. A single device on small is drawn with a big percentage. Default: four sample devices. |
+
+### `fitness`
+
+| Parameter | Meaning |
+|---|---|
+| `move`, `exercise`, `stand` | Each `{"value": 410, "goal": 600}`: kilocalories, minutes and hours. A ring is full once `value` reaches `goal`. Defaults: 320 of 500, 18 of 30, 7 of 12. |
+
+### `reminders`
+
+| Parameter | Meaning |
+|---|---|
+| `list` | The list name. Default "Reminders". |
+| `color` | The colour of the name and the list icon. Default blue. |
+| `items` | Strings, or `{"title": "Eggs", "done": true}`; a done item is not drawn. Small draws about 3, medium 4, large 7. Leave the key out for sample items. |
+| `count` | The big number. Default: the number of open items. |
+
+### `stocks`
+
+Always dark, like the app.
+
+| Parameter | Meaning |
+|---|---|
+| `symbols` | An array; small draws the first entry, medium 3, large 6. An entry is a ticker string (`AAPL`, `^DJI`, `TSLA`, `GOOGL`, `AMZN` and `MSFT` come with a name and a sample quote) or `{"symbol": "ACME", "name": "Acme Corp.", "price": 84.2, "changePercent": -1.8}`. `"change"`, in currency, can stand in for `changePercent`. `"points"` (2 or more numbers) is the sparkline; without it one is made up that ends where the change says. |
+
+### `music`
+
+| Parameter | Meaning |
+|---|---|
+| `title`, `artist` | The main track. |
+| `colors` | Two colours for its artwork, which is a drawn gradient: no cover picture is loaded. |
+| `playing` | `true` makes the caption "NOW PLAYING". Default: "RECENTLY PLAYED". |
+| `recent` | Medium and large: the small tiles, each `{"title": ..., "artist": ..., "colors": [...]}`. Medium draws 4 tiles without text, large 8 with their titles; missing ones are made up. |
+
+### `notes`
+
+| Parameter | Meaning |
+|---|---|
+| `folder` | The header text. Default "Notes". |
+| `notes` | An array of `{"title": ..., "snippet": ..., "date": ...}`; `date` is free text ("Monday", "9:12 AM"). Small draws the first note, medium 2, large about 6. Default: sample notes. |
+
+Iterate on one widget without a scene:
+`springshot widget weather --size large --params '{"city":"Madrid","temp":31}' -o widget.png`.
+
+## 12. Page dots, a pinned widget, SVG output
 
 ```json
 {
@@ -376,14 +639,14 @@ springshot render scene.json -o home.png --svg home.svg --flatten-text
 `--svg` writes the vector document the PNG is made from; `--flatten-text`
 turns its text into paths so it looks the same in any viewer.
 
-## 12. From JavaScript, without the CLI (WebAssembly)
+## 13. From JavaScript, without the CLI (WebAssembly)
 
 The same engine runs in the browser and in Node. The module is published
 with the site at `playground/pkg/`; in the repository it is
 `web/playground/pkg/`.
 
 ```js
-import init, { render_png, check } from "https://juanluisrto.github.io/springshot/playground/pkg/springshot_wasm.js";
+import init, { render_png, check } from "https://www.juanluis.me/springshot/playground/pkg/springshot_wasm.js";
 
 await init(); // Node: await init({ module_or_path: fs.readFileSync("web/playground/pkg/springshot_wasm_bg.wasm") })
 
@@ -467,6 +730,13 @@ replace one, set `icon` on the item or pass `--icons-dir`.
   [scene.schema.json](../schema/scene.schema.json), which rejects them.
 * An unknown wallpaper preset, widget kind or frame colour: default
   wallpaper, placeholder card or black bezel.
+* A widget parameter the kind does not have (`"location"` or
+  `"temperature"` on `weather`), or a value it does not know (`"condition":
+  "foggy"`, `"symbol": "rocket"` or `"tint": "magenta"` on `stat`): ignored
+  without a warning, and the default is drawn. Nothing checks widget
+  parameters, not even the schema. Use the names in recipes 10 and 11.
+* Choosing `iphone-duo` or `iphone-duo-inner` for their size: they are the
+  foldable's two displays, with an approximate layout (recipe 9).
 * Emoji in a label or widget text: there is no colour emoji font; they do
   not render.
 * Expecting a Dynamic Island or rounded corners in the bare output: a real

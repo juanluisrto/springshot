@@ -14,6 +14,16 @@ Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 and are licensed under the SIL Open Font License, Version 1.1, not under the
 Apache License. The full licence text is reproduced at the end of this file.
 
+They are Modified Versions in the sense of that licence: subsets of the
+Inter 4.0 release (https://github.com/rsms/inter/releases/tag/v4.0, the
+static OpenType files of Inter-4.0.zip), made by tools/subset-fonts.sh, which
+removes hinting, glyph names, the optional OpenType features and the glyphs
+only those features reach, keeps every character, and changes no outline or
+metric (assets/fonts/README.md lists what is kept). The licence of Inter 4.0 declares no Reserved Font Name, so
+the subsets keep the family names "Inter" and "Inter Display"; each file is
+marked as a subset in its version string. They remain under the SIL Open
+Font License 1.1 and are not sold by themselves.
+
 Apple's SF Pro is never bundled. springshot only loads it from a directory
 on the user's own machine when asked to.
 

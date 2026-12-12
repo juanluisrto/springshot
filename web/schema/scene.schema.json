@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://juanluisrto.github.io/springshot/schema/scene.schema.json",
+  "$id": "https://www.juanluis.me/springshot/schema/scene.schema.json",
   "title": "springshot scene",
-  "description": "One iOS Home Screen page, rendered to PNG by springshot. Every field is optional: {} is an empty page on the default device. Keys are camelCase. Geometry comes from the device; a scene holds no coordinates except `at`, in grid cells. This schema is stricter than the engine on purpose: the engine ignores unknown keys, clamps out-of-range numbers and only warns about an unknown preset, widget kind or frame colour, while the schema rejects them so that a typo is caught before rendering. Device ids, widget kinds, wallpaper presets and the app id examples are filled in from `springshot list ... --json` by tools/build-site-data.sh.",
+  "description": "One iOS Home Screen page, rendered to PNG by springshot. Every field is optional: {} is an empty page on the default device. Keys are camelCase. Geometry comes from the device; a scene holds no coordinates except `at`, in grid cells. This schema is stricter than the engine on purpose: the engine ignores unknown keys, clamps out-of-range numbers and only warns about an unknown preset, widget kind or frame colour, while the schema rejects them so that a typo is caught before rendering. Where a value can be a string or an object, the two forms are told apart by type (if / then), so that a validator reports the faulty field of an object rather than the whole value. Device ids, widget kinds, wallpaper presets and the app id examples are filled in from `springshot list ... --json` by tools/build-site-data.sh.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -148,9 +148,13 @@
   },
   "$defs": {
     "DeviceId": {
-      "description": "A device id from `springshot list devices`. The engine also accepts other spellings (case-insensitive; spaces and underscores count as dashes), but write the canonical id.",
+      "description": "A device id from `springshot list devices`. The engine also accepts other spellings (case-insensitive; spaces and underscores count as dashes), but write the canonical id. Sizes and metrics of each device are in data/devices.json; a device with `provisional: true` there has an approximate layout (its Home Screen geometry is not published).",
       "enum": [
         "iphone-17-pro",
+        "iphone-18-pro",
+        "iphone-18-pro-max",
+        "iphone-duo",
+        "iphone-duo-inner",
         "iphone-17-pro-max",
         "iphone-air",
         "iphone-17",
@@ -383,41 +387,67 @@
         "size": "regular",
         "appearance": "light"
       },
-      "oneOf": [
-        {
-          "enum": [
-            "regular",
-            "small",
-            "normal",
-            "large",
-            "light",
-            "default",
-            "dark",
-            "auto",
-            "automatic",
-            "tinted"
-          ],
-          "description": "small and normal mean regular; default means light; automatic means auto."
+      "type": [
+        "string",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "size": {
+            "enum": [
+              "regular",
+              "small",
+              "normal",
+              "large"
+            ],
+            "default": "regular",
+            "description": "regular: normal icons with a label under each app and widget (small and normal are accepted for it). large: bigger icons and NO labels."
+          },
+          "appearance": {
+            "enum": [
+              "light",
+              "default",
+              "dark",
+              "auto",
+              "automatic",
+              "tinted"
+            ],
+            "default": "light",
+            "description": "Which variant of each app icon is drawn (default = light, automatic = auto). Independent of the scene `appearance`, as on iOS."
+          },
+          "tint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "if": {
+              "type": "string"
+            },
+            "then": {
+              "$ref": "#/$defs/HexColor"
+            },
+            "default": "#4f8cff",
+            "description": "Tint colour, used only by appearance \"tinted\". A colour too dark to read on the dark tiles is lightened with a warning."
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "type": "string"
         },
-        {
-          "$ref": "#/$defs/HexColor"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "size": {
+        "then": {
+          "anyOf": [
+            {
               "enum": [
                 "regular",
                 "small",
                 "normal",
-                "large"
-              ],
-              "default": "regular",
-              "description": "regular: normal icons with a label under each app and widget (small and normal are accepted for it). large: bigger icons and NO labels."
-            },
-            "appearance": {
-              "enum": [
+                "large",
                 "light",
                 "default",
                 "dark",
@@ -425,24 +455,14 @@
                 "automatic",
                 "tinted"
               ],
-              "default": "light",
-              "description": "Which variant of each app icon is drawn (default = light, automatic = auto). Independent of the scene `appearance`, as on iOS."
+              "description": "small and normal mean regular; default means light; automatic means auto."
             },
-            "tint": {
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/HexColor"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": "#4f8cff",
-              "description": "Tint colour, used only by appearance \"tinted\". A colour too dark to read on the dark tiles is lightened with a warning."
+            {
+              "$ref": "#/$defs/HexColor"
             }
-          }
+          ]
         }
-      ]
+      }
     },
     "StatusBar": {
       "type": "object",
@@ -528,50 +548,70 @@
     },
     "Wallpaper": {
       "description": "A bare string is shorthand: a preset id, or a #hex solid colour. An object has one of image, preset, color or gradient (checked in that order) plus optional dim and blur.",
-      "oneOf": [
+      "type": [
+        "string",
+        "null",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/WallpaperObject"
+      },
+      "else": {
+        "if": {
+          "type": "string"
+        },
+        "then": {
+          "$ref": "#/$defs/WallpaperString"
+        }
+      }
+    },
+    "WallpaperString": {
+      "description": "A bare-string wallpaper: a preset id from `springshot list wallpapers`, or a #hex solid colour.",
+      "anyOf": [
         {
           "$ref": "#/$defs/WallpaperPreset"
         },
         {
           "$ref": "#/$defs/HexColor"
-        },
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "image": {
-              "$ref": "#/$defs/ImageSource",
-              "description": "Your own picture, scaled to fill the screen and centred."
-            },
-            "preset": {
-              "$ref": "#/$defs/WallpaperPreset"
-            },
-            "color": {
-              "$ref": "#/$defs/HexColor",
-              "description": "Solid colour."
-            },
-            "gradient": {
-              "$ref": "#/$defs/Gradient"
-            },
-            "dim": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1,
-              "description": "Black overlay on the wallpaper, 0 to 1. Default 0 (0.12 for an image or preset in dark appearance)."
-            },
-            "blur": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 200,
-              "default": 0,
-              "description": "Gaussian blur of the wallpaper in points, like the iOS wallpaper \"Blur\" option."
-            }
-          }
         }
       ]
+    },
+    "WallpaperObject": {
+      "description": "A wallpaper as an object: one of image, preset, color or gradient (checked in that order) plus optional dim and blur.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/ImageSource",
+          "description": "Your own picture, scaled to fill the screen and centred."
+        },
+        "preset": {
+          "$ref": "#/$defs/WallpaperPreset"
+        },
+        "color": {
+          "$ref": "#/$defs/HexColor",
+          "description": "Solid colour."
+        },
+        "gradient": {
+          "$ref": "#/$defs/Gradient"
+        },
+        "dim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Black overlay on the wallpaper, 0 to 1. Default 0 (0.12 for an image or preset in dark appearance)."
+        },
+        "blur": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 0,
+          "description": "Gaussian blur of the wallpaper in points, like the iOS wallpaper \"Blur\" option."
+        }
+      }
     },
     "Gradient": {
       "type": "object",
@@ -585,31 +625,41 @@
           "minItems": 2,
           "description": "Colours, evenly spaced, or {color, offset} objects.",
           "items": {
-            "oneOf": [
-              {
-                "$ref": "#/$defs/HexColor"
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "color"
-                ],
-                "properties": {
-                  "color": {
-                    "$ref": "#/$defs/HexColor"
-                  },
-                  "offset": {
-                    "type": [
-                      "number",
-                      "null"
-                    ],
-                    "minimum": 0,
-                    "maximum": 1
-                  }
+            "type": [
+              "string",
+              "object"
+            ],
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "color"
+              ],
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/HexColor"
+                },
+                "offset": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
                 }
               }
-            ]
+            },
+            "else": {
+              "if": {
+                "type": "string"
+              },
+              "then": {
+                "$ref": "#/$defs/HexColor"
+              }
+            }
           }
         },
         "angle": {
@@ -621,35 +671,48 @@
     },
     "Item": {
       "description": "An app or a widget. A bare string is shorthand for {\"app\": \"<id>\"}.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/AppId"
+      "type": [
+        "string",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/ItemObject"
+      },
+      "else": {
+        "if": {
+          "type": "string"
         },
-        {
-          "$ref": "#/$defs/ItemObject"
+        "then": {
+          "$ref": "#/$defs/AppId"
         }
-      ]
+      }
     },
     "DockItem": {
       "description": "An app: a bare id string or an object with `app`.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/AppId"
+      "type": [
+        "string",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/ItemObject",
+        "required": [
+          "app"
+        ]
+      },
+      "else": {
+        "if": {
+          "type": "string"
         },
-        {
-          "allOf": [
-            {
-              "$ref": "#/$defs/ItemObject"
-            },
-            {
-              "type": "object",
-              "required": [
-                "app"
-              ]
-            }
-          ]
+        "then": {
+          "$ref": "#/$defs/AppId"
         }
-      ]
+      }
     },
     "ItemObject": {
       "type": "object",
@@ -669,15 +732,11 @@
         },
         "badge": {
           "description": "Red notification badge: a count or a short text. 0 and \"\" draw nothing.",
-          "oneOf": [
-            {
-              "type": "integer",
-              "minimum": 0
-            },
-            {
-              "type": "string"
-            }
+          "type": [
+            "integer",
+            "string"
           ],
+          "minimum": 0,
           "examples": [
             3,
             "1.2K"
@@ -856,7 +915,7 @@
       "required": [
         "kind"
       ],
-      "description": "{\"kind\": \"...\", ...params}. Everything except `kind` is passed to the widget as its parameters, so other keys are allowed; with no parameters a kind draws demo content. Generic kinds share `title`, `symbol` and `tint` (a colour name such as green, blue, purple, red, orange, yellow, teal, pink, grey, indigo, mint, cyan, brown, or #rrggbb). stat: value, goal, unit, caption, progress, segments, chart {type: bars|squares, days}, buttons, heatmap, history. list: count, style, rows. text: eyebrow, text, footnote, background. countdown: date, start, style. ring: rings [{label, value, goal, unit, tint}]. Worked examples are in docs/recipes.md and the example scenes.",
+      "description": "{\"kind\": \"...\", ...params}. Everything except `kind` is passed to the widget as its parameters, so other keys are allowed here and NOT checked: a parameter the kind does not know is ignored without a warning, and with no parameters a kind draws demo content. System kinds: weather: city, temp, high, low, condition (sunny, partly-cloudy, cloudy, rain, snow, storm, night-clear), conditionText, hourly [{time, temp, condition}], daily [{day, high, low, condition}]. calendar: events [{title, start, end, time, color}], weekStart. clock: offsetHours, code, accent, cities [{city, offsetHours}]. batteries: devices [{kind, level, charging, name}]. fitness: move, exercise, stand, each {value, goal}. reminders: list, color, items [string or {title, done}], count. stocks: symbols [string or {symbol, name, price, changePercent, change, points}]. music: title, artist, colors, playing, recent [{title, artist, colors}]. notes: folder, notes [{title, snippet, date}]. Generic kinds share `title`, `symbol` and `tint` (a colour name such as green, blue, purple, red, orange, yellow, teal, pink, grey, indigo, mint, cyan, brown, or #rrggbb). stat: value, goal, unit, caption, progress, segments, chart {type: bars|squares, days}, buttons, heatmap, history. list: count, style, rows. text: eyebrow, text, footnote, background. countdown: date, start, style. ring: rings [{label, value, goal, unit, tint}]. Tables and worked examples: docs/recipes.md (recipes 10 and 11) and the example scenes.",
       "properties": {
         "kind": {
           "$ref": "#/$defs/WidgetKind"

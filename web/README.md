@@ -1,10 +1,11 @@
 # The springshot site
 
-`web/` is the deployed site (<https://juanluisrto.github.io/springshot/>):
-static files, no framework, no bundler and no build step on the host. Every
-link is relative, so it works from a sub-path, from a domain root and from
-`python3 -m http.server --directory web`. It makes no request to any other
-site: no CDN, no web fonts from elsewhere, no analytics.
+`web/` is the deployed site (<https://www.juanluis.me/springshot>): static
+files, no framework, no bundler and no build step on the host. The links
+people follow are relative, so it works from a sub-path, from a domain root
+and from `python3 -m http.server --directory web`; the links meant for
+agents are absolute ([Deploy](#deploy) says why). It makes no request to any
+other site: no CDN, no web fonts from elsewhere, no analytics.
 
     web/
       index.html  site.css  site.js   the landing page
@@ -17,11 +18,14 @@ site: no CDN, no web fonts from elsewhere, no analytics.
         worker.js     owns the WebAssembly module, renders off the main thread
         examples.js   generated: examples/*.json and the files they use
         pkg/          generated: wasm-bindgen output (springshot_wasm.js, springshot_wasm_bg.wasm)
+                      and contents.json (what the built module knows)
         test/smoke.mjs
       llms.txt  llms-full.txt         entry points for LLM agents
       schema/  data/  docs/  examples/   the scene's JSON Schema, the app, device,
                                       widget and wallpaper lists, the docs as Markdown,
                                       the gallery's scenes
+      install.sh  install.ps1         the install scripts; every release carries a copy
+                                      (docs/INSTALL.md), which is the one people run
       robots.txt  sitemap.xml  .nojekyll
 
 Generated files are **committed**, so the directory deploys as it is.
@@ -29,15 +33,33 @@ Generated files are **committed**, so the directory deploys as it is.
 | What | Made by | From |
 |---|---|---|
 | `gallery/<name>.webp` (half size), `<name>@0.5x.webp`, `<name>@2x.webp` (full resolution) | `tools/gallery.sh` | `examples/home-*.json` |
-| `img/*.webp`, `img/og.png`, `img/fonts/*.woff2`, and the blocks of `index.html` between `<!-- gen:NAME -->` and `<!-- /gen:NAME -->` (the counts, the demo scene, the gallery, the device list) plus the `width`/`height` of its pictures | `tools/site-images.sh` | the `springshot` CLI: renders, and `springshot list ... --json` |
-| `llms.txt`, `llms-full.txt`, `schema/`, `data/`, `docs/scene.md`, `docs/cli.md`, `examples/`, `robots.txt`, `sitemap.xml` | `tools/build-site-data.sh` | the CLI and `docs/` (see [AGENTS.md](../AGENTS.md)) |
-| `playground/pkg/`, `playground/examples.js` | `tools/build-wasm.sh` | `crates/springshot-wasm`, `examples/` |
+| `llms.txt`, `llms-full.txt`, `schema/`, `data/`, `docs/scene.md`, `docs/cli.md`, `examples/`, `robots.txt`, `sitemap.xml`; in `index.html` and `playground/index.html` the first two lines of `<head>` and every absolute URL | `tools/build-site-data.sh` | the CLI, `docs/` and `SITE_URL` (see [AGENTS.md](../AGENTS.md)) |
+| `img/*.webp`, `img/og.png`, `img/fonts/*.woff2`, and the blocks of `index.html` between `<!-- gen:NAME -->` and `<!-- /gen:NAME -->` (the counts, the demo scene, the gallery, the device list, the hero's caption) plus the `width`/`height` of its pictures; also the device ids in the repository's `README.md` | `tools/site-images.sh` | the `springshot` CLI: renders, and `springshot list ... --json`; `tools/gallery-captions.json` |
+| `playground/pkg/`, `playground/examples.js` | `tools/build-wasm.sh` | `crates/springshot-wasm`, `examples/`, `tools/gallery-captions.json` |
 
 After changing the engine, an icon, a widget, a device or an example, run
-them in that order and commit the result. A new `examples/home-<name>.json`
-appears in the landing page's gallery by itself; give it a title and a
-sentence in the `captions` table of `tools/site-images.sh`. A new device
-appears in the device list and in the counts by itself.
+them in that order and commit the result:
+
+    tools/gallery.sh && tools/build-site-data.sh && tools/site-images.sh && tools/build-wasm.sh
+
+A new `examples/home-<name>.json` appears in the landing page's gallery and
+in the playground's Example menu by itself; give it a title and a sentence
+in `tools/gallery-captions.json`, which both read. A new device appears in
+the device list, in the counts and in the playground's Device menu by itself.
+
+The last three scripts take `--check`: nothing is written, and the exit code
+is 1 when a committed file is behind. `tools/site-images.sh --check` compares
+the generated blocks of `index.html` and the README's device ids with the
+CLI's lists, `examples/` and `gallery/` (pictures are not redrawn, so a
+change that only moves pixels is not noticed). `tools/build-wasm.sh --check`
+compares `playground/examples.js` with `examples/`, and the devices, apps,
+widget kinds and wallpapers recorded in `playground/pkg/contents.json` with
+the CLI's (so a module built before a device was added is caught; a module
+built before a drawing change is not). `tools/check-site.sh` reads the index
+pages without a browser: the two generated lines at the top of `<head>`, the
+canonical URLs, that no link meant for agents is relative, and that every
+relative link leads to a file. The Pages workflow runs all of them, with
+`tools/check-schema.sh` and `tools/check-recipes.sh`, before it publishes.
 
 ## The landing page
 
@@ -47,7 +69,13 @@ text is hand-written; everything that depends on the engine is filled in by
 `tools/site-images.sh`, so do not edit inside the `gen:` blocks. The page
 does not load the WebAssembly module: that stays in `playground/`. Pictures
 are WebP with `width` and `height`, lazy below the fold; a full load is
-about 1 MB.
+a little over 1 MB.
+
+The device pictures in "What you can control" are all drawn at one scale and
+the page keeps it: each figure's width is its picture's share of the widest
+row, and the rows for wide, tablet and phone screens (one, two and three
+lines) are worked out by the script, for however many screen sizes the
+engine has.
 
 `tools/site-images.sh` needs python3 with Pillow, and fontTools with brotli
 to re-subset the fonts (`pip install pillow fonttools brotli`).
@@ -68,15 +96,19 @@ example (the landing page's gallery links there).
 The script builds `crates/springshot-wasm` for `wasm32-unknown-unknown` in
 release mode with WebAssembly SIMD (`SPRINGSHOT_WASM_SIMD=0` turns it off for
 engines older than Chrome 91 / Firefox 89 / Safari 16.4), runs `wasm-bindgen --target web --out-dir web/playground/pkg`, runs
-`wasm-opt -O3` when binaryen is on `PATH`, and regenerates `web/playground/examples.js`
-(needs `python3`). The `wasm-bindgen` CLI version must match the crate's
+`wasm-opt -O3` when binaryen is on `PATH`, asks the built module what it knows
+(`web/playground/pkg/contents.json`, needs `node`) and regenerates
+`web/playground/examples.js` (needs `python3`). The new package replaces
+`web/playground/pkg` only when every step worked, and `CARGO_TARGET_DIR` is
+honoured. The `wasm-bindgen` CLI version must match the crate's
 `wasm-bindgen` dependency exactly; the script checks it.
 
 Re-run it after changing the engine, the widgets, an icon, a wallpaper or
 anything under `examples/`, and commit the result.
 
-The `.wasm` is about 12 MB (4.4 MB gzipped, less with brotli): most of it
-is the embedded Inter fonts and the icon set.
+The `.wasm` is between 5 and 6 MB (about 2.5 MB gzipped, less with brotli):
+most of it is the embedded Inter subsets and the icon set. The script prints
+the exact size.
 
 ### Serve locally
 
@@ -172,11 +204,60 @@ a compiled `WebAssembly.Module`. In Node, pass the bytes:
 
 ## Deploy
 
-Upload the contents of `web/` to any static host (GitHub Pages, Vercel,
-Netlify, Cloudflare Pages, S3, nginx). Nothing runs on the server.
+The site's address is <https://www.juanluis.me/springshot>. The files are
+published by GitHub Pages
+([`.github/workflows/pages.yml`](../.github/workflows/pages.yml) uploads
+`web/` after the checks pass) at `https://juanluisrto.github.io/springshot/`,
+and the site at `www.juanluis.me`, which lives in another repository,
+forwards `/springshot` to that origin. It needs one rule per index page (a
+directory with an `index.html`: today `web/` and `web/playground/`;
+`tools/check-site.sh` prints the list) and one for everything else:
 
-* All URLs are relative, so it works from a sub-path
-  (`https://user.github.io/springshot/`).
+    /springshot              ->  <origin>/index.html
+    /springshot/playground   ->  <origin>/playground/index.html
+    /springshot/:path*       ->  <origin>/:path*
+
+That host removes trailing slashes: `/springshot/playground/` is redirected
+to `/springshot/playground`. So the index pages are served at URLs where a
+relative link (`site.css`, `playground/`, `../`) would resolve one level too
+high. Every index page therefore starts its `<head>` with two lines, written
+by `tools/build-site-data.sh` and checked by `tools/check-site.sh`:
+
+1. A script that puts the slash back in the document's URL with
+   `history.replaceState`, before the parser resolves anything. The address
+   bar then shows `/springshot/playground/`; a link or a reload goes through
+   the host's redirect and the script again. It does nothing when the path
+   already ends in `/` or `.html`, so the same files work on GitHub Pages
+   itself, at a domain root and from a local server.
+2. `<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">`.
+   The policy is real and harmless (the pages have no `<base>` and no
+   plugins), and it is there for its side effect. A browser's preload
+   scanner runs ahead of scripts: without this line Chromium asks for the
+   stylesheet, the fonts, the script and the first pictures one level too
+   high before line 1 has run (seven requests that end in 404 per load of
+   the landing page, three for the playground; the page then loads them
+   again from the right place). With a CSP `<meta>` in the page it sends no
+   speculative request until the parser has passed that tag. Measured in
+   Chromium 158 only.
+
+Do not replace this with `<base href>`: it turns the in-page `#anchors` into
+navigations, which that host then redirects.
+
+A client that runs no JavaScript (an agent, a crawler) and fetches
+`https://www.juanluis.me/springshot` gets an absolute URL for everything
+meant for it: the canonical and social URLs, the `<link rel="alternate">`
+hints, and every link of the "For agents" section. `llms.txt`,
+`llms-full.txt`, `robots.txt` and `sitemap.xml` contain absolute URLs only.
+Without JavaScript the other relative links of the pages (the stylesheet,
+the pictures, the gallery's scenes) do not resolve at the slash-less URL.
+
+To serve it somewhere else, upload the contents of `web/` to any static host
+(GitHub Pages, Vercel, Netlify, Cloudflare Pages, S3, nginx) and run
+`SITE_URL=https://example.org/springshot tools/build-site-data.sh` once, so
+that the absolute URLs name that address. Nothing runs on the server.
+
+* The links people follow are relative, so it works from a sub-path and
+  from a domain root.
 * Serve `.wasm` as `application/wasm` (every common host does) so the browser
   can compile it while it downloads. The page falls back to a slower path if
   the type is wrong.
